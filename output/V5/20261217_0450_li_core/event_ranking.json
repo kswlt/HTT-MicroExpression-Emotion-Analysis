@@ -1,0 +1,100 @@
+[
+ {
+  "event_id": "E05_contrast_laugh",
+  "importance_score": 0.969,
+  "components": {
+   "amplitude": 0.971,
+   "duration": 1.0,
+   "multi_region": 1.0,
+   "timing": 0.85,
+   "contrast": 1.0,
+   "evidence_quality": 1.0
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 1
+ },
+ {
+  "event_id": "E06_compare",
+  "importance_score": 0.836,
+  "components": {
+   "amplitude": 0.8,
+   "duration": 0.7,
+   "multi_region": 1.0,
+   "timing": 0.65,
+   "contrast": 1.0,
+   "evidence_quality": 0.85
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 2
+ },
+ {
+  "event_id": "E03_complex_smile",
+  "importance_score": 0.802,
+  "components": {
+   "amplitude": 0.602,
+   "duration": 0.568,
+   "multi_region": 1.0,
+   "timing": 0.85,
+   "contrast": 1.0,
+   "evidence_quality": 0.85
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 3
+ },
+ {
+  "event_id": "E00_pre_question_smile",
+  "importance_score": 0.756,
+  "components": {
+   "amplitude": 1.0,
+   "duration": 0.3,
+   "multi_region": 0.5,
+   "timing": 1.0,
+   "contrast": 0.8,
+   "evidence_quality": 0.85
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 4
+ },
+ {
+  "event_id": "E02_long_close",
+  "importance_score": 0.7428,
+  "components": {
+   "amplitude": 0.833,
+   "duration": 0.735,
+   "multi_region": 0.45,
+   "timing": 0.85,
+   "contrast": 0.8,
+   "evidence_quality": 0.85
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 5
+ },
+ {
+  "event_id": "E04_self_description",
+  "importance_score": 0.6062,
+  "components": {
+   "amplitude": 0.644,
+   "duration": 0.333,
+   "multi_region": 0.55,
+   "timing": 0.7,
+   "contrast": 0.45,
+   "evidence_quality": 1.0
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 6
+ },
+ {
+  "event_id": "E01_short_close",
+  "importance_score": 0.5946,
+  "components": {
+   "amplitude": 0.625,
+   "duration": 0.176,
+   "multi_region": 0.25,
+   "timing": 0.95,
+   "contrast": 0.7,
+   "evidence_quality": 1.0
+  },
+  "note": "仅用于剪辑排序；不是情绪概率，也不是心理测量。",
+  "rank": 7
+ }
+]

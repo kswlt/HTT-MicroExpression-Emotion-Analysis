@@ -1,0 +1,1322 @@
+{
+ "schema_version": "v5-dialogue-alignment-1",
+ "run_id": "20261217_0450_li_core",
+ "generated_by": "scripts/v5/audio_analysis.py",
+ "generated_at": "2026-12-17T04:49:30+08:00",
+ "purpose": "把前轮人工听校/原片字幕中的话语事件，与逐帧音频证据、镜头切点、面部动作锚点在时间上对齐。只覆盖核心段 34–52 s 的话语事件；78–81 s 仅作对照语境。",
+ "scope": {
+  "fps": 30,
+  "n_frames": 2700,
+  "core_window": {
+   "start": 34.0,
+   "end": 52.0,
+   "start_frame": 1020,
+   "end_frame": 1560,
+   "note": "左闭右开；含 34.0（1020）至 52.0（1560，不含）。"
+  },
+  "contrast_window": {
+   "start": 78.0,
+   "end": 81.0,
+   "start_frame": 2340,
+   "end_frame": 2430
+  },
+  "audio": "tmp/liVoice.wav",
+  "features_csv": "output/V5/20261217_0450_li_core/audio_features.csv",
+  "audio_summary": "output/V5/20261217_0450_li_core/audio_summary.json"
+ },
+ "time_conventions": {
+  "frame_time": "time = frame / 30 (s)；start 含、end 不含；duration = (end_frame-start_frame)/30。",
+  "approx": "所有词级/短语级 start、end 均为 approximate：音频分辨率 33.3 ms，VAD 只能给活动段；没有 ASR、声纹或说话人分离。",
+  "prior_window": "旧稿（configs/v5/analysis.json known_dialogue）时点，仅作对照；本轮 audio-refined start/end 见各事件的 start/end。",
+  "sources": "source 帧以 30 fps 原片 frame 计；'卡黄问答' 的剪辑时间表是成片时间，未直接当作 source 帧使用。"
+ },
+ "speaker_disclaimer": "说话人来自前轮人工听校与原片字幕归属，未做声纹/说话人自动分离。D4 的常雷归属尤其只是原字幕标法；控制窗的“沉默”喊话者未知。",
+ "utterances": [
+  {
+   "id": "D1",
+   "order": 1,
+   "speaker": "靳梦佳",
+   "speaker_basis": "前轮人工听校（li_story/ask）与原片字幕；未做声纹确认。",
+   "text": "这个“小白”到底有多么小白",
+   "text_prior_variants": [
+    "小白到底有多么小白",
+    "到底有多么小白"
+   ],
+   "kind": "question",
+   "start": 34.8,
+   "end": 37.5667,
+   "start_frame": 1044,
+   "end_frame": 1127,
+   "duration_s": 2.767,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "approximate_from_existing_review",
+   "prior_window": {
+    "start": 34.27,
+    "end": 36.9,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.53,
+    "end_delta_s": 0.667,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1028,
+    1108
+   ],
+   "sources": [
+    "li_story readings L18/L19；ask.py block 1028–1140 与 notes@1028,1108；li90.json cue@1028,1122；configs/v5/analysis.json Q1/D1"
+   ],
+   "timing_basis": "start=可闻语音起始（VAD，1044）；end≈1125–1126 短下探后、1127 新音色起点。旧稿 34.27–36.90 分别是 1028 切到提问者、1108 切回李艺彤的剪辑点；音频跨切点连续，旧 end 不是可闻句末。",
+   "audio_evidence": {
+    "frames": 83,
+    "vad_active_frames": 83,
+    "voiced_frames": 29,
+    "rms_db_mean": -28.19,
+    "rms_db_max": -14.14,
+    "f0_hz_median": 282.7,
+    "f0_hz_range": [
+     156.52,
+     362.13
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "VAD 连续活动（1044–1200）的前段；跨 1108 切点，本表在切点拆成两段，不当作一次镜头内停顿。",
+   "notes": "existing texts 的措辞略有出入（含/不含“这个”“到底”），本表采用 V5 计划文本，不声称逐字核实。音频实测：1028–1043 为低能量（约 -51~-54 dBFS），1044（34.800 s）才出现可闻语音；1108 切点两侧无 ≥0.2 s 停顿；约 1125–1126 有一次极短下探，1127（37.567 s）起谱质心明显下降（约 2.2→1.2 kHz 量级），推断提问约在此结束、李艺彤从 37.567 s 起接话。无 ASR/声纹，37.1–37.6 是否仍属问句以及末尾“小白”的归属不能逐字核实。"
+  },
+  {
+   "id": "D2",
+   "order": 2,
+   "speaker": "李艺彤",
+   "speaker_basis": "前轮人工听校（li_story reading L18）；未做声纹确认。",
+   "text": "就是……嗯……（迟疑，拖长）",
+   "text_prior_variants": [
+    "嗯……就是……（configs/v5 D2）",
+    "拖长一声“嗯”"
+   ],
+   "kind": "answer_hesitation",
+   "start": 40.3667,
+   "end": 42.0333,
+   "start_frame": 1211,
+   "end_frame": 1261,
+   "duration_s": 1.667,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "approximate_from_existing_review",
+   "prior_window": {
+    "start": 40.6,
+    "end": 41.77,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": -0.233,
+    "end_delta_s": 0.263,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1199,
+    1204,
+    1223,
+    1225,
+    1232
+   ],
+   "sources": [
+    "li_story reading L18（“说到‘就是’，后面只接了一声长长的‘嗯’”）；li90.json cue@1204；ask.py notes@1199,1204,1223,1232；configs/v5/analysis.json D2"
+   ],
+   "timing_basis": "start=1211（40.367）强周期声起始；end=1261（42.033）长音结束，其后 1261–1263 为 3 帧小下探，1264 起为新问句。旧窗口 40.6–41.77 只覆盖其中一段。",
+   "audio_evidence": {
+    "frames": 50,
+    "vad_active_frames": 50,
+    "voiced_frames": 40,
+    "rms_db_mean": -20.18,
+    "rms_db_max": -16.03,
+    "f0_hz_median": 236.65,
+    "f0_hz_range": [
+     220.1,
+     370.77
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "D2 与 D3 在 VAD 中属同一连续活动段（1211–1288）；仅靠能量不能分出说话人切换，边界 42.03/42.13 来自音高与谱特征变化。",
+   "notes": "旧稿对词序表述不一致：li_story L18 记“就是”在前、长“嗯”在后；configs D2 写“嗯……就是……”，cue@1204 与 ask notes 在 1199/1204 标“拖长一声‘嗯’”。音频实测：40.37–40.93（1211–1227）为下滑音高（约 370→220 Hz）、谱质心约 1.4 kHz 的持续发声；41.10–42.03（1233–1260）为更平稳长音（约 240→225 Hz）、谱质心约 0.95 kHz、过零率很低，鼻音样，更像“嗯”。本表暂按 li_story 与声学特征记“就是……嗯……”，并保留两种旧写法；无 ASR，词序/词形只是推断。"
+  },
+  {
+   "id": "D3",
+   "order": 3,
+   "speaker": "靳梦佳",
+   "speaker_basis": "前轮人工听校与旧稿问答结构；未做声纹确认。",
+   "text": "你谈过恋爱吗",
+   "text_prior_variants": [],
+   "kind": "question",
+   "start": 42.1333,
+   "end": 42.9333,
+   "start_frame": 1264,
+   "end_frame": 1288,
+   "duration_s": 0.8,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "approximate_from_existing_review",
+   "prior_window": {
+    "start": 41.77,
+    "end": 42.83,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.363,
+    "end_delta_s": 0.103,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1253,
+    1254,
+    1261,
+    1285
+   ],
+   "sources": [
+    "li_story reading L19；ask.py block 1253–1365 与 notes@1253；li90.json cue@1261；configs/v5/analysis.json Q2/D3"
+   ],
+   "timing_basis": "start=1264（42.133）新句强周期起点；end=1288（42.933）VAD 活动段结束。旧窗口 41.77–42.83 起于 1253 切镜、止于 1285 闭眼起点；前 0.36 s 实际仍是长“嗯”的延续。",
+   "audio_evidence": {
+    "frames": 24,
+    "vad_active_frames": 24,
+    "voiced_frames": 11,
+    "rms_db_mean": -29.27,
+    "rms_db_max": -18.94,
+    "f0_hz_median": 238.68,
+    "f0_hz_range": [
+     189.42,
+     357.34
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "与 D2 共用 VAD 活动段 1211–1288；42.03–42.13 的 3 帧小下探是两段之间唯一边界线索。",
+   "notes": "音频实测：1264–1278（42.13–42.63）强周期，音高约 357→190 Hz；1279–1281 短促下探（约 -47~-48 dBFS，0.10 s）；1282–1287 为弱周期、弱能量句尾（约 -28~-39 dBFS），更接近句尾“吗”。据此可闻问句估为 42.13–42.93 s。第二次近闭眼起点 1285（42.833 s）落在句尾最后约 0.10 s 内（即闭眼发生在问句尚未完全收尾时），而非旧窗口的 42.83 句末之后。无 ASR，句首/句尾词界近似。"
+  },
+  {
+   "id": "D4",
+   "order": 4,
+   "speaker": "常雷/现场旁观者（原字幕归属，非声纹确认）",
+   "speaker_basis": "原片字幕把“这个能问吗”标给常雷（ask.py 文案、kh_cut.py 注释）；未做声纹确认，也可能含其他人声/音效。",
+   "text": "这个能问吗",
+   "text_prior_variants": [],
+   "kind": "aside",
+   "start": 45.7333,
+   "end": 47.9667,
+   "start_frame": 1372,
+   "end_frame": 1439,
+   "duration_s": 2.233,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "speaker_uncertain",
+   "prior_window": {
+    "start": 45.5,
+    "end": 47.9,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.233,
+    "end_delta_s": 0.067,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1365,
+    1439
+   ],
+   "sources": [
+    "ask.py L20（“原字幕标给了常雷”）；scripts/focus/kh_cut.py L21；li_story beat@1365,1405；li90.json cue@1365；configs/v5/analysis.json D4"
+   ],
+   "timing_basis": "start/end 是 45.733–47.967 的混合可闻活动段边界（1365 切回全景后 1365–1371 为低能量，1372 起活动）。旧窗口 45.5–47.9 覆盖同一段，起点 45.5 是切镜点；“这个能问吗”的短语起止无法从能量/基频中分离，词级时点未知。",
+   "audio_evidence": {
+    "frames": 67,
+    "vad_active_frames": 67,
+    "voiced_frames": 11,
+    "rms_db_mean": -21.51,
+    "rms_db_max": -10.2,
+    "f0_hz_median": 247.51,
+    "f0_hz_range": [
+     120.12,
+     355.69
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "“这个能问吗”仅在旧稿中作为 45.5–47.9 的窗口描述存在；本表的精确边界不可核实，confidence 标 speaker_uncertain 且 timing 仅到段级。",
+   "notes": "音频实测：1372–1439（45.733–47.967）为连续但强弱起伏明显的活动段（帧级 RMS 约 -10~-35 dBFS，峰谷间隔约 0.2–0.3 s），同时含现场笑声、可能的人声打趣与后期音效/配乐。F0 仅 18/67 帧可判 voiced，且混有多个声源，无法据此定位短语。前轮听校把“这个能问吗”放在此段，说话人按原字幕记常雷；本表不把笑声/音效当作李艺彤的情绪，也不把该段当作李艺彤发言。"
+  },
+  {
+   "id": "D5",
+   "order": 5,
+   "speaker": "李艺彤",
+   "speaker_basis": "前轮人工听校（li_story/ask）与原片字幕；未做声纹确认。",
+   "text": "面露难色",
+   "text_prior_variants": [],
+   "kind": "self_description",
+   "start": 48.1,
+   "end": 49.4,
+   "start_frame": 1443,
+   "end_frame": 1482,
+   "duration_s": 1.3,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "approximate_from_existing_review",
+   "prior_window": {
+    "start": 47.97,
+    "end": 49.3,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.13,
+    "end_delta_s": 0.1,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1439,
+    1443
+   ],
+   "sources": [
+    "li90.json cue@1439；li_story beat@1439 与 reading L24；ask.py block 1439–1548 与 notes@1439；configs/v5/analysis.json D5"
+   ],
+   "timing_basis": "start=1443（48.100）语音起始（1439–1442 为切镜后的 4 帧低能量间隙，低于最小停顿）；end=1482（49.400）活动段结束。旧窗口起点 47.97 是切镜点。",
+   "audio_evidence": {
+    "frames": 39,
+    "vad_active_frames": 39,
+    "voiced_frames": 11,
+    "rms_db_mean": -21.86,
+    "rms_db_max": -13.01,
+    "f0_hz_median": 264.21,
+    "f0_hz_range": [
+     144.99,
+     377.6
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "旧稿把它记作“手托下巴，接过话”；音频只支持“48.10 起说了一段约 1.3 s 的话”，具体词界近似。",
+   "notes": "音频实测：1439 切镜后 1439–1442（47.967–48.100，0.133 s）低能量（约 -43~-50 dBFS）；1443 起语音，活动持续到 1482（49.400 s）。同期 1439 帧闭眼值仍 0.68，1441→1443 由 0.37 降到 0.18（眼睛重新睁开），发声起点与睁眼大致重合。“面露难色”四字的实际字界不能核实；活动段内 1453–1456 另有一次短促闭眼（原始 blink≥0.35，未经人工复核）。"
+  },
+  {
+   "id": "D6",
+   "order": 6,
+   "speaker": "李艺彤",
+   "speaker_basis": "前轮人工听校（li_story/ask）与旧稿逐字句；未做声纹确认。",
+   "text": "不想总是提这个事情",
+   "text_prior_variants": [
+    "但是我不想总是提这个事情（configs/v5 D6）",
+    "“我不想”…“总是提这个事情”"
+   ],
+   "kind": "answer",
+   "start": 49.5667,
+   "end": 50.9333,
+   "start_frame": 1487,
+   "end_frame": 1528,
+   "duration_s": 1.367,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "approximate_from_existing_review",
+   "prior_window": {
+    "start": 49.5,
+    "end": 50.9,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.067,
+    "end_delta_s": 0.033,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [
+    1484,
+    1488,
+    1490,
+    1494,
+    1520
+   ],
+   "sources": [
+    "li_story reading L25 与 beats@1484,1520；li90.json cue@1488,1490；ask.py block 1439–1548 与 notes@1494；kh_cut 逐字稿；configs/v5/analysis.json D6"
+   ],
+   "timing_basis": "start=1487（49.567）弱能量起音；主句明显能量起点约 1496（49.867）；end=1528（50.933）VAD 活动段结束。旧窗口 start=49.5 覆盖弱起；旧 end=50.9 与实测 50.93 相差 1 帧。",
+   "audio_evidence": {
+    "frames": 41,
+    "vad_active_frames": 33,
+    "voiced_frames": 12,
+    "rms_db_mean": -25.49,
+    "rms_db_max": -10.91,
+    "f0_hz_median": 227.21,
+    "f0_hz_range": [
+     208.58,
+     398.16
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "活动段内包含 50.43–50.63 的弱能量起伏；句内短下探被 VAD 桥接，不另列为停顿。",
+   "notes": "前轮逐字稿确认的是“不想总是提这个事情”；V5 计划文本增加“但是”，但未见前轮逐字稿单独确认这两个字。音频实测：1485–1486（49.50–49.53）近静默；1487–1494（49.57–49.83）只有弱能量（约 -36~-39 dBFS），可能是“但是”或吸气/气息；1495–1528（49.83–50.93 s）为 VAD 活动段，其中 1496（49.87 s）起能量明显升高为主句，1512–1515 与 1518 附近有句内短下探。词级时点与“但是”均不可核实；1493–1499 原始 blink≥0.35，是一次短闭眼候选（未经人工复核）。"
+  },
+  {
+   "id": "D7",
+   "order": 7,
+   "speaker": "李艺彤（上下文占位，词句未核对）",
+   "speaker_basis": "旧稿只标“接着解释顾虑”，无逐字稿。",
+   "text": "（接着解释顾虑；内容未逐字核对，不填词）",
+   "text_prior_variants": [],
+   "kind": "context_only",
+   "start": 51.4667,
+   "end": 52.0,
+   "start_frame": 1544,
+   "end_frame": 1560,
+   "duration_s": 0.533,
+   "approximate": true,
+   "time_confidence": "frame-level, energy/pitch only; word boundaries not verified",
+   "confidence": "segment_context_only",
+   "prior_window": {
+    "start": 51.0,
+    "end": 52.0,
+    "source": "configs/v5/analysis.json known_dialogue (approximate_from_existing_review)"
+   },
+   "prior_shift_note": {
+    "start_delta_s": 0.467,
+    "end_delta_s": 0.0,
+    "note": "本轮音频复核边界相对 V5 计划旧窗口的平移；正值=更晚。"
+   },
+   "cue_frames": [],
+   "sources": [
+    "configs/v5/analysis.json D7；li_story beat@1566（52.2 s，窗口外）"
+   ],
+   "timing_basis": "VAD 于 51.467（1544）恢复活动并持续到 53.033（1591，窗口外）；核心窗在 52.0 截断。旧窗口 51.0–52.0 起点早于可闻活动 0.47 s。",
+   "audio_evidence": {
+    "frames": 16,
+    "vad_active_frames": 16,
+    "voiced_frames": 11,
+    "rms_db_mean": -20.02,
+    "rms_db_max": -13.24,
+    "f0_hz_median": 233.47,
+    "f0_hz_range": [
+     205.81,
+     321.22
+    ],
+    "note": "F0 仅覆盖被判定为 voiced 的帧；范围/中位数不等于说话人基线。"
+   },
+   "audio_comment": "仅作时间上下文；不参与话语内容引用。",
+   "notes": "无逐字稿，不据此填词。可确认的只是：50.93–51.47 为 0.533 s 停顿，51.47 s 起恢复语音活动，51.47–52.0 全部为活动段，并延续到窗口外（until 53.03 s）。"
+  }
+ ],
+ "unattributed_or_secondary_activity": [
+  {
+   "id": "U1",
+   "start_frame": 1127,
+   "end_frame": 1200,
+   "kind": "speech_like_activity_unverified",
+   "speaker": "likely 李艺彤（未做声纹确认）",
+   "text": null,
+   "note": "1127–1200（37.567–40.000）为连续语音活动（含 1147、1161–1164、1179 等短下探）；前轮只记 1168 附近“跟着重复‘小白’”（li_story beat@1168），其余字句没有逐字依据，未纳入 utterances。",
+   "start": 37.5667,
+   "end": 40.0,
+   "duration_s": 2.433,
+   "vad_active_frames": 73,
+   "voiced_frames": 15,
+   "rms_db_mean": -26.51,
+   "rms_db_max": -15.85,
+   "f0_hz_median": 209.17
+  },
+  {
+   "id": "1297_1302",
+   "start_frame": 1297,
+   "end_frame": 1302,
+   "kind": "short_high_energy_burst",
+   "speaker": "未归属",
+   "text": null,
+   "note": "5 帧（0.167 s）短促高能量脉冲，1297 帧约 -17 dBFS；无逐字依据，可能是语气词、短笑或后期音效，不能当作台词。",
+   "start": 43.2333,
+   "end": 43.4,
+   "duration_s": 0.167,
+   "vad_active_frames": 5,
+   "voiced_frames": 0,
+   "rms_db_mean": -24.7,
+   "rms_db_max": -17.23,
+   "f0_hz_median": null
+  },
+  {
+   "id": "closeup_low_activity",
+   "start_frame": 1308,
+   "end_frame": 1354,
+   "kind": "low_level_activity_closeup",
+   "intervals": [
+    [
+     1308,
+     1316
+    ],
+    [
+     1316,
+     1333
+    ],
+    [
+     1343,
+     1354
+    ]
+   ],
+   "speaker": "未归属",
+   "text": null,
+   "note": "1316 切近景前后的低能量、弱周期活动（帧级 RMS 约 -36~-37 dBFS 均值），中间夹 1333–1343 安静间隙；可能为呼吸、余音、音乐/音效。前轮称此处“音效和笑声把停顿放大”，无逐字依据，不当作可辨台词。",
+   "start": 43.6,
+   "end": 45.1333,
+   "duration_s": 1.533,
+   "vad_active_frames": 36,
+   "voiced_frames": 1,
+   "rms_db_mean": -39.2,
+   "rms_db_max": -27.58,
+   "f0_hz_median": 237.78
+  },
+  {
+   "id": "U_control_precut",
+   "start_frame": 2340,
+   "end_frame": 2348,
+   "kind": "control_precut_transition_activity",
+   "speaker": "未归属（过渡画面 shot=-1，不是李艺彤镜头）",
+   "text": null,
+   "note": "78.00–78.27 为 2348 切回李艺彤之前的高能量活动（约 -10~-17 dBFS，过渡/前镜），与“沉默”喊话或音乐/现场声相邻但无法确认；不可对位李艺彤的脸，也不计为她的发言。",
+   "start": 78.0,
+   "end": 78.2667,
+   "duration_s": 0.267,
+   "vad_active_frames": 8,
+   "voiced_frames": 0,
+   "rms_db_mean": -13.33,
+   "rms_db_max": -10.54,
+   "f0_hz_median": null
+  },
+  {
+   "id": "U_control_li_shot",
+   "start_frame": 2348,
+   "end_frame": 2410,
+   "kind": "control_laughter_vocal_mix",
+   "speaker": "现场多人/无法分离（含李艺彤笑）",
+   "text": null,
+   "note": "78.27–80.33 连续高能量人声样活动；前轮记 2348“有人喊了声‘沉默’，她紧接着俯身笑了”、2361“开怀”、2406“收敛”，S07 笑意 2359–2411。但 VAD 无法区分她本人笑声、旁人笑声、音乐/音效；不得把整段声音或响度当作她个人情绪。",
+   "start": 78.2667,
+   "end": 80.3333,
+   "duration_s": 2.067,
+   "vad_active_frames": 62,
+   "voiced_frames": 13,
+   "rms_db_mean": -17.04,
+   "rms_db_max": -7.64,
+   "f0_hz_median": 243.75
+  },
+  {
+   "id": "U_control_resume",
+   "start_frame": 2425,
+   "end_frame": 2430,
+   "kind": "control_activity_resumes_window_clipped",
+   "speaker": "未归属",
+   "text": null,
+   "note": "80.83 起再次出现高能量活动，窗口在 81.00 截断；活动延续到 2446（81.53）或更后。",
+   "start": 80.8333,
+   "end": 81.0,
+   "duration_s": 0.167,
+   "vad_active_frames": 5,
+   "voiced_frames": 4,
+   "rms_db_mean": -15.98,
+   "rms_db_max": -13.24,
+   "f0_hz_median": 267.26
+  },
+  {
+   "id": "U_after_core",
+   "start_frame": 1560,
+   "end_frame": 1591,
+   "kind": "speech_activity_beyond_core",
+   "speaker": "likely 李艺彤（未确认）",
+   "text": null,
+   "note": "核心窗 52.0 截断后，语音活动继续到 53.033（1591）；之后 53.43 切镜。词句未在本次核心段逐字核对。",
+   "start": 52.0,
+   "end": 53.0333,
+   "duration_s": 1.033,
+   "vad_active_frames": 31,
+   "voiced_frames": 13,
+   "rms_db_mean": -20.34,
+   "rms_db_max": -11.81,
+   "f0_hz_median": 202.91
+  }
+ ],
+ "facial_action_anchors": {
+  "close_eye_verified": [
+   {
+    "id": "B01_short_close",
+    "kind": "close_eye_manually_reviewed",
+    "reviewed": true,
+    "start_frame": 1224,
+    "end_frame": 1230,
+    "end_frame_inclusive": 1229,
+    "start": 40.8,
+    "end": 41.0,
+    "frames": 6,
+    "duration_s": 0.2,
+    "shot": 10,
+    "raw_blink_at_start": 0.549,
+    "raw_blink_max": 0.571,
+    "ear_min": 0.053,
+    "source": "前轮人工复核 li90.json eye 块 [1224,1230)；本次复核 raw blink 1224–1229 = 0.55/0.49/0.57/0.56/0.52/0.51，1230 = 0.28；与 events.json E01 的 6 帧一致。",
+    "relation": "早于 D3 可闻起点 42.133 约 1.33 s，也早于旧窗起点 41.77 约 0.97 s；在 D2 长音“嗯”（41.10–42.03）期间；随后 S02 轻微笑意 1230–1248。"
+   },
+   {
+    "id": "B02_long_close_cut_limited",
+    "kind": "close_eye_manually_reviewed",
+    "reviewed": true,
+    "start_frame": 1285,
+    "end_frame": 1316,
+    "end_frame_inclusive": 1315,
+    "start": 42.8333,
+    "end": 43.8667,
+    "frames": 31,
+    "duration_s": 1.033,
+    "shot": 11,
+    "cut_limited": true,
+    "cut_at_frame": 1316,
+    "raw_blink_at_start": 0.598,
+    "raw_blink_max": 0.661,
+    "ear_min": 0.027,
+    "source": "前轮人工复核 li90.json eye 块 [1285,1316)；本次复核 raw blink 1284=0.333 → 1285=0.598，1315=0.625；只算到切镜前（31 帧），与 events.json E02 一致。",
+    "relation": "起点 42.833 s 落在 D3 可闻发声段 42.133–42.933 的最后约 0.10 s；随后 1306（43.533）S03 笑意起、1330（44.333）达峰，眼睛仍近闭。",
+    "continuation_after_cut": "1316 切近景后 raw blink 仍 ≥0.35 直至 1442（48.067 s；1316–1442 连段），跨 1365 切回全景仍高（1365=0.54、1405=0.68、1439=0.68）；1441→1443 由 0.37 → 0.26 → 0.18 回落，与 D5 发声起点 1443（48.100）重合。故不能把“闭眼时长”写成仅 1.03 s，也不能把切镜后的时长直接接到现场。"
+   }
+  ],
+  "eye_reopen_transition": {
+   "id": "B02_eye_reopen_after_laugh",
+   "kind": "eye_reopen_raw_threshold_crossing",
+   "reviewed": false,
+   "start_frame": 1441,
+   "end_frame": 1443,
+   "start": 48.0333,
+   "end": 48.1,
+   "raw_blink": [
+    0.58,
+    0.37,
+    0.26,
+    0.18
+   ],
+   "note": "raw blink 1440=0.58、1441=0.37、1442=0.26、1443=0.18；仅说明睁眼过程，不是独立复核事件。"
+  },
+  "smile_events_ref": {
+   "source": "output/V5/20261217_0450_li_core/smile_events.json（兄弟模块；存在时只读引用）",
+   "events": [
+    {
+     "event_id": "S01",
+     "start_frame": 1020,
+     "apex_frame": 1024,
+     "end_frame": 1027,
+     "start": 34.0,
+     "apex": 34.1333,
+     "end": 34.2333,
+     "smile_peak_smooth": 0.86086,
+     "smile_peak_raw": 0.85819,
+     "shots": [
+      8
+     ],
+     "cut_limited": true,
+     "cut_bridged": false
+    },
+    {
+     "event_id": "S02",
+     "start_frame": 1230,
+     "apex_frame": 1242,
+     "end_frame": 1248,
+     "start": 41.0,
+     "apex": 41.4,
+     "end": 41.6,
+     "smile_peak_smooth": 0.21879,
+     "smile_peak_raw": 0.22761,
+     "shots": [
+      10
+     ],
+     "cut_limited": false,
+     "cut_bridged": false
+    },
+    {
+     "event_id": "S03",
+     "start_frame": 1306,
+     "apex_frame": 1330,
+     "end_frame": 1354,
+     "start": 43.5333,
+     "apex": 44.3333,
+     "end": 45.1333,
+     "smile_peak_smooth": 0.57152,
+     "smile_peak_raw": 0.56263,
+     "shots": [
+      11,
+      12
+     ],
+     "cut_limited": true,
+     "cut_bridged": true
+    },
+    {
+     "event_id": "S05",
+     "start_frame": 1462,
+     "apex_frame": 1465,
+     "end_frame": 1471,
+     "start": 48.7333,
+     "apex": 48.8333,
+     "end": 49.0333,
+     "smile_peak_smooth": 0.35746,
+     "smile_peak_raw": 0.43045,
+     "shots": [
+      14
+     ],
+     "cut_limited": false,
+     "cut_bridged": false
+    },
+    {
+     "event_id": "S07",
+     "start_frame": 2359,
+     "apex_frame": 2368,
+     "end_frame": 2411,
+     "start": 78.6333,
+     "apex": 78.9333,
+     "end": 80.3667,
+     "smile_peak_smooth": 0.82963,
+     "smile_peak_raw": 0.84703,
+     "shots": [
+      24
+     ],
+     "cut_limited": false,
+     "cut_bridged": false
+    }
+   ],
+   "note": "平滑 smile 与原始 smile 均列出（smile_peak_smooth / smile_peak_raw）；S01/S02/S03/S05/S07 的起止/峰值以该文件为准。"
+  },
+  "other_raw_blink_candidates": [
+   {
+    "window": "core",
+    "start_frame": 1180,
+    "end_frame": 1183,
+    "start": 39.3333,
+    "end": 39.4333,
+    "frames": 3,
+    "max_blink": 0.594,
+    "cut_split": false,
+    "reviewed": false,
+    "truncated_by_window_edge": false,
+    "note": "raw blink≥0.35 连段（未做前轮式人工复核，且未做眨眼/眯眼区分）；仅作候选。1558–1560 段在窗口 52.0 处截断（原连段到 1562）。"
+   },
+   {
+    "window": "core",
+    "start_frame": 1453,
+    "end_frame": 1457,
+    "start": 48.4333,
+    "end": 48.5667,
+    "frames": 4,
+    "max_blink": 0.628,
+    "cut_split": false,
+    "reviewed": false,
+    "truncated_by_window_edge": false,
+    "note": "raw blink≥0.35 连段（未做前轮式人工复核，且未做眨眼/眯眼区分）；仅作候选。1558–1560 段在窗口 52.0 处截断（原连段到 1562）。"
+   },
+   {
+    "window": "core",
+    "start_frame": 1493,
+    "end_frame": 1499,
+    "start": 49.7667,
+    "end": 49.9667,
+    "frames": 6,
+    "max_blink": 0.703,
+    "cut_split": false,
+    "reviewed": false,
+    "truncated_by_window_edge": false,
+    "note": "raw blink≥0.35 连段（未做前轮式人工复核，且未做眨眼/眯眼区分）；仅作候选。1558–1560 段在窗口 52.0 处截断（原连段到 1562）。"
+   },
+   {
+    "window": "core",
+    "start_frame": 1558,
+    "end_frame": 1560,
+    "start": 51.9333,
+    "end": 52.0,
+    "frames": 2,
+    "max_blink": 0.694,
+    "cut_split": false,
+    "reviewed": false,
+    "truncated_by_window_edge": true,
+    "note": "raw blink≥0.35 连段（未做前轮式人工复核，且未做眨眼/眯眼区分）；仅作候选。1558–1560 段在窗口 52.0 处截断（原连段到 1562）。"
+   },
+   {
+    "window": "contrast",
+    "start_frame": 2400,
+    "end_frame": 2414,
+    "start": 80.0,
+    "end": 80.4667,
+    "frames": 14,
+    "max_blink": 0.653,
+    "cut_split": false,
+    "reviewed": false,
+    "truncated_by_window_edge": false,
+    "note": "raw blink≥0.35 连段（未做前轮式人工复核，且未做眨眼/眯眼区分）；仅作候选。1558–1560 段在窗口 52.0 处截断（原连段到 1562）。"
+   }
+  ],
+  "definitions": {
+   "blink_verified": "前轮人工复核的两次近闭眼区间（li90.json eye 块）：B01 [1224,1230)、B02 [1285,1316)（B02 只算到切镜前）。",
+   "raw_blink_run": "metrics.csv 的原始 blink 列 ≥0.35 且 valid=1 的连段；只作候选，不区分眨眼/眯眼/笑眯，也未做前轮式人工复核。",
+   "smile": "smile_events.json 的事件（平滑/原始均列）；不是情绪判定。"
+  }
+ },
+ "key_alignments": [
+  {
+   "id": "K01",
+   "frames": [
+    1020,
+    1027
+   ],
+   "time": [
+    34.0,
+    34.267
+   ],
+   "kind": "pre_question_smile",
+   "dialogue_ids": [],
+   "facial_ref": "S01",
+   "note": "问题提出前，S01 闭口笑意峰值 1024（34.133，平滑 smile 0.861 / 原始 0.858，见 smile_events.json）；1028 才切到提问者，不能把这次笑算成对任何提问的回答。"
+  },
+  {
+   "id": "K02",
+   "frames": [
+    1044,
+    1127
+   ],
+   "time": [
+    34.8,
+    37.567
+   ],
+   "kind": "question_1_audio_extent",
+   "dialogue_ids": [
+    "D1"
+   ],
+   "note": "可闻语音 34.800 起；1108（36.933）切回李艺彤时问句仍在继续；约 37.50–37.57 短下探后由新音色接话。旧窗口 34.27–36.90 的起止都是剪辑点，不是声学句界。"
+  },
+  {
+   "id": "K03",
+   "frames": [
+    1211,
+    1227
+   ],
+   "time": [
+    40.367,
+    40.933
+   ],
+   "kind": "hesitation_first_sustained_voicing",
+   "dialogue_ids": [
+    "D2"
+   ],
+   "note": "“就是……”段（按 li_story 词序推断）：音高约 370→220 Hz 下滑；vocalic，非笑声音效可判。"
+  },
+  {
+   "id": "K04",
+   "frames": [
+    1224,
+    1230
+   ],
+   "time": [
+    40.8,
+    41.0
+   ],
+   "kind": "close_eye_onset_and_reopen",
+   "dialogue_ids": [
+    "D2"
+   ],
+   "facial_ref": "B01",
+   "note": "第一次近闭眼 6 帧（40.80–41.00）；发生时 D2 长“嗯”（41.10–42.03）尚未开始，距 D3 可闻起点 42.133 还有 1.33 s，因此不是对“你谈过恋爱吗”的直接反应。"
+  },
+  {
+   "id": "K05",
+   "frames": [
+    1230,
+    1248
+   ],
+   "time": [
+    41.0,
+    41.6
+   ],
+   "kind": "brief_smile_after_close",
+   "dialogue_ids": [
+    "D2"
+   ],
+   "facial_ref": "S02",
+   "note": "S02 轻微笑意 1230–1248、峰值 1242（41.400，原始 smile 0.228 / 平滑 0.219），与长“嗯”（41.10–42.03）重叠；在追问之前。"
+  },
+  {
+   "id": "K06",
+   "frames": [
+    1264,
+    1288
+   ],
+   "time": [
+    42.133,
+    42.933
+   ],
+   "kind": "question_2_audio_extent",
+   "dialogue_ids": [
+    "D3"
+   ],
+   "note": "可闻追问 42.133–42.933；旧窗口 41.77–42.83 前移约 0.36 s 起、提前 0.10 s 止。"
+  },
+  {
+   "id": "K07",
+   "frames": [
+    1285,
+    1288
+   ],
+   "time": [
+    42.833,
+    42.933
+   ],
+   "kind": "close_eye_onset_overlaps_question_tail",
+   "dialogue_ids": [
+    "D3"
+   ],
+   "facial_ref": "B02",
+   "note": "第二次近闭眼起点 1285（42.833）位于问句可闻段 42.133–42.933 的最后 3 帧（句尾“吗”弱周期段 42.73–42.93 内）；即闭眼开始于问句收尾，而不是问句完全结束后。"
+  },
+  {
+   "id": "K08",
+   "frames": [
+    1306,
+    1354
+   ],
+   "time": [
+    43.533,
+    45.133
+   ],
+   "kind": "smile_after_eye_close",
+   "dialogue_ids": [
+    "D3"
+   ],
+   "facial_ref": "S03",
+   "note": "S03 笑意 1306–1354，峰值 1330（44.333，平滑 0.572）；起点在 B02 起点后 0.70 s，峰值后 1.50 s；跨 1316 切近景；峰值时 raw blink≈0.65（眼仍近闭）。"
+  },
+  {
+   "id": "K09",
+   "frames": [
+    1316,
+    1365
+   ],
+   "time": [
+    43.867,
+    45.5
+   ],
+   "kind": "closeup_and_low_activity",
+   "dialogue_ids": [],
+   "note": "1316 切近景；原片 43.6–45.13 有低能量/弱周期活动与 1302–1308、1333–1343 等安静间隙。前轮称“音效和笑声把停顿放大”；无逐字依据，不应当作李艺彤台词或真实冷场长度。raw blink 仍 ≥0.35（至 1442）。"
+  },
+  {
+   "id": "K10",
+   "frames": [
+    1365,
+    1439
+   ],
+   "time": [
+    45.5,
+    47.967
+   ],
+   "kind": "wide_shot_laughter_and_aside",
+   "dialogue_ids": [
+    "D4"
+   ],
+   "note": "1365 切回全景；45.73–47.97 连续高能量起伏，含现场笑声/打趣/音效；前轮 D4 记为常雷/旁观者“这个能问吗”；VAD 与 F0 无法分离短语或单人声源。45.133–45.733 的 0.60 s 低能量段被 1365 切点拆为 0.367+0.233 s，不合并计数或归因。"
+  },
+  {
+   "id": "K11",
+   "frames": [
+    1439,
+    1443
+   ],
+   "time": [
+    47.967,
+    48.1
+   ],
+   "kind": "cut_gap_then_speech",
+   "dialogue_ids": [
+    "D5"
+   ],
+   "note": "1439 切镜；1439–1442 为 0.133 s 低能量间隙（低于最小停顿，不列 pause_segments）；1443 起发声。“面露难色”的可闻活动 48.10–49.40；raw blink 在 1441–1443 由 0.37 降到 0.18，睁眼与发声起点重合。"
+  },
+  {
+   "id": "K12",
+   "frames": [
+    1462,
+    1471
+   ],
+   "time": [
+    48.733,
+    49.033
+   ],
+   "kind": "brief_smile_during_self_description",
+   "dialogue_ids": [
+    "D5"
+   ],
+   "facial_ref": "S05",
+   "note": "S05 轻微笑意 1462–1471、峰值 1465（48.833，原始 0.430 / 平滑 0.357），落在 D5 可闻活动内；是“面露难色”话语期间的短暂笑意，不据此判定情绪。"
+  },
+  {
+   "id": "K13",
+   "frames": [
+    1487,
+    1528
+   ],
+   "time": [
+    49.567,
+    50.933
+   ],
+   "kind": "answer_activity",
+   "dialogue_ids": [
+    "D6"
+   ],
+   "note": "弱起 49.57–49.83（可能“但是”/吸气）；主句明显能量 49.87 起；D6 活动段至 50.93。前轮手势 cue 1488/1490/1494（49.60–49.80）落在弱起段；raw blink 1493–1499（49.77–49.97）为短闭眼候选（未人工复核）。"
+  },
+  {
+   "id": "K14",
+   "frames": [
+    1544,
+    1560
+   ],
+   "time": [
+    51.467,
+    52.0
+   ],
+   "kind": "activity_resumes_after_pause",
+   "dialogue_ids": [
+    "D7"
+   ],
+   "note": "50.93–51.47 停顿 0.533 s 后恢复活动；51.47–52.0 全为活动段，延续至 53.03。无逐字稿，D7 仅作上下文占位。"
+  },
+  {
+   "id": "K15",
+   "frames": [
+    2340,
+    2348
+   ],
+   "time": [
+    78.0,
+    78.267
+   ],
+   "kind": "control_precut_activity",
+   "dialogue_ids": [],
+   "note": "对照窗 78.00–78.27 是高能量过渡/前镜（metrics shot=-1，非李艺彤镜头）；之后 2348 才切回她。不可把此段声音对位到她的表情或当作她的发声。"
+  },
+  {
+   "id": "K16",
+   "frames": [
+    2348,
+    2411
+   ],
+   "time": [
+    78.267,
+    80.367
+   ],
+   "kind": "control_laugh_smile",
+   "dialogue_ids": [],
+   "facial_ref": "S07",
+   "note": "2348 切回李艺彤；S07 笑意 2359–2411（起点 78.633，峰值 2368=78.933 平滑 0.830 / 原始 0.847；末 80.367），与 VAD 活动段 78.27–80.33 大体重叠。前轮在 2356/2368/2412 对时；raw blink 2400–2414 出现（笑眯/眨眼），S07 末段 2400–2411 嘴角从 0.67 回落到 0.08，坐直收敛。声音为现场笑声/人声/音效混合，不能整体归为她或当作真实快乐。"
+  },
+  {
+   "id": "K17",
+   "frames": [
+    2410,
+    2425
+   ],
+   "time": [
+    80.333,
+    80.833
+   ],
+   "kind": "control_lull",
+   "dialogue_ids": [],
+   "note": "对照窗内 0.50 s 相对安静（P11），随后 80.83 起再次活动并被窗口截断；全窗无逐字对话依据，不作话语事件。"
+  }
+ ],
+ "review_cue_points": [
+  {
+   "frame": 1028,
+   "time": 34.267,
+   "source": "li90 cue@1028；li_story beat@1028；ask notes@1028；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） Q1",
+   "note": "追问开始；切到提问者（34.267）。"
+  },
+  {
+   "frame": 1108,
+   "time": 36.933,
+   "source": "li_story beat@1108；ask notes@1108",
+   "note": "切回李艺彤，转眼听提问。"
+  },
+  {
+   "frame": 1168,
+   "time": 38.933,
+   "source": "li_story beat@1168；li_story reading L18",
+   "note": "“跟着重复「小白」”；li_story 同时记“说到‘就是’，后面只接了一声长长的‘嗯’”。"
+  },
+  {
+   "frame": 1199,
+   "time": 39.967,
+   "source": "ask notes@1199",
+   "note": "“停顿｜拖长一声‘嗯’”。"
+  },
+  {
+   "frame": 1204,
+   "time": 40.133,
+   "source": "li90 cue@1204；li_story beat@1204；ask notes@1204；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） D2 start=40.6",
+   "note": "“拖长一声‘嗯’，她把头歪向一边。”"
+  },
+  {
+   "frame": 1223,
+   "time": 40.767,
+   "source": "ask notes@1223",
+   "note": "“歪头｜合眼约 0.20 秒”。"
+  },
+  {
+   "frame": 1225,
+   "time": 40.833,
+   "source": "li_story beat@1225",
+   "note": "“犹豫｜歪头，短暂合眼”。"
+  },
+  {
+   "frame": 1232,
+   "time": 41.067,
+   "source": "ask notes@1232",
+   "note": "“睁眼｜头仍歪向一侧”。"
+  },
+  {
+   "frame": 1253,
+   "time": 41.767,
+   "source": "ask notes@1253；ask block 1253–1365；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） D3 start=41.77",
+   "note": "“追问｜眼神转向提问者”。"
+  },
+  {
+   "frame": 1254,
+   "time": 41.8,
+   "source": "li_story beat@1254",
+   "note": "“专注｜目光移向提问者”。"
+  },
+  {
+   "frame": 1261,
+   "time": 42.033,
+   "source": "li90 cue@1261",
+   "note": "“听到‘你谈过恋爱吗’，她看向提问的人，又闭上眼。”"
+  },
+  {
+   "frame": 1285,
+   "time": 42.833,
+   "source": "li_story beat@1285；ask notes@1285；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） D3 end=42.83",
+   "note": "“为难｜闭眼，双唇靠近”；第二次近闭眼起点。"
+  },
+  {
+   "frame": 1306,
+   "time": 43.533,
+   "source": "ask notes@1306",
+   "note": "“微扬｜嘴角向上，眼睛仍闭着”。"
+  },
+  {
+   "frame": 1316,
+   "time": 43.867,
+   "source": "li90 cue@1316；ask notes@1316；li_story beat@1316",
+   "note": "切近景；“偏头｜切到近景，低下头”。"
+  },
+  {
+   "frame": 1365,
+   "time": 45.5,
+   "source": "li_story beat@1365；ask notes@1365；li90 cue@1365",
+   "note": "切回现场全景；“笑场｜现场笑声响起”。"
+  },
+  {
+   "frame": 1405,
+   "time": 46.833,
+   "source": "li_story beat@1405",
+   "note": "“轻松｜她也笑了”。"
+  },
+  {
+   "frame": 1439,
+   "time": 47.967,
+   "source": "li90 cue@1439；li_story beat@1439；ask notes@1439；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） D5 start=47.97",
+   "note": "“自嘲｜手托下巴，接过话”；“面露难色”。"
+  },
+  {
+   "frame": 1443,
+   "time": 48.1,
+   "source": "li_story reading (4,1443)",
+   "note": "“面露难色，她自己先说了”。"
+  },
+  {
+   "frame": 1484,
+   "time": 49.467,
+   "source": "li_story beat@1484",
+   "note": "“认真｜说到「不想总是提」”。"
+  },
+  {
+   "frame": 1488,
+   "time": 49.6,
+   "source": "li90 cue@1488；ask notes@1494；configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate） D6 start=49.5",
+   "note": "“认真｜抬手，掌心向外”；说到“不想总是提”时抬手。cue@1490 同义。"
+  },
+  {
+   "frame": 1494,
+   "time": 49.8,
+   "source": "ask notes@1494",
+   "note": "“摆手｜‘不想总是提’”。"
+  },
+  {
+   "frame": 1520,
+   "time": 50.667,
+   "source": "li_story beat@1520",
+   "note": "“坚定｜手收回来，接着解释”。"
+  },
+  {
+   "frame": 2348,
+   "time": 78.267,
+   "source": "li90 cue@2348；publish/Li90/分析与复现.md（前轮复核说明）",
+   "note": "“有人喊了声‘沉默’，她紧接着俯身笑了”；镜头 24 首帧。喊话者未确认。"
+  },
+  {
+   "frame": 2356,
+   "time": 78.533,
+   "source": "li90 block7 start；li_story beat@2356；publish/Li90/分析与复现.md（前轮复核说明）",
+   "note": "笑意回看起点；前轮记 78.53。对应近闭眼/笑容前状态。"
+  },
+  {
+   "frame": 2361,
+   "time": 78.7,
+   "source": "li_story beat@2361",
+   "note": "“开怀｜笑开，身体前倾”。"
+  },
+  {
+   "frame": 2368,
+   "time": 78.933,
+   "source": "publish/Li90/分析与复现.md（前轮复核说明）",
+   "note": "前轮记 78.93：嘴角上提约 0.847（原始值）。"
+  },
+  {
+   "frame": 2406,
+   "time": 80.2,
+   "source": "li_story beat@2406",
+   "note": "“收敛｜坐直，嘴角回落”。"
+  },
+  {
+   "frame": 2412,
+   "time": 80.4,
+   "source": "publish/Li90/分析与复现.md（前轮复核说明）",
+   "note": "前轮记 80.40：嘴角上提约 0.045（原始值）。"
+  }
+ ],
+ "contrast_window_context": {
+  "window": {
+   "start": 78.0,
+   "end": 81.0,
+   "start_frame": 2340,
+   "end_frame": 2430
+  },
+  "shot_structure": {
+   "2340–2347": "shot -1（未测到李艺彤；过渡/前镜）",
+   "2348–2460": "shot 24（李艺彤，78.267–82.033）"
+  },
+  "audible_events": "78.00–80.33 连续高能量活动（VAD），80.33–80.83 相对安静，80.83–81.00 再次活动（窗口截断；延续到 81.53）。",
+  "prior_human_context": [
+   "publish/Li90/分析与复现.md：现场喊出“沉默”前后，她俯身笑，再坐直；78.53、78.93、80.40 三个时点；音画不足以确认喊话者；数羊转场不能还原现场时长。",
+   "li90.json cue@2348：有人喊了声“沉默”，她紧接着俯身笑了；cue@2409：旁边的人还在笑，她已经坐直，转头听下一句。",
+   "li_story beats：2356（留意右边嘴角）、2361 开怀、2368 笑开、2387 身体前倾、2406 收敛。"
+  ],
+  "words_verified": null,
+  "speaker_attribution": "无逐字稿；不能确认“沉默”喊话者，也不能把该窗活动归为李艺彤单人发声。",
+  "note": "本窗只用于与核心段作可见动作/声音活动对照；不是话语事件表的一部分，也不用于推断她的真实情绪。"
+ },
+ "v5_sibling_event_refs": [
+  {
+   "event_id": "E00_pre_question_smile",
+   "source_start": 1020,
+   "source_peak": 1024,
+   "source_end": 1027,
+   "source_start_s": 34.0,
+   "source_peak_s": 34.1333,
+   "source_end_s": 34.2333,
+   "dialogue_ids": [
+    "D1"
+   ]
+  },
+  {
+   "event_id": "E01_short_close",
+   "source_start": 1224,
+   "source_peak": 1227,
+   "source_end": 1229,
+   "source_start_s": 40.8,
+   "source_peak_s": 40.9,
+   "source_end_s": 40.9667,
+   "dialogue_ids": [
+    "D2"
+   ]
+  },
+  {
+   "event_id": "E02_long_close",
+   "source_start": 1285,
+   "source_peak": 1301,
+   "source_end": 1315,
+   "source_start_s": 42.8333,
+   "source_peak_s": 43.3667,
+   "source_end_s": 43.8333,
+   "dialogue_ids": [
+    "D3"
+   ]
+  },
+  {
+   "event_id": "E03_complex_smile",
+   "source_start": 1306,
+   "source_peak": 1330,
+   "source_end": 1354,
+   "source_start_s": 43.5333,
+   "source_peak_s": 44.3333,
+   "source_end_s": 45.1333,
+   "dialogue_ids": [
+    "D3"
+   ]
+  },
+  {
+   "event_id": "E04_self_description",
+   "source_start": 1439,
+   "source_peak": 1465,
+   "source_end": 1519,
+   "source_start_s": 47.9667,
+   "source_peak_s": 48.8333,
+   "source_end_s": 50.6333,
+   "dialogue_ids": [
+    "D5",
+    "D6"
+   ]
+  },
+  {
+   "event_id": "E05_contrast_laugh",
+   "source_start": 2359,
+   "source_peak": 2368,
+   "source_end": 2411,
+   "source_start_s": 78.6333,
+   "source_peak_s": 78.9333,
+   "source_end_s": 80.3667,
+   "dialogue_ids": []
+  },
+  {
+   "event_id": "E06_compare",
+   "source_start": null,
+   "source_peak": null,
+   "source_end": null,
+   "source_start_s": null,
+   "source_peak_s": null,
+   "source_end_s": null,
+   "dialogue_ids": []
+  }
+ ],
+ "evidence_sources": {
+  "audio_features": "output/V5/20261217_0450_li_core/audio_features.csv（本轮实算）",
+  "audio_summary": "output/V5/20261217_0450_li_core/audio_summary.json（本轮实算）",
+  "face_metrics": "output/20261216_142907_li90c/metrics.csv（只读；blink/smile/ear/shot/valid）",
+  "li_story": "scripts/focus/li_story.py（beats/readings：前轮人工听校与解读）",
+  "ask": "scripts/focus/ask.py（cue notes 与 block：前轮人工听校）",
+  "li90": "scripts/focus/li90.json（cues/blocks：前轮成片对时）",
+  "liask_json": "publish/LiAsk/片段与原帧.json（成片片段与原帧，帧号=source）",
+  "kh_cut": "publish/卡黄问答/剪辑时间表.json + scripts/focus/kh_cut.py（逐字稿/原字幕归属；成片时间，非 source 帧）",
+  "li90_md": "publish/Li90/分析与复现.md（前轮复核说明）",
+  "config": "configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate）"
+ },
+ "limitations": [
+  "没有 ASR、声纹或说话人自动分离：text、speaker 与前轮时点来自人工听校/字幕资料；本文件只提供信号证据与近似边界，不能确认逐字内容、词序或说话人身份。",
+  "词级时间不可核实：所有事件 start/end 为近似段界；同一 VAD 活动段可能含两个人（D1 跨切点延续、D2+D3 连续 40.37–42.93）。",
+  "D4 “这个能问吗”无法从 45.73–47.97 的笑声/打趣/音效混合段中分离；45.5–47.9 只是旧稿窗口。",
+  "D2 词序/词形在旧稿间不一致（“就是……嗯……” vs “嗯……就是……”）；本表按 li_story 与声学特征暂记，未由 ASR 核实。",
+  "D6 的“但是”只见于 V5 计划文本；前轮核实的逐字稿是“不想总是提这个事情”。",
+  "D5/D6 的起止按 VAD 活动段近似（48.10–49.40、49.57–50.93），不等于词界；D5 后的低能量弱起可能被归入 D6 或停顿。",
+  "节目剪辑：36.93 切回李艺彤时问句仍在继续；41.8 前后有 1250–1254 快速过渡；43.87、45.50、47.97、78.27 均切镜。跨切点的声音/动作不能直接拼成同一现场时长；45.13–45.73 的安静段已按切点拆分。",
+  "画面对齐只引用已复核的两次闭眼（B01/B02）与前轮 smile 事件；其余 raw blink 连段未经人工复核，不应当作新的情绪事件。",
+  "控制窗 78–81 s 无逐字稿，且是李艺彤笑脸、旁人笑声、现场喊话/音乐/音效混合；不能把整窗响度或笑声当作她的个人情绪。",
+  "前轮时点（特别是 configs/v5 的 D1–D7）是编辑/听校近似值；本轮 start/end 是依据能量/音高/谱特征的再估计，仍非词级真值。"
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "E00_pre_question_smile": [
+  {
+   "stage": "pre",
+   "frame": 1013,
+   "time_s": 33.7667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E00_pre_question_smile_pre_1013.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1020,
+   "time_s": 34.0,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E00_pre_question_smile_onset_1020.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1024,
+   "time_s": 34.1333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E00_pre_question_smile_apex_1024.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1027,
+   "time_s": 34.2333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E00_pre_question_smile_end_1027.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1034,
+   "time_s": 34.4667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E00_pre_question_smile_after_1034.jpg",
+   "shot": -1,
+   "valid": false,
+   "qok": false
+  }
+ ],
+ "E01_short_close": [
+  {
+   "stage": "pre",
+   "frame": 1217,
+   "time_s": 40.5667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E01_short_close_pre_1217.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1224,
+   "time_s": 40.8,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E01_short_close_onset_1224.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1227,
+   "time_s": 40.9,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E01_short_close_apex_1227.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1229,
+   "time_s": 40.9667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E01_short_close_end_1229.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1236,
+   "time_s": 41.2,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E01_short_close_after_1236.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "E02_long_close": [
+  {
+   "stage": "pre",
+   "frame": 1278,
+   "time_s": 42.6,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E02_long_close_pre_1278.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1285,
+   "time_s": 42.8333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E02_long_close_onset_1285.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1301,
+   "time_s": 43.3667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E02_long_close_apex_1301.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1315,
+   "time_s": 43.8333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E02_long_close_end_1315.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1322,
+   "time_s": 44.0667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E02_long_close_after_1322.jpg",
+   "shot": 12,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "E03_complex_smile": [
+  {
+   "stage": "pre",
+   "frame": 1299,
+   "time_s": 43.3,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E03_complex_smile_pre_1299.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1306,
+   "time_s": 43.5333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E03_complex_smile_onset_1306.jpg",
+   "shot": 11,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1330,
+   "time_s": 44.3333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E03_complex_smile_apex_1330.jpg",
+   "shot": 12,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1354,
+   "time_s": 45.1333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E03_complex_smile_end_1354.jpg",
+   "shot": 12,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1361,
+   "time_s": 45.3667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E03_complex_smile_after_1361.jpg",
+   "shot": 12,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "E04_self_description": [
+  {
+   "stage": "pre",
+   "frame": 1432,
+   "time_s": 47.7333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E04_self_description_pre_1432.jpg",
+   "shot": 13,
+   "valid": true,
+   "qok": false
+  },
+  {
+   "stage": "onset",
+   "frame": 1439,
+   "time_s": 47.9667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E04_self_description_onset_1439.jpg",
+   "shot": 14,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1465,
+   "time_s": 48.8333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E04_self_description_apex_1465.jpg",
+   "shot": 14,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1519,
+   "time_s": 50.6333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E04_self_description_end_1519.jpg",
+   "shot": 14,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1526,
+   "time_s": 50.8667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E04_self_description_after_1526.jpg",
+   "shot": 14,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "E05_contrast_laugh": [
+  {
+   "stage": "pre",
+   "frame": 2352,
+   "time_s": 78.4,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E05_contrast_laugh_pre_2352.jpg",
+   "shot": 24,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 2359,
+   "time_s": 78.6333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E05_contrast_laugh_onset_2359.jpg",
+   "shot": 24,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 2368,
+   "time_s": 78.9333,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E05_contrast_laugh_apex_2368.jpg",
+   "shot": 24,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 2411,
+   "time_s": 80.3667,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E05_contrast_laugh_end_2411.jpg",
+   "shot": 24,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 2418,
+   "time_s": 80.6,
+   "file": "output/V5/20261217_0450_li_core/keyframes/E05_contrast_laugh_after_2418.jpg",
+   "shot": 24,
+   "valid": true,
+   "qok": true
+  }
+ ]
+}

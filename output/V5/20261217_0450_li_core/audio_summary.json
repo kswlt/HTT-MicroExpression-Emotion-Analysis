@@ -1,0 +1,1999 @@
+{
+ "schema_version": "v5-audio-summary-1",
+ "run_id": "20261217_0450_li_core",
+ "generated_by": "scripts/v5/audio_analysis.py",
+ "generated_at": "2026-12-17T04:49:30+08:00",
+ "source": {
+  "wav": {
+   "path": "tmp/liVoice.wav",
+   "sample_rate_hz": 48000,
+   "channels_in_file": 1,
+   "source_samples": 4319282,
+   "source_duration_s": 89.985042,
+   "expected_samples_for_2700_frames": 4320000,
+   "expected_duration_s": 90.0,
+   "missing_samples_padded_with_zero": 718,
+   "truncated_samples": 0,
+   "dbfs_reference": "PCM16 full scale: RMS_dBFS = 20*log10(rms_linear / 32768), floor -100 dBFS",
+   "last_frame_note": "末帧 2699 含 882 个有效样本 + 718 个补零样本；其余帧完整。",
+   "rms_peak_frame": 955,
+   "rms_peak_time_s": 31.8333,
+   "rms_peak_dbfs": -6.78,
+   "source_verification": {
+    "checked": true,
+    "method": "ffmpeg decode source.mp4 -> stereo 48 kHz f32le -> (L+R)/2; Pearson corr with tmp/liVoice.wav, stride 8 samples, first 4.3e6 samples",
+    "source_samples": 4319282,
+    "wav_samples": 4320000,
+    "pearson_corr": 0.99999999,
+    "rms_ratio_source_mean_over_wav": 1.0,
+    "zero_lag_identity": true,
+    "note": "tmp/liVoice.wav 为原片立体声的均值混音（非 ffmpeg -ac 1 的 √2 增益），逐样本同相；时间轴与 source.mp4 对齐，无偏移。"
+   }
+  },
+  "source_mp4": "output/20261216_142907_li90c/source.mp4",
+  "metrics_csv": "output/20261216_142907_li90c/metrics.csv",
+  "configs_v5_analysis": "configs/v5/analysis.json",
+  "note": "metrics.csv 只取 shot/valid/blink/ear/smile 等列用于镜头切点与动作对齐；不对其做任何修改。"
+ },
+ "windows": {
+  "core": {
+   "name": "核心测试段",
+   "start": 34.0,
+   "end": 52.0,
+   "start_frame": 1020,
+   "end_frame": 1560
+  },
+  "contrast": {
+   "name": "对照组（笑意/现场笑）",
+   "start": 78.0,
+   "end": 81.0,
+   "start_frame": 2340,
+   "end_frame": 2430
+  }
+ },
+ "methods": {
+  "frame_alignment": "30 fps；每帧 1600 样本（48000 Hz）= 33.333 ms；frame f 对应样本 [1600f, 1600f+1600)。time = f/30。",
+  "rms": "rms_db = 20*log10(sqrt(mean(x^2))/32768)，PCM16 满幅为 0 dBFS，底限 -100 dBFS。",
+  "rms_norm": "rms_norm = linear frame RMS / max(linear frame RMS over the 90 s), clipped to 0–1; for relative display only, not loudness calibration.",
+  "vad": {
+   "frame_samples": 1600,
+   "rms_smoothing": "3-frame median on rms_db (edge nearest)",
+   "noise_floor_percentile": 10,
+   "noise_floor_window_frames": 301,
+   "speech_margin_db": 10.0,
+   "min_pause_frames": 5,
+   "min_speech_frames": 3,
+   "bridge_short_gaps": true,
+   "bridge_across_shot_cuts": false,
+   "hysteresis": null,
+   "threshold_formula": "speech = median3(rms_db) > percentile10(rms_db, 301-frame centered window) + 10.0 dB",
+   "edge_handling": "percentile_filter / median_filter mode=nearest",
+   "cut_rule": "镜头切换用 metrics.csv 的 shot 列；相邻帧 shot 不同即切点（连续 -1 段 <3 帧视为旧镜头内过渡而忽略，本片仅帧 1252–1253）；跨切点不桥接短间隙；停顿与活动段一律在切点拆分。"
+  },
+  "f0": {
+   "method": "autocorrelation peak via YIN cumulative-mean-normalised difference (CMNDF) + normalised autocorrelation (NCCF) check",
+   "fmin_hz": 70.0,
+   "fmax_hz": 400.0,
+   "yin_threshold": 0.12,
+   "nccf_min": 0.6,
+   "analysis_window": "1600 samples (33.3 ms), mean removed",
+   "nfft": 4096,
+   "only_when_speech_vad": true,
+   "range_boundary_peaks": "rejected (f0 must be strictly inside 70–400 Hz)",
+   "output": "blank unless voiced",
+   "warning": "F0 may still contain octave errors under overlapping speech, laughter, music, or breathy onset; it is a per-frame candidate, not a speaker-specific pitch baseline."
+  },
+  "spectral": {
+   "window": "Hann 1600 samples",
+   "band_hz": [
+    80.0,
+    8000.0
+   ],
+   "spectral_centroid": "sum(f*|X|)/sum(|X|) over band (Hz)",
+   "spectral_flatness": "geometric_mean(power)/arithmetic_mean(power) over band, power=|X|^2",
+   "zcr": "fraction of adjacent sample sign changes across the 1600-sample frame",
+   "note": "spectral features are computed for every frame; in non-speech frames they are noise-/music-dominated. Use speech/voiced flags when interpreting."
+  }
+ },
+ "shot_cuts": {
+  "all_90s": [
+   207,
+   354,
+   403,
+   457,
+   519,
+   608,
+   650,
+   718,
+   786,
+   882,
+   985,
+   1028,
+   1108,
+   1204,
+   1254,
+   1316,
+   1365,
+   1439,
+   1603,
+   1720,
+   1780,
+   1911,
+   1979,
+   2061,
+   2116,
+   2151,
+   2220,
+   2268,
+   2348,
+   2461,
+   2615,
+   2671
+  ],
+  "core": [
+   1028,
+   1108,
+   1204,
+   1254,
+   1316,
+   1365,
+   1439
+  ],
+  "contrast": [
+   2348
+  ],
+  "core_detail": [
+   {
+    "frame": 1028,
+    "time": 34.267,
+    "kind": "cutaway_to_asker",
+    "note": "镜头 8 → -1（提问者，未测李艺彤）；旧稿 D1 起点。"
+   },
+   {
+    "frame": 1108,
+    "time": 36.933,
+    "kind": "cut_to_li",
+    "note": "提问仍在继续；旧稿把 36.9 当作 D1 end。"
+   },
+   {
+    "frame": 1204,
+    "time": 40.133,
+    "kind": "cut_within_li",
+    "note": "镜头 9 → 10；D2 起音 1211 在其后。"
+   },
+   {
+    "frame": 1254,
+    "time": 41.8,
+    "kind": "cut_within_li_after_fast_transition",
+    "note": "1250–1254 有快速运动（帧差 33–46），1252–1253 无法跟踪；本脚本取 1254 为新镜头首帧，长音跨越此切点（1211–1288）。"
+   },
+   {
+    "frame": 1316,
+    "time": 43.867,
+    "kind": "cut_to_closeup",
+    "note": "B02 只算到切镜前；raw blink 在切后仍高。"
+   },
+   {
+    "frame": 1365,
+    "time": 45.5,
+    "kind": "cut_to_wide",
+    "note": "现场笑声/打趣/音效段起点；45.133–45.733 安静段被此切点拆开。"
+   },
+   {
+    "frame": 1439,
+    "time": 47.967,
+    "kind": "cut",
+    "note": "切后 4 帧低能量（0.133 s，低于最小停顿）→ D5 起音 1443。"
+   }
+  ],
+  "contrast_detail": [
+   {
+    "frame": 2348,
+    "time": 78.267,
+    "kind": "cut_to_li",
+    "note": "之前 2340–2347 为 shot -1 过渡/前镜；窗口起点 78.0 不在李艺彤镜头内。"
+   }
+  ],
+  "note": "切点来自 metrics 的 shot 列（新镜头首帧）；帧差另以 cv2 抽查核对：1028/1108/1204/1316/1365/1439/2348 为硬切，1250–1254 为快速过渡，2345–2347 为过渡尾声。"
+ },
+ "speech_segments": [
+  {
+   "id": "S01",
+   "window": "core",
+   "start_frame": 1044,
+   "end_frame": 1108,
+   "start": 34.8,
+   "end": 36.9333,
+   "duration_s": 2.133,
+   "frames": 64,
+   "shots": [
+    -1
+   ],
+   "shot_at_start": -1,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1108
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 64,
+   "voiced_frames": 25,
+   "mean_rms_db": -27.32,
+   "max_rms_db": -14.14,
+   "f0_hz_median": 282.7,
+   "f0_hz_range": [
+    156.52,
+    362.13
+   ],
+   "note": "D1 靳梦佳提问的可闻前段（镜头 8，提问者未入镜测量）；切点 1108 在句中。"
+  },
+  {
+   "id": "S02",
+   "window": "core",
+   "start_frame": 1108,
+   "end_frame": 1200,
+   "start": 36.9333,
+   "end": 40.0,
+   "duration_s": 3.067,
+   "frames": 92,
+   "shots": [
+    9
+   ],
+   "shot_at_start": 9,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1108
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 92,
+   "voiced_frames": 19,
+   "mean_rms_db": -27.46,
+   "max_rms_db": -15.85,
+   "f0_hz_median": 209.17,
+   "f0_hz_range": [
+    182.5,
+    330.73
+   ],
+   "note": "D1 提问延续跨切点（1108）→ 约 37.57 后为李艺彤接话/重复“小白”等；VAD 连续，说话人切换未由声纹确认。"
+  },
+  {
+   "id": "S03",
+   "window": "core",
+   "start_frame": 1211,
+   "end_frame": 1254,
+   "start": 40.3667,
+   "end": 41.8,
+   "duration_s": 1.433,
+   "frames": 43,
+   "shots": [
+    -1,
+    10
+   ],
+   "shot_at_start": 10,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1254
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 43,
+   "voiced_frames": 35,
+   "mean_rms_db": -20.3,
+   "max_rms_db": -16.03,
+   "f0_hz_median": 239.0,
+   "f0_hz_range": [
+    226.6,
+    370.77
+   ],
+   "note": "D2 迟疑“就是……嗯……”的前段；含 1224–1229 第一次近闭眼、1242 轻微笑意峰。切点 1254 在长音中段。"
+  },
+  {
+   "id": "S04",
+   "window": "core",
+   "start_frame": 1254,
+   "end_frame": 1288,
+   "start": 41.8,
+   "end": 42.9333,
+   "duration_s": 1.133,
+   "frames": 34,
+   "shots": [
+    11
+   ],
+   "shot_at_start": 11,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1254
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 34,
+   "voiced_frames": 17,
+   "mean_rms_db": -26.92,
+   "max_rms_db": -17.98,
+   "f0_hz_median": 223.92,
+   "f0_hz_range": [
+    189.42,
+    357.34
+   ],
+   "note": "D2 长“嗯”尾（至约 42.03）→ D3 追问（约 42.13–42.93）；含 1285 第二次近闭眼起点。"
+  },
+  {
+   "id": "S05",
+   "window": "core",
+   "start_frame": 1297,
+   "end_frame": 1302,
+   "start": 43.2333,
+   "end": 43.4,
+   "duration_s": 0.167,
+   "frames": 5,
+   "shots": [
+    11
+   ],
+   "shot_at_start": 11,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 5,
+   "voiced_frames": 0,
+   "mean_rms_db": -24.7,
+   "max_rms_db": -17.23,
+   "f0_hz_median": null,
+   "f0_hz_range": null,
+   "note": "短促高能量脉冲（5 帧）；无逐字依据，未归属。"
+  },
+  {
+   "id": "S06",
+   "window": "core",
+   "start_frame": 1308,
+   "end_frame": 1316,
+   "start": 43.6,
+   "end": 43.8667,
+   "duration_s": 0.267,
+   "frames": 8,
+   "shots": [
+    11
+   ],
+   "shot_at_start": 11,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1316
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 8,
+   "voiced_frames": 0,
+   "mean_rms_db": -33.75,
+   "max_rms_db": -27.58,
+   "f0_hz_median": null,
+   "f0_hz_range": null,
+   "note": "近景前/内的低能量、弱周期活动；未逐字，可能为呼吸/余音/音效。"
+  },
+  {
+   "id": "S07",
+   "window": "core",
+   "start_frame": 1316,
+   "end_frame": 1333,
+   "start": 43.8667,
+   "end": 44.4333,
+   "duration_s": 0.567,
+   "frames": 17,
+   "shots": [
+    12
+   ],
+   "shot_at_start": 12,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1316
+   ],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 17,
+   "voiced_frames": 1,
+   "mean_rms_db": -37.63,
+   "max_rms_db": -29.77,
+   "f0_hz_median": 237.78,
+   "f0_hz_range": [
+    237.78,
+    237.78
+   ],
+   "note": "近景内低能量活动；含 S03 笑意峰 1330；跨 1316 切点，已拆开。"
+  },
+  {
+   "id": "S08",
+   "window": "core",
+   "start_frame": 1343,
+   "end_frame": 1354,
+   "start": 44.7667,
+   "end": 45.1333,
+   "duration_s": 0.367,
+   "frames": 11,
+   "shots": [
+    12
+   ],
+   "shot_at_start": 12,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 11,
+   "voiced_frames": 0,
+   "mean_rms_db": -37.24,
+   "max_rms_db": -32.39,
+   "f0_hz_median": null,
+   "f0_hz_range": null,
+   "note": "近景内低能量活动；未逐字，不当作台词。"
+  },
+  {
+   "id": "S09",
+   "window": "core",
+   "start_frame": 1372,
+   "end_frame": 1439,
+   "start": 45.7333,
+   "end": 47.9667,
+   "duration_s": 2.233,
+   "frames": 67,
+   "shots": [
+    13
+   ],
+   "shot_at_start": 13,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 67,
+   "voiced_frames": 11,
+   "mean_rms_db": -21.51,
+   "max_rms_db": -10.2,
+   "f0_hz_median": 247.51,
+   "f0_hz_range": [
+    120.12,
+    355.69
+   ],
+   "note": "现场笑声/打趣/音效混合段；D4 旧稿把它记作“这个能问吗”（常雷）所在窗口，但词界与单人声源不可辨；非李艺彤单人发言。"
+  },
+  {
+   "id": "S10",
+   "window": "core",
+   "start_frame": 1443,
+   "end_frame": 1482,
+   "start": 48.1,
+   "end": 49.4,
+   "duration_s": 1.3,
+   "frames": 39,
+   "shots": [
+    14
+   ],
+   "shot_at_start": 14,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 39,
+   "voiced_frames": 11,
+   "mean_rms_db": -21.86,
+   "max_rms_db": -13.01,
+   "f0_hz_median": 264.21,
+   "f0_hz_range": [
+    144.99,
+    377.6
+   ],
+   "note": "D5 “面露难色”可闻活动段（切镜后 4 帧低能量间隙之后起）；字界近似。"
+  },
+  {
+   "id": "S11",
+   "window": "core",
+   "start_frame": 1495,
+   "end_frame": 1528,
+   "start": 49.8333,
+   "end": 50.9333,
+   "duration_s": 1.1,
+   "frames": 33,
+   "shots": [
+    14
+   ],
+   "shot_at_start": 14,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": false,
+   "vad_active_frames": 33,
+   "voiced_frames": 12,
+   "mean_rms_db": -22.33,
+   "max_rms_db": -10.91,
+   "f0_hz_median": 227.21,
+   "f0_hz_range": [
+    208.58,
+    398.16
+   ],
+   "note": "D6 主句活动段（“不想总是提这个事情”，可能含“但是”）；旧窗口起于 49.5，本段从 49.83 起；字界近似。"
+  },
+  {
+   "id": "S12",
+   "window": "core",
+   "start_frame": 1544,
+   "end_frame": 1560,
+   "start": 51.4667,
+   "end": 52.0,
+   "duration_s": 0.533,
+   "frames": 16,
+   "shots": [
+    14
+   ],
+   "shot_at_start": 14,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": true,
+   "vad_active_frames": 16,
+   "voiced_frames": 11,
+   "mean_rms_db": -20.02,
+   "max_rms_db": -13.24,
+   "f0_hz_median": 233.47,
+   "f0_hz_range": [
+    205.81,
+    321.22
+   ],
+   "note": "D7 解释继续；无逐字稿；活动延续到窗口外 53.03。"
+  },
+  {
+   "id": "S13",
+   "window": "contrast",
+   "start_frame": 2340,
+   "end_frame": 2348,
+   "start": 78.0,
+   "end": 78.2667,
+   "duration_s": 0.267,
+   "frames": 8,
+   "shots": [
+    -1
+   ],
+   "shot_at_start": -1,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    2348
+   ],
+   "truncated_start": true,
+   "truncated_end": false,
+   "vad_active_frames": 8,
+   "voiced_frames": 0,
+   "mean_rms_db": -13.33,
+   "max_rms_db": -10.54,
+   "f0_hz_median": null,
+   "f0_hz_range": null,
+   "note": "对照窗起点：切回李艺彤前的高能量活动（shot=-1 过渡/前镜，可能“沉默”喊话/音乐）；未归属。"
+  },
+  {
+   "id": "S14",
+   "window": "contrast",
+   "start_frame": 2348,
+   "end_frame": 2410,
+   "start": 78.2667,
+   "end": 80.3333,
+   "duration_s": 2.067,
+   "frames": 62,
+   "shots": [
+    24
+   ],
+   "shot_at_start": 24,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    2348
+   ],
+   "truncated_start": true,
+   "truncated_end": false,
+   "vad_active_frames": 62,
+   "voiced_frames": 13,
+   "mean_rms_db": -17.04,
+   "max_rms_db": -7.64,
+   "f0_hz_median": 243.75,
+   "f0_hz_range": [
+    210.1,
+    380.45
+   ],
+   "note": "切回李艺彤后的连续高能量人声样活动（S07 笑意 2359–2411）；含她本人笑与旁人/音效，不可整体归为她。"
+  },
+  {
+   "id": "S15",
+   "window": "contrast",
+   "start_frame": 2425,
+   "end_frame": 2430,
+   "start": 80.8333,
+   "end": 81.0,
+   "duration_s": 0.167,
+   "frames": 5,
+   "shots": [
+    24
+   ],
+   "shot_at_start": 24,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_start": false,
+   "truncated_end": true,
+   "vad_active_frames": 5,
+   "voiced_frames": 4,
+   "mean_rms_db": -15.98,
+   "max_rms_db": -13.24,
+   "f0_hz_median": 267.26,
+   "f0_hz_range": [
+    265.57,
+    284.55
+   ],
+   "note": "80.83 起再次出现活动；窗口截断，延续到窗口外。"
+  }
+ ],
+ "pause_segments": [
+  {
+   "id": "P01",
+   "window": "core",
+   "start_frame": 1020,
+   "end_frame": 1028,
+   "start": 34.0,
+   "end": 34.2667,
+   "duration_s": 0.267,
+   "frames": 8,
+   "shots": [
+    8
+   ],
+   "mean_rms_db": -41.73,
+   "min_rms_db": -50.67,
+   "max_rms_db": -32.57,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1028
+   ],
+   "truncated_by_window_edge": true,
+   "start_edge": "window_start",
+   "end_edge": "shot_cut",
+   "note": "窗口边缘截断；时长不是完整停顿，不计入停顿统计。",
+   "role": "leading_quiet_truncated",
+   "dialogue_relevance": "edge_truncated",
+   "before": "窗口起点（前一语音在 34.0 前结束，未纳入）",
+   "after": "静音延续至 34.267 切点",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P02",
+   "window": "core",
+   "start_frame": 1028,
+   "end_frame": 1044,
+   "start": 34.2667,
+   "end": 34.8,
+   "duration_s": 0.533,
+   "frames": 16,
+   "shots": [
+    -1
+   ],
+   "mean_rms_db": -48.31,
+   "min_rms_db": -54.11,
+   "max_rms_db": -30.41,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1028
+   ],
+   "truncated_by_window_edge": true,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "切到提问者镜头后的 0.533 s 静音，随后问题开始；起点为切点而非语音终了。",
+   "role": "leading_quiet_in_asker_shot",
+   "dialogue_relevance": "pre_question_quiet",
+   "before": "1028 切到提问者镜头（-1）",
+   "after": "D1 可闻起点 34.800",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P03",
+   "window": "core",
+   "start_frame": 1204,
+   "end_frame": 1211,
+   "start": 40.1333,
+   "end": 40.3667,
+   "duration_s": 0.233,
+   "frames": 7,
+   "shots": [
+    10
+   ],
+   "mean_rms_db": -45.61,
+   "min_rms_db": -51.15,
+   "max_rms_db": -36.41,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1204
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "40.000–40.367 的低能量被 1204 切点拆成 4 帧 + 7 帧；本段 0.233 s 起于切点，不计入“完整语音边界停顿”统计，也不与切前 4 帧合并。旧稿 cue 1199/1204 正落在这一低能量段及其切点附近。",
+   "role": "hesitation_pause_before_D2_after_cut",
+   "dialogue_relevance": "dialogue_cut_bounded",
+   "before": "1200–1204 有 4 帧低能量（0.133 s，低于最小停顿，未单列）；1204 切镜（镜头 9→10）",
+   "after": "D2 起音 40.367",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P04",
+   "window": "core",
+   "start_frame": 1288,
+   "end_frame": 1297,
+   "start": 42.9333,
+   "end": 43.2333,
+   "duration_s": 0.3,
+   "frames": 9,
+   "shots": [
+    11
+   ],
+   "mean_rms_db": -46.12,
+   "min_rms_db": -50.51,
+   "max_rms_db": -38.19,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "追问结束后的 0.30 s 安静；位于 1316 切近景之前。",
+   "role": "pause_after_D3_question",
+   "dialogue_relevance": "dialogue",
+   "before": "D3 句尾 42.933（含闭眼起点 42.833）",
+   "after": "1297 短促高能量脉冲（43.233）",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P05",
+   "window": "core",
+   "start_frame": 1302,
+   "end_frame": 1308,
+   "start": 43.4,
+   "end": 43.6,
+   "duration_s": 0.2,
+   "frames": 6,
+   "shots": [
+    11
+   ],
+   "mean_rms_db": -45.59,
+   "min_rms_db": -50.8,
+   "max_rms_db": -42.29,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "近景内的安静间隙，与音乐/呼吸/音效混在一起，不当作对话轮次停顿。",
+   "role": "closeup_low_activity_gap",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "1297–1302 短脉冲结束",
+   "after": "1308 低能量活动",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P06",
+   "window": "core",
+   "start_frame": 1333,
+   "end_frame": 1343,
+   "start": 44.4333,
+   "end": 44.7667,
+   "duration_s": 0.333,
+   "frames": 10,
+   "shots": [
+    12
+   ],
+   "mean_rms_db": -48.42,
+   "min_rms_db": -52.07,
+   "max_rms_db": -43.24,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "近景内的安静间隙；不得据此推断“冷场”或现场真实停顿长度。",
+   "role": "closeup_low_activity_gap",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "1316–1333 低能量活动（含笑意峰 1330）",
+   "after": "1343 低能量活动",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P07",
+   "window": "core",
+   "start_frame": 1354,
+   "end_frame": 1365,
+   "start": 45.1333,
+   "end": 45.5,
+   "duration_s": 0.367,
+   "frames": 11,
+   "shots": [
+    12
+   ],
+   "mean_rms_db": -45.55,
+   "min_rms_db": -50.39,
+   "max_rms_db": -37.57,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1365
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "shot_cut",
+   "note": "45.133–45.733 的 0.60 s 低能量段被 1365 切点拆成两段；本段 0.367 s 止于切点，不是独立停顿。",
+   "role": "cut_straddling_quiet_left_fragment",
+   "dialogue_relevance": "cut_bounded",
+   "before": "1343–1354 低能量活动",
+   "after": "1365 切回现场全景（切点）",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false,
+   "same_gap_group": "G_45.133-45.733",
+   "gap_group_span_s": [
+    45.133,
+    45.733
+   ]
+  },
+  {
+   "id": "P08",
+   "window": "core",
+   "start_frame": 1365,
+   "end_frame": 1372,
+   "start": 45.5,
+   "end": 45.7333,
+   "duration_s": 0.233,
+   "frames": 7,
+   "shots": [
+    13
+   ],
+   "mean_rms_db": -47.96,
+   "min_rms_db": -52.44,
+   "max_rms_db": -36.97,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1365
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "同一 0.60 s 低能量段在切点后的 0.233 s 片段；与上一段同组（G_45.133-45.733），跨切点不得合并归因。",
+   "role": "cut_straddling_quiet_right_fragment",
+   "dialogue_relevance": "cut_bounded",
+   "before": "1365 切回现场全景（切点）",
+   "after": "1372 起笑声/打趣/音效混合活动",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false,
+   "same_gap_group": "G_45.133-45.733",
+   "gap_group_span_s": [
+    45.133,
+    45.733
+   ]
+  },
+  {
+   "id": "P09",
+   "window": "core",
+   "start_frame": 1482,
+   "end_frame": 1495,
+   "start": 49.4,
+   "end": 49.8333,
+   "duration_s": 0.433,
+   "frames": 13,
+   "shots": [
+    14
+   ],
+   "mean_rms_db": -39.53,
+   "min_rms_db": -46.76,
+   "max_rms_db": -34.59,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "“面露难色”之后、“不想总是提”之前的停顿；弱起（可能“但是”/吸气）计在 D6 内，故停顿边界 49.400–49.833。",
+   "role": "pause_before_D6",
+   "dialogue_relevance": "dialogue",
+   "before": "D5 活动段在 49.400 结束",
+   "after": "D6 弱起 49.567；主句明显起点 49.867",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P10",
+   "window": "core",
+   "start_frame": 1528,
+   "end_frame": 1544,
+   "start": 50.9333,
+   "end": 51.4667,
+   "duration_s": 0.533,
+   "frames": 16,
+   "shots": [
+    14
+   ],
+   "mean_rms_db": -33.47,
+   "min_rms_db": -42.93,
+   "max_rms_db": -26.96,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "句内停顿 0.533 s；之后她继续解释（无逐字稿，D7 仅占位）。",
+   "role": "pause_mid_answer_before_D7_context",
+   "dialogue_relevance": "dialogue",
+   "before": "D6 活动段在 50.933 结束",
+   "after": "D7 上下文活动起点 51.467",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P11",
+   "window": "contrast",
+   "start_frame": 2410,
+   "end_frame": 2425,
+   "start": 80.3333,
+   "end": 80.8333,
+   "duration_s": 0.5,
+   "frames": 15,
+   "shots": [
+    24
+   ],
+   "mean_rms_db": -29.96,
+   "min_rms_db": -33.75,
+   "max_rms_db": -27.15,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "对照窗内 0.50 s 的相对安静；全窗为笑声/人声/音效混合，不能把该 lull 读作对话停顿或李艺彤情绪回落。",
+   "role": "contrast_lull",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "2348–2410 活动段结束（S07 笑意至 2411）",
+   "after": "2425 起再次活动（窗口截断）",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  }
+ ],
+ "core_pauses": [
+  {
+   "id": "P01",
+   "window": "core",
+   "start_frame": 1020,
+   "end_frame": 1028,
+   "start": 34.0,
+   "end": 34.2667,
+   "duration_s": 0.267,
+   "frames": 8,
+   "shots": [
+    8
+   ],
+   "mean_rms_db": -41.73,
+   "min_rms_db": -50.67,
+   "max_rms_db": -32.57,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1028
+   ],
+   "truncated_by_window_edge": true,
+   "start_edge": "window_start",
+   "end_edge": "shot_cut",
+   "note": "窗口边缘截断；时长不是完整停顿，不计入停顿统计。",
+   "role": "leading_quiet_truncated",
+   "dialogue_relevance": "edge_truncated",
+   "before": "窗口起点（前一语音在 34.0 前结束，未纳入）",
+   "after": "静音延续至 34.267 切点",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P02",
+   "window": "core",
+   "start_frame": 1028,
+   "end_frame": 1044,
+   "start": 34.2667,
+   "end": 34.8,
+   "duration_s": 0.533,
+   "frames": 16,
+   "shots": [
+    -1
+   ],
+   "mean_rms_db": -48.31,
+   "min_rms_db": -54.11,
+   "max_rms_db": -30.41,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1028
+   ],
+   "truncated_by_window_edge": true,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "切到提问者镜头后的 0.533 s 静音，随后问题开始；起点为切点而非语音终了。",
+   "role": "leading_quiet_in_asker_shot",
+   "dialogue_relevance": "pre_question_quiet",
+   "before": "1028 切到提问者镜头（-1）",
+   "after": "D1 可闻起点 34.800",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P03",
+   "window": "core",
+   "start_frame": 1204,
+   "end_frame": 1211,
+   "start": 40.1333,
+   "end": 40.3667,
+   "duration_s": 0.233,
+   "frames": 7,
+   "shots": [
+    10
+   ],
+   "mean_rms_db": -45.61,
+   "min_rms_db": -51.15,
+   "max_rms_db": -36.41,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1204
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "40.000–40.367 的低能量被 1204 切点拆成 4 帧 + 7 帧；本段 0.233 s 起于切点，不计入“完整语音边界停顿”统计，也不与切前 4 帧合并。旧稿 cue 1199/1204 正落在这一低能量段及其切点附近。",
+   "role": "hesitation_pause_before_D2_after_cut",
+   "dialogue_relevance": "dialogue_cut_bounded",
+   "before": "1200–1204 有 4 帧低能量（0.133 s，低于最小停顿，未单列）；1204 切镜（镜头 9→10）",
+   "after": "D2 起音 40.367",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false
+  },
+  {
+   "id": "P04",
+   "window": "core",
+   "start_frame": 1288,
+   "end_frame": 1297,
+   "start": 42.9333,
+   "end": 43.2333,
+   "duration_s": 0.3,
+   "frames": 9,
+   "shots": [
+    11
+   ],
+   "mean_rms_db": -46.12,
+   "min_rms_db": -50.51,
+   "max_rms_db": -38.19,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "追问结束后的 0.30 s 安静；位于 1316 切近景之前。",
+   "role": "pause_after_D3_question",
+   "dialogue_relevance": "dialogue",
+   "before": "D3 句尾 42.933（含闭眼起点 42.833）",
+   "after": "1297 短促高能量脉冲（43.233）",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P05",
+   "window": "core",
+   "start_frame": 1302,
+   "end_frame": 1308,
+   "start": 43.4,
+   "end": 43.6,
+   "duration_s": 0.2,
+   "frames": 6,
+   "shots": [
+    11
+   ],
+   "mean_rms_db": -45.59,
+   "min_rms_db": -50.8,
+   "max_rms_db": -42.29,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "近景内的安静间隙，与音乐/呼吸/音效混在一起，不当作对话轮次停顿。",
+   "role": "closeup_low_activity_gap",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "1297–1302 短脉冲结束",
+   "after": "1308 低能量活动",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P06",
+   "window": "core",
+   "start_frame": 1333,
+   "end_frame": 1343,
+   "start": 44.4333,
+   "end": 44.7667,
+   "duration_s": 0.333,
+   "frames": 10,
+   "shots": [
+    12
+   ],
+   "mean_rms_db": -48.42,
+   "min_rms_db": -52.07,
+   "max_rms_db": -43.24,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "近景内的安静间隙；不得据此推断“冷场”或现场真实停顿长度。",
+   "role": "closeup_low_activity_gap",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "1316–1333 低能量活动（含笑意峰 1330）",
+   "after": "1343 低能量活动",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P07",
+   "window": "core",
+   "start_frame": 1354,
+   "end_frame": 1365,
+   "start": 45.1333,
+   "end": 45.5,
+   "duration_s": 0.367,
+   "frames": 11,
+   "shots": [
+    12
+   ],
+   "mean_rms_db": -45.55,
+   "min_rms_db": -50.39,
+   "max_rms_db": -37.57,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1365
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "shot_cut",
+   "note": "45.133–45.733 的 0.60 s 低能量段被 1365 切点拆成两段；本段 0.367 s 止于切点，不是独立停顿。",
+   "role": "cut_straddling_quiet_left_fragment",
+   "dialogue_relevance": "cut_bounded",
+   "before": "1343–1354 低能量活动",
+   "after": "1365 切回现场全景（切点）",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false,
+   "same_gap_group": "G_45.133-45.733",
+   "gap_group_span_s": [
+    45.133,
+    45.733
+   ]
+  },
+  {
+   "id": "P08",
+   "window": "core",
+   "start_frame": 1365,
+   "end_frame": 1372,
+   "start": 45.5,
+   "end": 45.7333,
+   "duration_s": 0.233,
+   "frames": 7,
+   "shots": [
+    13
+   ],
+   "mean_rms_db": -47.96,
+   "min_rms_db": -52.44,
+   "max_rms_db": -36.97,
+   "crosses_shot_cut": false,
+   "cut_split": true,
+   "cut_split_at_frames": [
+    1365
+   ],
+   "truncated_by_window_edge": false,
+   "start_edge": "shot_cut",
+   "end_edge": "speech_onset",
+   "note": "同一 0.60 s 低能量段在切点后的 0.233 s 片段；与上一段同组（G_45.133-45.733），跨切点不得合并归因。",
+   "role": "cut_straddling_quiet_right_fragment",
+   "dialogue_relevance": "cut_bounded",
+   "before": "1365 切回现场全景（切点）",
+   "after": "1372 起笑声/打趣/音效混合活动",
+   "complete_speech_bounded": false,
+   "count_in_pause_duration_stats": false,
+   "same_gap_group": "G_45.133-45.733",
+   "gap_group_span_s": [
+    45.133,
+    45.733
+   ]
+  },
+  {
+   "id": "P09",
+   "window": "core",
+   "start_frame": 1482,
+   "end_frame": 1495,
+   "start": 49.4,
+   "end": 49.8333,
+   "duration_s": 0.433,
+   "frames": 13,
+   "shots": [
+    14
+   ],
+   "mean_rms_db": -39.53,
+   "min_rms_db": -46.76,
+   "max_rms_db": -34.59,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "“面露难色”之后、“不想总是提”之前的停顿；弱起（可能“但是”/吸气）计在 D6 内，故停顿边界 49.400–49.833。",
+   "role": "pause_before_D6",
+   "dialogue_relevance": "dialogue",
+   "before": "D5 活动段在 49.400 结束",
+   "after": "D6 弱起 49.567；主句明显起点 49.867",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  },
+  {
+   "id": "P10",
+   "window": "core",
+   "start_frame": 1528,
+   "end_frame": 1544,
+   "start": 50.9333,
+   "end": 51.4667,
+   "duration_s": 0.533,
+   "frames": 16,
+   "shots": [
+    14
+   ],
+   "mean_rms_db": -33.47,
+   "min_rms_db": -42.93,
+   "max_rms_db": -26.96,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "句内停顿 0.533 s；之后她继续解释（无逐字稿，D7 仅占位）。",
+   "role": "pause_mid_answer_before_D7_context",
+   "dialogue_relevance": "dialogue",
+   "before": "D6 活动段在 50.933 结束",
+   "after": "D7 上下文活动起点 51.467",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  }
+ ],
+ "contrast_pauses": [
+  {
+   "id": "P11",
+   "window": "contrast",
+   "start_frame": 2410,
+   "end_frame": 2425,
+   "start": 80.3333,
+   "end": 80.8333,
+   "duration_s": 0.5,
+   "frames": 15,
+   "shots": [
+    24
+   ],
+   "mean_rms_db": -29.96,
+   "min_rms_db": -33.75,
+   "max_rms_db": -27.15,
+   "crosses_shot_cut": false,
+   "cut_split": false,
+   "cut_split_at_frames": [],
+   "truncated_by_window_edge": false,
+   "start_edge": "speech_end",
+   "end_edge": "speech_onset",
+   "note": "对照窗内 0.50 s 的相对安静；全窗为笑声/人声/音效混合，不能把该 lull 读作对话停顿或李艺彤情绪回落。",
+   "role": "contrast_lull",
+   "dialogue_relevance": "non_dialogue_gap",
+   "before": "2348–2410 活动段结束（S07 笑意至 2411）",
+   "after": "2425 起再次活动（窗口截断）",
+   "complete_speech_bounded": true,
+   "count_in_pause_duration_stats": true
+  }
+ ],
+ "subthreshold_gaps": [
+  {
+   "window": "core",
+   "start_frame": 1200,
+   "end_frame": 1204,
+   "start": 40.0,
+   "end": 40.1333,
+   "duration_s": 0.133,
+   "frames": 4,
+   "reason": "shorter_than_min_pause",
+   "cut_split": true,
+   "cuts_inside_original": [
+    1204
+   ],
+   "truncated_by_window_edge": false,
+   "note": "低于最小停顿；与 P03 同属 40.000–40.367 的低能量，因 1204 切点被拆成 4 帧（本段）+ 7 帧（P03）。"
+  },
+  {
+   "window": "core",
+   "start_frame": 1439,
+   "end_frame": 1443,
+   "start": 47.9667,
+   "end": 48.1,
+   "duration_s": 0.133,
+   "frames": 4,
+   "reason": "shorter_than_min_pause",
+   "cut_split": false,
+   "cuts_inside_original": [],
+   "truncated_by_window_edge": false,
+   "note": "低于最小停顿；位于 1439 切镜后、D5 起音（1443）前，不列入 pause_segments。"
+  }
+ ],
+ "pause_notes": {
+  "minimum_reported_pause": "5 帧 = 0.167 s；更短的低能量间隙若不在切点处会被 VAD 桥接；在切点处保持为非活动但不列入 pause_segments。",
+  "cut_splitting": "任何停顿/活动段都在镜头切点拆分；pause_segments 中不存在跨切点的停顿（程序断言）。",
+  "current_cut_straddling_gap": "45.133–45.733（0.600 s）低能量段被 1365（45.500）拆成 P 两段（0.367 s + 0.233 s），共享 same_gap_group=G_45.133-45.733；不合并为一次停顿。",
+  "subthreshold_cut_gap": "两处 4 帧（0.133 s）低谷低于最小停顿、不列入 pause_segments：1200–1204（1204 切点前，与 P03 同属 40.000–40.367 低能量，跨 1204 切点拆成 4+7 帧）与 1439–1443（1439 切镜后、D5 起音前）。",
+  "pause_duration_stats": "只统计 complete_speech_bounded 且非切点拆分、非窗口截断的停顿；核心段 5 个（P04/P05/P06/P09/P10，合计 1.799 s，见 quick_facts.core_complete_pauses），另含切点边界/窗口边缘片段（P01–P03、P07–P08）。",
+  "warning": "能量低≠对话停顿：43.87–45.50 近景中的安静间隙混有音乐/音效/呼吸；控制窗的 lull 也处于笑声/人声混合段。"
+ },
+ "volume_stats": {
+  "core": {
+   "all_frames": {
+    "n": 540,
+    "mean": -29.04,
+    "std": 10.54,
+    "min": -54.11,
+    "p05": -49.61,
+    "p10": -45.02,
+    "p25": -36.09,
+    "median": -26.99,
+    "p75": -20.33,
+    "p90": -17.32,
+    "p95": -15.36,
+    "max": -10.2
+   },
+   "speech_frames": {
+    "n": 429,
+    "mean": -25.31,
+    "std": 7.71,
+    "min": -51.33,
+    "p05": -39.33,
+    "p10": -35.83,
+    "p25": -30.37,
+    "median": -24.38,
+    "p75": -19.16,
+    "p90": -16.58,
+    "p95": -14.71,
+    "max": -10.2
+   },
+   "non_speech_frames": {
+    "n": 111,
+    "mean": -43.49,
+    "std": 6.92,
+    "min": -54.11,
+    "p05": -52.71,
+    "p10": -52.07,
+    "p25": -49.55,
+    "median": -44.36,
+    "p75": -38.15,
+    "p90": -34.59,
+    "p95": -30.57,
+    "max": -26.96
+   },
+   "rms_norm_all": {
+    "n": 540,
+    "mean": 0.13,
+    "std": 0.13,
+    "min": 0.0,
+    "p05": 0.01,
+    "p10": 0.01,
+    "p25": 0.03,
+    "median": 0.1,
+    "p75": 0.21,
+    "p90": 0.3,
+    "p95": 0.37,
+    "max": 0.67
+   }
+  },
+  "contrast": {
+   "all_frames": {
+    "n": 90,
+    "mean": -18.81,
+    "std": 7.1,
+    "min": -33.75,
+    "p05": -30.77,
+    "p10": -30.01,
+    "p25": -25.05,
+    "median": -16.97,
+    "p75": -13.5,
+    "p90": -10.45,
+    "p95": -9.19,
+    "max": -7.64
+   },
+   "speech_frames": {
+    "n": 75,
+    "mean": -16.58,
+    "std": 5.48,
+    "min": -31.56,
+    "p05": -26.57,
+    "p10": -24.95,
+    "p25": -19.22,
+    "median": -16.16,
+    "p75": -13.03,
+    "p90": -9.64,
+    "p95": -9.06,
+    "max": -7.64
+   },
+   "non_speech_frames": {
+    "n": 15,
+    "mean": -29.96,
+    "std": 1.72,
+    "min": -33.75,
+    "p05": -32.67,
+    "p10": -31.97,
+    "p25": -30.74,
+    "median": -30.06,
+    "p75": -28.89,
+    "p90": -27.68,
+    "p95": -27.4,
+    "max": -27.15
+   },
+   "rms_norm_all": {
+    "n": 90,
+    "mean": 0.33,
+    "std": 0.22,
+    "min": 0.04,
+    "p05": 0.06,
+    "p10": 0.07,
+    "p25": 0.12,
+    "median": 0.31,
+    "p75": 0.46,
+    "p90": 0.66,
+    "p95": 0.76,
+    "max": 0.91
+   }
+  },
+  "all_90s": {
+   "all_frames": {
+    "n": 2700,
+    "mean": -27.26,
+    "std": 8.34,
+    "min": -55.31,
+    "p05": -44.29,
+    "p10": -37.84,
+    "p25": -31.55,
+    "median": -26.31,
+    "p75": -21.78,
+    "p90": -17.72,
+    "p95": -15.34,
+    "max": -6.78
+   },
+   "speech_frames": {
+    "n": 1622,
+    "mean": -23.82,
+    "std": 6.66,
+    "min": -51.33,
+    "p05": -35.41,
+    "p10": -32.73,
+    "p25": -27.88,
+    "median": -23.18,
+    "p75": -19.2,
+    "p90": -16.02,
+    "p95": -13.85,
+    "max": -6.78
+   },
+   "rms_norm_all": {
+    "n": 2700,
+    "mean": 0.14,
+    "std": 0.12,
+    "min": 0.0,
+    "p05": 0.01,
+    "p10": 0.03,
+    "p25": 0.06,
+    "median": 0.11,
+    "p75": 0.18,
+    "p90": 0.28,
+    "p95": 0.37,
+    "max": 1.0
+   }
+  },
+  "reference": "rms_db 相对 PCM16 满幅；rms_norm 相对全 90 s 最大帧 RMS（见 source.wav.rms_peak_frame）。"
+ },
+ "f0_stats": {
+  "core": {
+   "n": 142,
+   "mean": 258.12,
+   "std": 56.85,
+   "min": 120.12,
+   "p05": 189.61,
+   "p10": 201.62,
+   "p25": 219.44,
+   "median": 236.95,
+   "p75": 308.78,
+   "p90": 349.13,
+   "p95": 357.33,
+   "max": 398.16,
+   "voiced_frames": 142,
+   "speech_frames": 429,
+   "voiced_share_of_speech": 0.331
+  },
+  "contrast": {
+   "n": 17,
+   "mean": 255.64,
+   "std": 35.43,
+   "min": 210.1,
+   "p05": 219.98,
+   "p10": 229.55,
+   "p25": 242.69,
+   "median": 248.03,
+   "p75": 265.57,
+   "p90": 274.87,
+   "p95": 303.73,
+   "max": 380.45,
+   "voiced_frames": 17,
+   "speech_frames": 75,
+   "voiced_share_of_speech": 0.227
+  },
+  "all_90s": {
+   "n": 609,
+   "mean": 235.9,
+   "std": 54.39,
+   "min": 110.59,
+   "p05": 163.31,
+   "p10": 173.89,
+   "p25": 196.71,
+   "median": 228.3,
+   "p75": 265.57,
+   "p90": 317.1,
+   "p95": 348.6,
+   "max": 398.16,
+   "voiced_frames": 609,
+   "speech_frames": 1622,
+   "voiced_share_of_speech": 0.375
+  },
+  "units": "Hz; only voiced frames; mixed speakers (靳梦佳 / 李艺彤 / 现场其他人 / 可能背景音)",
+  "warning": "F0 是逐帧周期候选；不等于说话人音高基线；在笑声、重叠语音、气声、音乐处可能缺失或出错；未做 jitter/shimmer、情绪或性别判断。"
+ },
+ "spectral_stats": {
+  "core": {
+   "spectral_centroid_hz_speech": {
+    "n": 429,
+    "mean": 1676.09,
+    "std": 843.71,
+    "min": 695.77,
+    "p05": 812.47,
+    "p10": 904.37,
+    "p25": 1184.6,
+    "median": 1503.93,
+    "p75": 1877.06,
+    "p90": 2590.56,
+    "p95": 3315.59,
+    "max": 6077.8
+   },
+   "spectral_flatness_speech": {
+    "n": 429,
+    "mean": 0.0217,
+    "std": 0.0396,
+    "min": 0.0002,
+    "p05": 0.0004,
+    "p10": 0.0009,
+    "p25": 0.0023,
+    "median": 0.0067,
+    "p75": 0.0229,
+    "p90": 0.0551,
+    "p95": 0.1059,
+    "max": 0.3381
+   },
+   "zcr_speech": {
+    "n": 429,
+    "mean": 0.0511,
+    "std": 0.0457,
+    "min": 0.0081,
+    "p05": 0.0156,
+    "p10": 0.0188,
+    "p25": 0.0256,
+    "median": 0.0388,
+    "p75": 0.0575,
+    "p90": 0.0921,
+    "p95": 0.1302,
+    "max": 0.3215
+   }
+  },
+  "contrast": {
+   "spectral_centroid_hz_speech": {
+    "n": 75,
+    "mean": 1549.32,
+    "std": 447.81,
+    "min": 940.95,
+    "p05": 1013.22,
+    "p10": 1142.65,
+    "p25": 1273.64,
+    "median": 1468.91,
+    "p75": 1708.56,
+    "p90": 1964.86,
+    "p95": 2395.59,
+    "max": 3811.06
+   },
+   "spectral_flatness_speech": {
+    "n": 75,
+    "mean": 0.017,
+    "std": 0.0371,
+    "min": 0.0007,
+    "p05": 0.0016,
+    "p10": 0.0019,
+    "p25": 0.0034,
+    "median": 0.007,
+    "p75": 0.0161,
+    "p90": 0.0373,
+    "p95": 0.05,
+    "max": 0.3091
+   },
+   "zcr_speech": {
+    "n": 75,
+    "mean": 0.0415,
+    "std": 0.0204,
+    "min": 0.0113,
+    "p05": 0.0221,
+    "p10": 0.0265,
+    "p25": 0.0319,
+    "median": 0.0363,
+    "p75": 0.0469,
+    "p90": 0.0605,
+    "p95": 0.0715,
+    "max": 0.172
+   }
+  },
+  "all_90s": {
+   "spectral_centroid_hz_speech": {
+    "n": 1622,
+    "mean": 1569.16,
+    "std": 834.55,
+    "min": 587.13,
+    "p05": 788.54,
+    "p10": 885.68,
+    "p25": 1101.71,
+    "median": 1352.01,
+    "p75": 1712.18,
+    "p90": 2486.21,
+    "p95": 3250.67,
+    "max": 6077.8
+   },
+   "spectral_flatness_speech": {
+    "n": 1622,
+    "mean": 0.0172,
+    "std": 0.0355,
+    "min": 0.0002,
+    "p05": 0.0006,
+    "p10": 0.0009,
+    "p25": 0.0019,
+    "median": 0.0045,
+    "p75": 0.0141,
+    "p90": 0.0442,
+    "p95": 0.0854,
+    "max": 0.3381
+   },
+   "zcr_speech": {
+    "n": 1622,
+    "mean": 0.0478,
+    "std": 0.0493,
+    "min": 0.0081,
+    "p05": 0.015,
+    "p10": 0.0181,
+    "p25": 0.0238,
+    "median": 0.0331,
+    "p75": 0.0482,
+    "p90": 0.0863,
+    "p95": 0.1319,
+    "max": 0.3915
+   }
+  },
+  "note": "只汇总 speech=true 帧；逐帧全量值见 audio_features.csv（静音帧的谱值受底噪/音乐支配，不应解读）。"
+ },
+ "vad_by_window": {
+  "core": {
+   "active_frames": 429,
+   "active_ratio": 0.794,
+   "quiet_frames": 111,
+   "noise_floor_db": {
+    "n": 540,
+    "mean": -44.17,
+    "std": 3.37,
+    "min": -47.48,
+    "p05": -47.48,
+    "p10": -47.48,
+    "p25": -46.9,
+    "median": -45.6,
+    "p75": -41.43,
+    "p90": -38.45,
+    "p95": -37.4,
+    "max": -37.22
+   },
+   "threshold_db": {
+    "n": 540,
+    "mean": -34.17,
+    "std": 3.37,
+    "min": -37.48,
+    "p05": -37.48,
+    "p10": -37.48,
+    "p25": -36.9,
+    "median": -35.6,
+    "p75": -31.43,
+    "p90": -28.45,
+    "p95": -27.4,
+    "max": -27.22
+   }
+  },
+  "contrast": {
+   "active_frames": 75,
+   "active_ratio": 0.833,
+   "quiet_frames": 15,
+   "noise_floor_db": {
+    "n": 90,
+    "mean": -39.69,
+    "std": 4.0,
+    "min": -44.51,
+    "p05": -44.51,
+    "p10": -44.51,
+    "p25": -43.38,
+    "median": -39.39,
+    "p75": -36.2,
+    "p90": -33.75,
+    "p95": -33.62,
+    "max": -33.6
+   },
+   "threshold_db": {
+    "n": 90,
+    "mean": -29.69,
+    "std": 4.0,
+    "min": -34.51,
+    "p05": -34.51,
+    "p10": -34.51,
+    "p25": -33.38,
+    "median": -29.39,
+    "p75": -26.2,
+    "p90": -23.75,
+    "p95": -23.62,
+    "max": -23.6
+   }
+  },
+  "all_90s": {
+   "active_frames": 1622,
+   "active_ratio": 0.601,
+   "quiet_frames": 1078,
+   "noise_floor_db": {
+    "n": 2700,
+    "mean": -37.95,
+    "std": 5.07,
+    "min": -47.48,
+    "p05": -46.9,
+    "p10": -45.6,
+    "p25": -41.8,
+    "median": -37.18,
+    "p75": -33.27,
+    "p90": -32.18,
+    "p95": -31.63,
+    "max": -29.72
+   },
+   "threshold_db": {
+    "n": 2700,
+    "mean": -27.95,
+    "std": 5.07,
+    "min": -37.48,
+    "p05": -36.9,
+    "p10": -35.6,
+    "p25": -31.8,
+    "median": -27.18,
+    "p75": -23.27,
+    "p90": -22.18,
+    "p95": -21.63,
+    "max": -19.72
+   }
+  },
+  "note": "控制窗的噪声底较高（约 -39 dBFS → 阈值约 -29 dBFS），VAD 只说明“有较高能量活动”，无法把笑声/人声/音效分开。"
+ },
+ "activity_stats": {
+  "core": {
+   "speech_segments": 12,
+   "active_frames": 429,
+   "active_ratio": 0.794,
+   "pause_segments": 10,
+   "reported_pause_total_s": 3.432,
+   "subthreshold_gap_frames": 8,
+   "pause_duration_stats": {
+    "n": 5,
+    "total_s": 1.799,
+    "mean_s": 0.36,
+    "median_s": 0.333,
+    "min_s": 0.2,
+    "max_s": 0.533,
+    "ids": [
+     "P04",
+     "P05",
+     "P06",
+     "P09",
+     "P10"
+    ],
+    "criterion": "完整、两端均为语音边界、且内部不含镜头切点的停顿"
+   }
+  },
+  "contrast": {
+   "speech_segments": 3,
+   "active_frames": 75,
+   "active_ratio": 0.833,
+   "pause_segments": 1,
+   "reported_pause_total_s": 0.5,
+   "subthreshold_gap_frames": 0,
+   "pause_duration_stats": {
+    "n": 1,
+    "total_s": 0.5,
+    "mean_s": 0.5,
+    "median_s": 0.5,
+    "min_s": 0.5,
+    "max_s": 0.5,
+    "ids": [
+     "P11"
+    ],
+    "criterion": "完整、两端均为语音边界、且内部不含镜头切点的停顿"
+   }
+  }
+ },
+ "laughter_test": {
+  "attempted": true,
+  "method": "10 ms RMS envelope (20 ms window), 4th-order Butterworth band-pass 2.5–9 Hz on envelope, modulation variance ratio + peak rate; compared against ordinary speech spans.",
+  "probe": {
+   "known_laughter_context_core_45.50-47.93": {
+    "mean_rms_db": -19.94,
+    "env_std_db": -22.01,
+    "env_cv": 0.789,
+    "mod_ratio_2p5_9hz": 0.405,
+    "mod_peak_rate_hz": 5.3
+   },
+   "core_answer_48.10-49.40": {
+    "mean_rms_db": -20.58,
+    "env_std_db": -26.1,
+    "env_cv": 0.53,
+    "mod_ratio_2p5_9hz": 0.33,
+    "mod_peak_rate_hz": 4.6
+   },
+   "core_answer_49.83-50.93": {
+    "mean_rms_db": -19.03,
+    "env_std_db": -21.21,
+    "env_cv": 0.778,
+    "mod_ratio_2p5_9hz": 0.208,
+    "mod_peak_rate_hz": 5.5
+   },
+   "core_question_34.80-36.93": {
+    "mean_rms_db": -25.68,
+    "env_std_db": -28.91,
+    "env_cv": 0.689,
+    "mod_ratio_2p5_9hz": 0.648,
+    "mod_peak_rate_hz": 4.2
+   },
+   "core_long_vowel_41.10-42.03": {
+    "mean_rms_db": -18.74,
+    "env_std_db": -37.95,
+    "env_cv": 0.11,
+    "mod_ratio_2p5_9hz": 0.581,
+    "mod_peak_rate_hz": 4.3
+   },
+   "control_78.27-80.33": {
+    "mean_rms_db": -15.39,
+    "env_std_db": -19.82,
+    "env_cv": 0.6,
+    "mod_ratio_2p5_9hz": 0.352,
+    "mod_peak_rate_hz": 4.8
+   },
+   "reference_speech_55.30-58.43": {
+    "mean_rms_db": -20.22,
+    "env_std_db": -24.18,
+    "env_cv": 0.634,
+    "mod_ratio_2p5_9hz": 0.386,
+    "mod_peak_rate_hz": 5.1
+   },
+   "reference_speech_62.27-64.57": {
+    "mean_rms_db": -22.69,
+    "env_std_db": -26.58,
+    "env_cv": 0.639,
+    "mod_ratio_2p5_9hz": 0.45,
+    "mod_peak_rate_hz": 4.8
+   }
+  },
+  "reliable": false,
+  "conclusion": "不可靠：正常音节率与笑声在 2.5–9 Hz 包络调制上重叠（如 34.80–36.93 提问 mod_ratio 0.65 vs 45.50–47.93 笑声混合 0.41；48.10–49.40 正常回答 0.33）；且无法区分说话人、音乐、音效。",
+  "candidates_emitted": [],
+  "note": "按要求“若不可靠则不输出”：不给出自动疑似笑声段。前轮人工记录的“现场笑声/她也笑了/笑开”仅作为语境提示列在 dialogue_alignment.json，不是声学分类结果，也不是李艺彤专属或情绪证据。"
+ },
+ "dialogue_alignment_file": "output/V5/20261217_0450_li_core/dialogue_alignment.json",
+ "prior_human_evidence": {
+  "speech_windows": "前轮听校：D1 34.27–36.90；D2 40.6–41.77；D3 41.77–42.83；D4 45.5–47.9；D5 47.97–49.3；D6 49.5–50.9；D7 51.0–52.0（configs/v5/analysis.json，approximate）。",
+  "control": "前轮记录：78.53 / 78.93 / 80.40（Li90 复核说明）与 78.0–78.4 附近“沉默”喊话、随后她俯身笑；喊话者未确认。",
+  "sources": [
+   "scripts/focus/li_story.py（beats/readings：前轮人工听校与解读）",
+   "scripts/focus/ask.py（cue notes 与 block：前轮人工听校）",
+   "scripts/focus/li90.json（cues/blocks：前轮成片对时）",
+   "publish/LiAsk/片段与原帧.json（成片片段与原帧，帧号=source）",
+   "publish/卡黄问答/剪辑时间表.json + scripts/focus/kh_cut.py（逐字稿/原字幕归属；成片时间，非 source 帧）",
+   "publish/Li90/分析与复现.md（前轮复核说明）",
+   "configs/v5/analysis.json（V5 计划：known_questions / known_dialogue；approximate）"
+  ]
+ },
+ "limitations": [
+  "没有 ASR、声纹或说话人分离。speech_segments 是“语音/活动候选段”：背景音乐、现场笑声、后期音效、呼吸都可能被标为活动；pause_segments 是能量上的非活动段，不等于句法/对话停顿。",
+  "词级时点、说话人归属、逐字内容都不能由本模块确认；语音事件与台词/字幕的对应表见 dialogue_alignment.json，全部标 approximate。",
+  "控制窗 78–81 s 是高能量笑声/人声/音乐/音效混合，且 78.00–78.27 属于切到李艺彤之前的过渡画面；VAD 的“活动”不能区分声源，“安静”也不能读作现场冷场或她的情绪回落。",
+  "F0：仅在 VAD 活动且 YIN CMNDF<0.12 + NCCF≥0.60、70<f0<400 Hz 时输出；语音辅音/气声、笑、多人重叠、音乐处常为空白；可能存在倍频/半频误差；400 Hz 边界峰被丢弃。统计混合不同说话人，不能当作李艺彤个人声学基线。",
+  "34–52 s 含多个说话人且部分镜头未测李艺彤脸（1028–1107 为 -1）；本模块只按 shot 切点拆分音频活动，不判断“这句话是谁说的”。",
+  "节目剪辑/后期：切点会改变画面与声音的现场对应（36.93 切回时问句继续；43.87/45.50 近景与全景交替；47.97、78.27 切镜）；后期音效/配乐会抬高能量、盖住气声，停顿长度不能还原现场真实时长。",
+  "音频 89.985 s，比 90.000 s 的 2700 帧短 718 样本（约 15 ms）：仅末帧 2699 末尾 718 样本补零，对 34–52、78–81 s 无影响。",
+  "未自动输出笑声候选：包络 2.5–9 Hz 调制测试不足以区分笑声与正常音节/音乐/音效（结果见 laughter_test）；前轮人工记录的现场笑声只作语境提示，且不专属李艺彤。",
+  "rms_norm 是相对显示量（除以 90 s 内最大帧 RMS），不是 LUFS/响度校准；rms_db 是 PCM16 满幅相对值，未经麦克风/节目混音校准。",
+  "F0/能量/谱特征不能读心，不能判谎或推断关系；情绪观感必须结合话语内容、动作、镜头与语境人工判断。"
+ ],
+ "quick_facts": {
+  "core_speech_segments": 12,
+  "core_active_frames": 429,
+  "core_active_ratio": 0.794,
+  "core_pause_count": 10,
+  "core_complete_pauses": {
+   "n": 5,
+   "total_s": 1.799,
+   "mean_s": 0.36,
+   "median_s": 0.333,
+   "min_s": 0.2,
+   "max_s": 0.533,
+   "ids": [
+    "P04",
+    "P05",
+    "P06",
+    "P09",
+    "P10"
+   ],
+   "criterion": "完整、两端均为语音边界、且内部不含镜头切点的停顿"
+  },
+  "core_rms_db_median_all": -26.99,
+  "core_rms_db_median_speech": -24.38,
+  "core_rms_db_range_speech": [
+   -51.33,
+   -10.2
+  ],
+  "core_f0_voiced_frames": 142,
+  "core_f0_median_hz": 236.95,
+  "core_f0_range_hz": [
+   120.12,
+   398.16
+  ],
+  "contrast_speech_segments": 3,
+  "contrast_active_frames": 75,
+  "contrast_active_ratio": 0.833,
+  "contrast_pause_count": 1,
+  "contrast_rms_db_median_all": -16.97,
+  "contrast_rms_db_median_speech": -16.16,
+  "contrast_f0_voiced_frames": 17,
+  "contrast_f0_median_hz": 248.03,
+  "cut_frames_core": [
+   1028,
+   1108,
+   1204,
+   1254,
+   1316,
+   1365,
+   1439
+  ],
+  "cut_frames_contrast": [
+   2348
+  ],
+  "f0_voiced_total": 609,
+  "speech_frames_total": 1622
+ }
+}

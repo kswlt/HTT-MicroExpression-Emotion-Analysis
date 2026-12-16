@@ -1,0 +1,20 @@
+{
+  "sans": "C:/Windows/Fonts/NotoSansSC-VF.ttf",
+  "serif": "C:/Windows/Fonts/NotoSerifSC-VF.ttf",
+  "mono": "C:/Windows/Fonts/consola.ttf",
+  "sizes": {
+    "banner_label": 28,
+    "banner_word": 98,
+    "banner_tell": 34,
+    "section": 36,
+    "action_label": 29,
+    "action_value": 30,
+    "badge": 23,
+    "footer": 24,
+    "card_headline": 47,
+    "card_body": 35,
+    "detail_label": 26,
+    "detail_value": 31,
+    "tile_label": 26
+  }
+}

@@ -1,0 +1,6909 @@
+{
+ "schema": "v5-model-audit-1",
+ "audit_date": "2026-12-17",
+ "generated_at": "2026-12-17T04:54:52+08:00",
+ "scope": {
+  "clip": "output/20261216_142907_li90c/source.mp4",
+  "frames": 2700,
+  "fps": 30,
+  "seconds": 90,
+  "subject": "李艺彤（ROI 内被跟踪者；仅关键段复核，未做人脸识别）",
+  "fer_model": "models/fer_v3.onnx（官方 2022july MobileFaceNet，本地重命名）",
+  "landmark_model": "models/face_landmarker.task",
+  "writes": [
+   "output/V5/20261217_0450_li_core/model_audit.md",
+   "output/V5/20261217_0450_li_core/model_audit.json",
+   "tmp/v5/model_audit/*（可选复核裁片，非交付）"
+  ],
+  "note": "只读旧数据；仅关键帧独立重算；未安装新依赖；未联网、未上传。"
+ },
+ "environment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cv2": "4.11.0",
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "mediapipe": "0.10.21",
+  "modules_present": {
+   "torch": false,
+   "torchvision": false,
+   "tensorflow": false,
+   "onnxruntime": false,
+   "onnx": false,
+   "feat": false,
+   "libreface": false,
+   "hsemotion": false,
+   "emotiefflib": false,
+   "dlib": false
+  },
+  "cmake": "C:\\msys64\\mingw64\\bin\\cmake.EXE",
+  "g++": "C:\\msys64\\mingw64\\bin\\g++.EXE",
+  "ffmpeg": "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.EXE",
+  "ffprobe": "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffprobe.EXE",
+  "disk_free_gb": 102.5,
+  "requirements_top": [
+   "mediapipe==0.10.21",
+   "opencv-contrib-python==4.11.0.86",
+   "jax==0.4.35",
+   "jaxlib==0.4.35",
+   "numpy==1.26.4",
+   "scipy==1.15.3",
+   "pillow==11.3.0",
+   "playwright==1.66.0"
+  ],
+  "models_dir": [
+   {
+    "name": "face_landmarker.task",
+    "size": 3758596
+   },
+   {
+    "name": "fer.onnx",
+    "size": 4101977
+   },
+   {
+    "name": "fer_v3.onnx",
+    "size": 4791892
+   }
+  ],
+  "note": "本审计未安装任何新依赖；modules_present=False 表示当前 .venv 未安装。"
+ },
+ "models": {
+  "fer_v3": {
+   "local_path": "models/fer_v3.onnx",
+   "size": 4791892,
+   "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+   "official_file": "facial_expression_recognition_mobilefacenet_2022july.onnx",
+   "official_lfs_oid": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+   "official_lfs_size": 4791892,
+   "matches_official": true,
+   "loadable": true,
+   "layer_count": 99,
+   "input_name_present": false,
+   "output_names": [
+    "label"
+   ],
+   "forward_output_shape": [
+    1,
+    7
+   ],
+   "forward_probe_error": null,
+   "architecture": "MobileFaceNet 主干；Progressive Teacher 方法；7 类表情分类（官方 README）",
+   "official_eval": "RAF-DB accuracy 88.27%（官方 README；不同数据/任务，不是校准，也不是本片准确率）",
+   "license": "Apache-2.0（README 声明目录文件；仓库根 LICENSE 为 Apache-2.0）",
+   "used": true,
+   "note": "measure_li.py / measure_next.py 的候选列表中唯一通过 size+sha256 且被选中的主模型。"
+  },
+  "fer_bad": {
+   "local_path": "models/fer.onnx",
+   "size": 4101977,
+   "sha256": "4162b2e08179251aaf10c7b9a40014bc6cf2acadecbbe904eb7daa33eae5944f",
+   "loadable": false,
+   "load_error": "OpenCV(4.11.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\dnn\\src\\onnx\\onnx_importer.cpp:283: error: (-210:Unsupported format or combination of formats) Failed to parse ONNX model: models\\fer.onnx in function 'cv::dnn::dnn4_v20241223::ONNXImporter::ONNXImporter'",
+   "exact_prefix_of_fer_v3": true,
+   "prefix_bytes": 4101977,
+   "missing_tail_bytes": 689915,
+   "matches_official": false,
+   "used": false,
+   "note": "不是官方 2022july 模型：大小/SHA 均不符；实测恰为 fer_v3.onnx 的前 4,101,977 字节，末尾 689,915 字节缺失，cv2.dnn 解析失败。现有脚本因 size+hash 门禁自动排除；未用于任何读数。"
+  },
+  "fer_alt": {
+   "local_path": "tmp/fer-alt.onnx",
+   "exists": true,
+   "size": 4791892,
+   "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+   "same_as_fer_v3": true,
+   "used": false,
+   "note": "measure_li.py 的备份候选；当前 models/fer_v3.onnx 校验通过，故未触发回退复制。"
+  },
+  "face_landmarker": {
+   "local_path": "models/face_landmarker.task",
+   "size": 3758596,
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+   "expected_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+   "matches_meta_model": true,
+   "used": true,
+   "note": "meta.json 的 model 字段记录的就是此 SHA256；本次关键帧重跑与缓存一致。"
+  },
+  "gate_candidates_matching_size_and_sha": [
+   "tmp/fer-alt.onnx",
+   "models/fer_v3.onnx"
+  ],
+  "gate_note": "measure_li.py: models=[p for p in (fer.onnx, tmp/fer-alt.onnx, fer_v3.onnx) if size==4791892 and sha256==4f6130...]；fer.onnx 被排除。"
+ },
+ "preprocess": {
+  "crops_dir": "tmp/v5/model_audit/",
+  "alignment_check": {
+   "frames": {
+    "1108": {
+     "frame": 1108,
+     "time_s": 36.933333,
+     "det_Q": 0.70568,
+     "residual_mean_px": 2.592,
+     "residual_max_px": 5.662,
+     "residual_per_point_px": [
+      1.504,
+      1.949,
+      5.662,
+      1.829,
+      2.018
+     ],
+     "wrong_direction_mean_px": 1670.7,
+     "official_solver_max_abs_diff": 3.4e-11,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       901.211,
+       343.265
+      ],
+      [
+       932.696,
+       338.339
+      ],
+      [
+       920.969,
+       362.812
+      ],
+      [
+       908.96,
+       375.532
+      ],
+      [
+       932.602,
+       372.583
+      ]
+     ]
+    },
+    "1215": {
+     "frame": 1215,
+     "time_s": 40.5,
+     "det_Q": 8.417907,
+     "residual_mean_px": 2.178,
+     "residual_max_px": 3.619,
+     "residual_per_point_px": [
+      0.8,
+      2.252,
+      3.619,
+      1.974,
+      2.246
+     ],
+     "wrong_direction_mean_px": 3063.1,
+     "official_solver_max_abs_diff": 8e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       723.668,
+       328.395
+      ],
+      [
+       829.221,
+       329.372
+      ],
+      [
+       769.863,
+       401.431
+      ],
+      [
+       733.307,
+       448.491
+      ],
+      [
+       805.898,
+       450.918
+      ]
+     ]
+    },
+    "1226": {
+     "frame": 1226,
+     "time_s": 40.866667,
+     "det_Q": 7.755698,
+     "residual_mean_px": 2.013,
+     "residual_max_px": 4.039,
+     "residual_per_point_px": [
+      1.173,
+      1.757,
+      4.039,
+      1.611,
+      1.485
+     ],
+     "wrong_direction_mean_px": 3041.6,
+     "official_solver_max_abs_diff": 1e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       769.279,
+       342.186
+      ],
+      [
+       867.434,
+       381.999
+      ],
+      [
+       789.241,
+       423.909
+      ],
+      [
+       738.908,
+       448.429
+      ],
+      [
+       813.232,
+       479.41
+      ]
+     ]
+    },
+    "1270": {
+     "frame": 1270,
+     "time_s": 42.333333,
+     "det_Q": 8.183343,
+     "residual_mean_px": 2.309,
+     "residual_max_px": 5.278,
+     "residual_per_point_px": [
+      1.097,
+      1.567,
+      5.278,
+      1.681,
+      1.923
+     ],
+     "wrong_direction_mean_px": 2362.0,
+     "official_solver_max_abs_diff": 2e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       520.821,
+       350.974
+      ],
+      [
+       625.242,
+       368.919
+      ],
+      [
+       563.878,
+       433.788
+      ],
+      [
+       507.584,
+       463.608
+      ],
+      [
+       589.949,
+       479.331
+      ]
+     ]
+    },
+    "1282": {
+     "frame": 1282,
+     "time_s": 42.733333,
+     "det_Q": 8.209772,
+     "residual_mean_px": 2.117,
+     "residual_max_px": 3.916,
+     "residual_per_point_px": [
+      1.144,
+      1.804,
+      3.916,
+      1.266,
+      2.453
+     ],
+     "wrong_direction_mean_px": 2307.2,
+     "official_solver_max_abs_diff": 2e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       498.865,
+       352.019
+      ],
+      [
+       602.961,
+       365.865
+      ],
+      [
+       544.046,
+       430.496
+      ],
+      [
+       494.708,
+       470.365
+      ],
+      [
+       567.387,
+       481.229
+      ]
+     ]
+    },
+    "1285": {
+     "frame": 1285,
+     "time_s": 42.833333,
+     "det_Q": 7.780448,
+     "residual_mean_px": 2.051,
+     "residual_max_px": 3.562,
+     "residual_per_point_px": [
+      1.631,
+      1.761,
+      3.562,
+      1.199,
+      2.105
+     ],
+     "wrong_direction_mean_px": 2252.5,
+     "official_solver_max_abs_diff": 0.0,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       493.165,
+       356.098
+      ],
+      [
+       599.138,
+       369.589
+      ],
+      [
+       539.673,
+       430.033
+      ],
+      [
+       491.977,
+       468.896
+      ],
+      [
+       565.67,
+       478.854
+      ]
+     ]
+    },
+    "1295": {
+     "frame": 1295,
+     "time_s": 43.166667,
+     "det_Q": 7.778073,
+     "residual_mean_px": 1.798,
+     "residual_max_px": 3.376,
+     "residual_per_point_px": [
+      1.332,
+      1.576,
+      3.376,
+      0.9,
+      1.809
+     ],
+     "wrong_direction_mean_px": 2215.9,
+     "official_solver_max_abs_diff": 1e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       483.954,
+       353.226
+      ],
+      [
+       588.957,
+       367.036
+      ],
+      [
+       528.288,
+       426.457
+      ],
+      [
+       481.254,
+       465.958
+      ],
+      [
+       558.659,
+       474.799
+      ]
+     ]
+    },
+    "1305": {
+     "frame": 1305,
+     "time_s": 43.5,
+     "det_Q": 7.64536,
+     "residual_mean_px": 2.093,
+     "residual_max_px": 3.927,
+     "residual_per_point_px": [
+      1.292,
+      1.379,
+      3.927,
+      1.845,
+      2.022
+     ],
+     "wrong_direction_mean_px": 2199.1,
+     "official_solver_max_abs_diff": 3e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       485.29,
+       354.449
+      ],
+      [
+       588.622,
+       371.268
+      ],
+      [
+       526.965,
+       429.032
+      ],
+      [
+       475.991,
+       462.56
+      ],
+      [
+       559.413,
+       475.823
+      ]
+     ]
+    },
+    "1309": {
+     "frame": 1309,
+     "time_s": 43.633333,
+     "det_Q": 7.376629,
+     "residual_mean_px": 2.626,
+     "residual_max_px": 4.499,
+     "residual_per_point_px": [
+      1.501,
+      1.444,
+      4.499,
+      2.863,
+      2.823
+     ],
+     "wrong_direction_mean_px": 2166.3,
+     "official_solver_max_abs_diff": 1e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       481.453,
+       358.272
+      ],
+      [
+       584.027,
+       373.228
+      ],
+      [
+       524.106,
+       431.804
+      ],
+      [
+       472.828,
+       462.144
+      ],
+      [
+       559.979,
+       474.715
+      ]
+     ]
+    },
+    "1312": {
+     "frame": 1312,
+     "time_s": 43.733333,
+     "det_Q": 7.428268,
+     "residual_mean_px": 3.07,
+     "residual_max_px": 4.931,
+     "residual_per_point_px": [
+      1.845,
+      1.728,
+      4.931,
+      3.562,
+      3.282
+     ],
+     "wrong_direction_mean_px": 2172.6,
+     "official_solver_max_abs_diff": 1e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       473.724,
+       364.546
+      ],
+      [
+       578.977,
+       372.683
+      ],
+      [
+       521.885,
+       435.992
+      ],
+      [
+       470.981,
+       466.866
+      ],
+      [
+       561.454,
+       474.937
+      ]
+     ]
+    },
+    "1315": {
+     "frame": 1315,
+     "time_s": 43.833333,
+     "det_Q": 7.320947,
+     "residual_mean_px": 3.507,
+     "residual_max_px": 5.54,
+     "residual_per_point_px": [
+      2.126,
+      1.823,
+      5.54,
+      4.229,
+      3.818
+     ],
+     "wrong_direction_mean_px": 2159.2,
+     "official_solver_max_abs_diff": 2e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       464.694,
+       372.977
+      ],
+      [
+       570.494,
+       374.229
+      ],
+      [
+       518.301,
+       442.01
+      ],
+      [
+       468.7,
+       473.034
+      ],
+      [
+       561.415,
+       475.484
+      ]
+     ]
+    },
+    "1316": {
+     "frame": 1316,
+     "time_s": 43.866667,
+     "det_Q": 14.802963,
+     "residual_mean_px": 3.721,
+     "residual_max_px": 6.092,
+     "residual_per_point_px": [
+      1.992,
+      2.117,
+      6.092,
+      4.241,
+      4.165
+     ],
+     "wrong_direction_mean_px": 4482.4,
+     "official_solver_max_abs_diff": 1e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       818.716,
+       381.485
+      ],
+      [
+       969.646,
+       374.284
+      ],
+      [
+       898.266,
+       477.684
+      ],
+      [
+       831.529,
+       523.427
+      ],
+      [
+       963.553,
+       517.915
+      ]
+     ]
+    },
+    "2356": {
+     "frame": 2356,
+     "time_s": 78.533333,
+     "det_Q": 3.117984,
+     "residual_mean_px": 2.025,
+     "residual_max_px": 3.26,
+     "residual_per_point_px": [
+      0.772,
+      2.088,
+      3.26,
+      1.771,
+      2.233
+     ],
+     "wrong_direction_mean_px": 1482.5,
+     "official_solver_max_abs_diff": 9e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       505.083,
+       268.868
+      ],
+      [
+       570.035,
+       262.642
+      ],
+      [
+       539.263,
+       309.06
+      ],
+      [
+       519.07,
+       340.357
+      ],
+      [
+       563.611,
+       337.044
+      ]
+     ]
+    },
+    "2368": {
+     "frame": 2368,
+     "time_s": 78.933333,
+     "det_Q": 2.910233,
+     "residual_mean_px": 3.204,
+     "residual_max_px": 6.294,
+     "residual_per_point_px": [
+      0.802,
+      1.038,
+      6.294,
+      3.107,
+      4.778
+     ],
+     "wrong_direction_mean_px": 1310.4,
+     "official_solver_max_abs_diff": 5e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       437.194,
+       294.78
+      ],
+      [
+       496.576,
+       284.103
+      ],
+      [
+       464.383,
+       330.67
+      ],
+      [
+       451.466,
+       357.858
+      ],
+      [
+       510.694,
+       349.524
+      ]
+     ]
+    },
+    "2412": {
+     "frame": 2412,
+     "time_s": 80.4,
+     "det_Q": 2.709914,
+     "residual_mean_px": 1.981,
+     "residual_max_px": 3.684,
+     "residual_per_point_px": [
+      1.228,
+      2.789,
+      3.684,
+      0.481,
+      1.723
+     ],
+     "wrong_direction_mean_px": 1308.3,
+     "official_solver_max_abs_diff": 3e-12,
+     "official_crop_pixel_max_abs_diff": 0,
+     "official_crop_pixel_mean_abs_diff": 0.0,
+     "five_points_xy": [
+      [
+       468.683,
+       262.039
+      ],
+      [
+       529.81,
+       247.507
+      ],
+      [
+       497.926,
+       288.783
+      ],
+      [
+       486.758,
+       323.835
+      ],
+      [
+       535.059,
+       312.27
+      ]
+     ]
+    }
+   },
+   "all_valid_det_positive": true,
+   "residual_mean_range_px": [
+    1.798,
+    3.721
+   ],
+   "residual_max_range_px": [
+    3.26,
+    6.294
+   ],
+   "wrong_direction_mean_range_px": [
+    1308.3,
+    4482.4
+   ],
+   "official_solver_max_abs_diff_all": 3.4e-11,
+   "official_crop_pixel_max_abs_diff_all": 0,
+   "note": "残差是 5 点相似变换的最小二乘残差（眼/鼻/嘴角不可能被 4 自由度相似变换同时完全对齐），不是错位；反向 warp 的平均误差达 1,300~4,500 px，证明 WARP_INVERSE_MAP 方向正确。"
+  },
+  "rgb_normalization": {
+   "official": "BGR->RGB; /255; (x-0.5)/0.5 == x/127.5 - 1; blobFromImage on RGB",
+   "implementation": "cv.dnn.blobFromImage(BGR, scalefactor=1/127.5, mean=(127.5,)*3, swapRB=True)",
+   "checks": {
+    "1309": {
+     "blob_vs_official_manual_max_abs": 5.960464477539063e-08,
+     "logits_max_abs_diff": 9.5367431640625e-07,
+     "wrong_bgr_no_swap_happy_pct": 97.9598,
+     "wrong_bgr_logits_max_abs_diff": 0.8602015972137451
+    },
+    "2368": {
+     "blob_vs_official_manual_max_abs": 5.960464477539063e-08,
+     "logits_max_abs_diff": 9.5367431640625e-07,
+     "wrong_bgr_no_swap_happy_pct": 99.9947,
+     "wrong_bgr_logits_max_abs_diff": 0.7060165405273438
+    }
+   },
+   "conclusion": "等价（最大张量差 ~6e-8，logit 差 ~1e-6）；swapRB=True 是必需且正确。官方示例 only argmax；softmax 是本项目为百分比自行添加。"
+  }
+ },
+ "mediapipe": {
+  "version": "0.10.21",
+  "model": {
+   "path": "models/face_landmarker.task",
+   "size": 3758596,
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+   "matches_meta_model": true
+  },
+  "options_in_extract_py": {
+   "num_faces": 1,
+   "min_face_detection_confidence": 0.35,
+   "min_face_presence_confidence": 0.4,
+   "output_face_blendshapes": true,
+   "output_facial_transformation_matrixes": true,
+   "detect_on": "ROI crop"
+  },
+  "verified_frames": [
+   {
+    "frame": 1108,
+    "shot": 9,
+    "roi_xywh": [
+     700,
+     95,
+     440,
+     470
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 4.7e-08,
+    "blendshape_max_diff_key": "eyeLookInRight",
+    "values": {
+     "mouthSmileLeft": 0.011023,
+     "mouthSmileRight": 0.026662,
+     "jawOpen": 0.007597,
+     "eyeBlinkLeft": 0.014105,
+     "eyeBlinkRight": 0.013993,
+     "cheekSquintLeft": 2.4e-07,
+     "cheekSquintRight": 3.9e-07,
+     "noseSneerLeft": 2.46e-06,
+     "noseSneerRight": 2.5e-07
+    }
+   },
+   {
+    "frame": 1226,
+    "shot": 10,
+    "roi_xywh": [
+     320,
+     0,
+     940,
+     800
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 4.9e-08,
+    "blendshape_max_diff_key": "mouthDimpleRight",
+    "values": {
+     "mouthSmileLeft": 0.001725,
+     "mouthSmileRight": 0.002174,
+     "jawOpen": 0.006867,
+     "eyeBlinkLeft": 0.645368,
+     "eyeBlinkRight": 0.495855,
+     "cheekSquintLeft": 1.3e-07,
+     "cheekSquintRight": 2.3e-07,
+     "noseSneerLeft": 9.3e-07,
+     "noseSneerRight": 2.8e-07
+    }
+   },
+   {
+    "frame": 1270,
+    "shot": 11,
+    "roi_xywh": [
+     110,
+     0,
+     710,
+     700
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 4.8e-08,
+    "blendshape_max_diff_key": "mouthFrownLeft",
+    "values": {
+     "mouthSmileLeft": 0.018165,
+     "mouthSmileRight": 0.032575,
+     "jawOpen": 0.003342,
+     "eyeBlinkLeft": 0.074131,
+     "eyeBlinkRight": 0.06248,
+     "cheekSquintLeft": 2.4e-07,
+     "cheekSquintRight": 2.3e-07,
+     "noseSneerLeft": 1.77e-06,
+     "noseSneerRight": 3.8e-07
+    }
+   },
+   {
+    "frame": 1309,
+    "shot": 11,
+    "roi_xywh": [
+     110,
+     0,
+     710,
+     700
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 5e-08,
+    "blendshape_max_diff_key": "mouthUpperUpLeft",
+    "values": {
+     "mouthSmileLeft": 0.205321,
+     "mouthSmileRight": 0.203842,
+     "jawOpen": 0.002949,
+     "eyeBlinkLeft": 0.668,
+     "eyeBlinkRight": 0.532977,
+     "cheekSquintLeft": 1.5e-07,
+     "cheekSquintRight": 3.1e-07,
+     "noseSneerLeft": 9.5e-07,
+     "noseSneerRight": 6.8e-07
+    }
+   },
+   {
+    "frame": 1316,
+    "shot": 12,
+    "roi_xywh": [
+     300,
+     0,
+     890,
+     780
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 5e-08,
+    "blendshape_max_diff_key": "eyeLookDownLeft",
+    "values": {
+     "mouthSmileLeft": 0.543093,
+     "mouthSmileRight": 0.508504,
+     "jawOpen": 0.003624,
+     "eyeBlinkLeft": 0.670253,
+     "eyeBlinkRight": 0.63295,
+     "cheekSquintLeft": 3.3e-07,
+     "cheekSquintRight": 3.7e-07,
+     "noseSneerLeft": 8.5e-07,
+     "noseSneerRight": 1.47e-06
+    }
+   },
+   {
+    "frame": 2368,
+    "shot": 24,
+    "roi_xywh": [
+     160,
+     0,
+     660,
+     630
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 5e-08,
+    "blendshape_max_diff_key": "eyeBlinkLeft",
+    "values": {
+     "mouthSmileLeft": 0.836965,
+     "mouthSmileRight": 0.85709,
+     "jawOpen": 0.124966,
+     "eyeBlinkLeft": 0.263353,
+     "eyeBlinkRight": 0.114032,
+     "cheekSquintLeft": 3.13e-06,
+     "cheekSquintRight": 1.03e-06,
+     "noseSneerLeft": 7.7e-07,
+     "noseSneerRight": 3.6e-06
+    }
+   },
+   {
+    "frame": 2412,
+    "shot": 24,
+    "roi_xywh": [
+     160,
+     0,
+     660,
+     630
+    ],
+    "faces": 1,
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "xyz_max_abs_diff_vs_cache": 0.0,
+    "blendshape_max_abs_diff_vs_metrics": 4.9e-08,
+    "blendshape_max_diff_key": "eyeLookUpRight",
+    "values": {
+     "mouthSmileLeft": 0.042379,
+     "mouthSmileRight": 0.047098,
+     "jawOpen": 0.065804,
+     "eyeBlinkLeft": 0.616338,
+     "eyeBlinkRight": 0.545554,
+     "cheekSquintLeft": 3.9e-07,
+     "cheekSquintRight": 8.7e-07,
+     "noseSneerLeft": 2.31e-06,
+     "noseSneerRight": 2.17e-06
+    }
+   }
+  ],
+  "all_frames_verified": true,
+  "n_landmarks": 478,
+  "n_blendshapes": 52,
+  "blendshape_names": [
+   "_neutral",
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "cheekPuff",
+   "cheekSquintLeft",
+   "cheekSquintRight",
+   "eyeBlinkLeft",
+   "eyeBlinkRight",
+   "eyeLookDownLeft",
+   "eyeLookDownRight",
+   "eyeLookInLeft",
+   "eyeLookInRight",
+   "eyeLookOutLeft",
+   "eyeLookOutRight",
+   "eyeLookUpLeft",
+   "eyeLookUpRight",
+   "eyeSquintLeft",
+   "eyeSquintRight",
+   "eyeWideLeft",
+   "eyeWideRight",
+   "jawForward",
+   "jawLeft",
+   "jawOpen",
+   "jawRight",
+   "mouthClose",
+   "mouthDimpleLeft",
+   "mouthDimpleRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthFunnel",
+   "mouthLeft",
+   "mouthLowerDownLeft",
+   "mouthLowerDownRight",
+   "mouthPressLeft",
+   "mouthPressRight",
+   "mouthPucker",
+   "mouthRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugLower",
+   "mouthShrugUpper",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthStretchLeft",
+   "mouthStretchRight",
+   "mouthUpperUpLeft",
+   "mouthUpperUpRight",
+   "noseSneerLeft",
+   "noseSneerRight"
+  ],
+  "channel_stats": {
+   "_neutral": {
+    "min": 0.0,
+    "max": 1.69e-05,
+    "mean": 1.9e-06,
+    "nonzero": 2162,
+    "status": "floor_lt_1e-4"
+   },
+   "browDownLeft": {
+    "min": 1.5e-05,
+    "max": 0.1980246,
+    "mean": 0.01351228,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browDownRight": {
+    "min": 3.37e-05,
+    "max": 0.5037373,
+    "mean": 0.0160053,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browInnerUp": {
+    "min": 0.0033433,
+    "max": 0.9661328,
+    "mean": 0.3259207,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browOuterUpLeft": {
+    "min": 0.0077788,
+    "max": 0.9054512,
+    "mean": 0.22617668,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browOuterUpRight": {
+    "min": 0.0015546,
+    "max": 0.8817636,
+    "mean": 0.21112778,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "cheekPuff": {
+    "min": 2.7e-06,
+    "max": 0.0013644,
+    "mean": 8.696e-05,
+    "nonzero": 2167,
+    "status": "near_floor_lt_2e-3"
+   },
+   "cheekSquintLeft": {
+    "min": 0.0,
+    "max": 9.8e-06,
+    "mean": 9.6e-07,
+    "nonzero": 2155,
+    "status": "floor_lt_1e-4"
+   },
+   "cheekSquintRight": {
+    "min": 0.0,
+    "max": 8.5e-06,
+    "mean": 8.6e-07,
+    "nonzero": 2150,
+    "status": "floor_lt_1e-4"
+   },
+   "eyeBlinkLeft": {
+    "min": 0.0015954,
+    "max": 0.8225932,
+    "mean": 0.21703595,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeBlinkRight": {
+    "min": 0.0007296,
+    "max": 0.7244134,
+    "mean": 0.14169695,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookDownLeft": {
+    "min": 0.0015636,
+    "max": 0.8403522,
+    "mean": 0.18378388,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookDownRight": {
+    "min": 0.0022993,
+    "max": 0.8428006,
+    "mean": 0.17054689,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookInLeft": {
+    "min": 0.0001155,
+    "max": 0.7492064,
+    "mean": 0.07697788,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookInRight": {
+    "min": 0.0022885,
+    "max": 0.9634904,
+    "mean": 0.33753141,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookOutLeft": {
+    "min": 0.0016982,
+    "max": 0.9627823,
+    "mean": 0.34902744,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookOutRight": {
+    "min": 4.05e-05,
+    "max": 0.7652649,
+    "mean": 0.08723652,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookUpLeft": {
+    "min": 0.001977,
+    "max": 0.7395682,
+    "mean": 0.16728948,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeLookUpRight": {
+    "min": 0.0010387,
+    "max": 0.7527381,
+    "mean": 0.17937036,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeSquintLeft": {
+    "min": 0.0220246,
+    "max": 0.8175541,
+    "mean": 0.3296529,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeSquintRight": {
+    "min": 0.0154343,
+    "max": 0.8284814,
+    "mean": 0.34687648,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeWideLeft": {
+    "min": 0.0001576,
+    "max": 0.3345026,
+    "mean": 0.02249588,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeWideRight": {
+    "min": 7.04e-05,
+    "max": 0.2327822,
+    "mean": 0.02620758,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "jawForward": {
+    "min": 1.42e-05,
+    "max": 0.0111779,
+    "mean": 0.00048358,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "jawLeft": {
+    "min": 1e-06,
+    "max": 0.6800864,
+    "mean": 0.00228394,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "jawOpen": {
+    "min": 5.79e-05,
+    "max": 0.3544373,
+    "mean": 0.03358102,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "jawRight": {
+    "min": 1e-07,
+    "max": 0.2237546,
+    "mean": 0.0070339,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthClose": {
+    "min": 5e-07,
+    "max": 0.0319904,
+    "mean": 0.00170951,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthDimpleLeft": {
+    "min": 0.0002127,
+    "max": 0.4500486,
+    "mean": 0.03110204,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthDimpleRight": {
+    "min": 0.0005916,
+    "max": 0.2508967,
+    "mean": 0.02172972,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthFrownLeft": {
+    "min": 0.0,
+    "max": 0.3941101,
+    "mean": 0.00347749,
+    "nonzero": 2153,
+    "status": "active"
+   },
+   "mouthFrownRight": {
+    "min": 0.0,
+    "max": 0.2662935,
+    "mean": 0.0028687,
+    "nonzero": 2164,
+    "status": "active"
+   },
+   "mouthFunnel": {
+    "min": 2.27e-05,
+    "max": 0.12754,
+    "mean": 0.00734067,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthLeft": {
+    "min": 2.9e-06,
+    "max": 0.1083563,
+    "mean": 0.00164692,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthLowerDownLeft": {
+    "min": 3e-05,
+    "max": 0.7269073,
+    "mean": 0.05399871,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthLowerDownRight": {
+    "min": 2.7e-05,
+    "max": 0.8244893,
+    "mean": 0.06633294,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPressLeft": {
+    "min": 0.000821,
+    "max": 0.7031193,
+    "mean": 0.12080267,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPressRight": {
+    "min": 0.0018553,
+    "max": 0.6022551,
+    "mean": 0.10133081,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPucker": {
+    "min": 6.85e-05,
+    "max": 0.9877284,
+    "mean": 0.09009143,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthRight": {
+    "min": 9e-07,
+    "max": 0.4235664,
+    "mean": 0.01519695,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthRollLower": {
+    "min": 0.0008058,
+    "max": 0.2484646,
+    "mean": 0.01520446,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthRollUpper": {
+    "min": 0.0003143,
+    "max": 0.1687315,
+    "mean": 0.01226789,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthShrugLower": {
+    "min": 7.79e-05,
+    "max": 0.3833867,
+    "mean": 0.0198562,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthShrugUpper": {
+    "min": 0.0006006,
+    "max": 0.179306,
+    "mean": 0.02093837,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthSmileLeft": {
+    "min": 9e-07,
+    "max": 0.8772374,
+    "mean": 0.10281674,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthSmileRight": {
+    "min": 8e-07,
+    "max": 0.8642256,
+    "mean": 0.10266498,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthStretchLeft": {
+    "min": 1e-07,
+    "max": 0.4032217,
+    "mean": 0.01289346,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthStretchRight": {
+    "min": 2.6e-06,
+    "max": 0.5160871,
+    "mean": 0.0301459,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthUpperUpLeft": {
+    "min": 5.7e-06,
+    "max": 0.5803289,
+    "mean": 0.01786856,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthUpperUpRight": {
+    "min": 1.6e-06,
+    "max": 0.5335169,
+    "mean": 0.02076288,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "noseSneerLeft": {
+    "min": 4e-07,
+    "max": 6e-05,
+    "mean": 6.56e-06,
+    "nonzero": 2167,
+    "status": "floor_lt_1e-4"
+   },
+   "noseSneerRight": {
+    "min": 0.0,
+    "max": 7.9e-06,
+    "mean": 1.19e-06,
+    "nonzero": 2155,
+    "status": "floor_lt_1e-4"
+   }
+  },
+  "status_groups": {
+   "floor_lt_1e-4": [
+    "_neutral",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ],
+   "active": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight"
+   ],
+   "near_floor_lt_2e-3": [
+    "cheekPuff"
+   ]
+  },
+  "exact_zero_channels": [],
+  "effectively_zero_channels": [
+   "_neutral",
+   "cheekSquintLeft",
+   "cheekSquintRight",
+   "noseSneerLeft",
+   "noseSneerRight"
+  ],
+  "near_floor_channels": [
+   "cheekPuff"
+  ],
+  "usable_active_channels": [
+   "browDownLeft",
+   "browDownRight",
+   "browInnerUp",
+   "browOuterUpLeft",
+   "browOuterUpRight",
+   "eyeBlinkLeft",
+   "eyeBlinkRight",
+   "eyeLookDownLeft",
+   "eyeLookDownRight",
+   "eyeLookInLeft",
+   "eyeLookInRight",
+   "eyeLookOutLeft",
+   "eyeLookOutRight",
+   "eyeLookUpLeft",
+   "eyeLookUpRight",
+   "eyeSquintLeft",
+   "eyeSquintRight",
+   "eyeWideLeft",
+   "eyeWideRight",
+   "jawForward",
+   "jawLeft",
+   "jawOpen",
+   "jawRight",
+   "mouthClose",
+   "mouthDimpleLeft",
+   "mouthDimpleRight",
+   "mouthFrownLeft",
+   "mouthFrownRight",
+   "mouthFunnel",
+   "mouthLeft",
+   "mouthLowerDownLeft",
+   "mouthLowerDownRight",
+   "mouthPressLeft",
+   "mouthPressRight",
+   "mouthPucker",
+   "mouthRight",
+   "mouthRollLower",
+   "mouthRollUpper",
+   "mouthShrugLower",
+   "mouthShrugUpper",
+   "mouthSmileLeft",
+   "mouthSmileRight",
+   "mouthStretchLeft",
+   "mouthStretchRight",
+   "mouthUpperUpLeft",
+   "mouthUpperUpRight"
+  ],
+  "key_channel_stats": {
+   "mouthSmileLeft": {
+    "min": 9e-07,
+    "max": 0.8772374,
+    "mean": 0.10281674,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthSmileRight": {
+    "min": 8e-07,
+    "max": 0.8642256,
+    "mean": 0.10266498,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "jawOpen": {
+    "min": 5.79e-05,
+    "max": 0.3544373,
+    "mean": 0.03358102,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeBlinkLeft": {
+    "min": 0.0015954,
+    "max": 0.8225932,
+    "mean": 0.21703595,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeBlinkRight": {
+    "min": 0.0007296,
+    "max": 0.7244134,
+    "mean": 0.14169695,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeSquintLeft": {
+    "min": 0.0220246,
+    "max": 0.8175541,
+    "mean": 0.3296529,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "eyeSquintRight": {
+    "min": 0.0154343,
+    "max": 0.8284814,
+    "mean": 0.34687648,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browInnerUp": {
+    "min": 0.0033433,
+    "max": 0.9661328,
+    "mean": 0.3259207,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browOuterUpLeft": {
+    "min": 0.0077788,
+    "max": 0.9054512,
+    "mean": 0.22617668,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browOuterUpRight": {
+    "min": 0.0015546,
+    "max": 0.8817636,
+    "mean": 0.21112778,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browDownLeft": {
+    "min": 1.5e-05,
+    "max": 0.1980246,
+    "mean": 0.01351228,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "browDownRight": {
+    "min": 3.37e-05,
+    "max": 0.5037373,
+    "mean": 0.0160053,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPressLeft": {
+    "min": 0.000821,
+    "max": 0.7031193,
+    "mean": 0.12080267,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPressRight": {
+    "min": 0.0018553,
+    "max": 0.6022551,
+    "mean": 0.10133081,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthPucker": {
+    "min": 6.85e-05,
+    "max": 0.9877284,
+    "mean": 0.09009143,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthStretchLeft": {
+    "min": 1e-07,
+    "max": 0.4032217,
+    "mean": 0.01289346,
+    "nonzero": 2167,
+    "status": "active"
+   },
+   "mouthStretchRight": {
+    "min": 2.6e-06,
+    "max": 0.5160871,
+    "mean": 0.0301459,
+    "nonzero": 2167,
+    "status": "active"
+   }
+  },
+  "cheek": {
+   "derived_from_cheekSquintL_R": {
+    "min": 0.0,
+    "max": 5.65e-06,
+    "mean": 9.07e-07
+   },
+   "metrics_csv_cheek": {
+    "min": 0.0,
+    "max": 5.6e-06,
+    "mean": 9.05e-07
+   },
+   "note": "metrics.csv 的 cheek=avg(cheekSquintLeft,cheekSquintRight)；全程≈0，不能用作颧骨/脸颊上提证据。"
+  },
+  "note": "实测 478 点、52 通道（含 _neutral），7 帧重跑与缓存 xyz 逐元素差 0，blendshape 差 <5e-8。没有通道是比特级全程为 0；cheekSquint/noseSneer/_neutral 的最大值 <1e-4（均值 ~1e-6），cheekPuff 最大 ~1.4e-3，均在 4 位小数下为 0.0000，按‘不可用/地板’处理。"
+ },
+ "postprocess": {
+  "inference_recompute": {
+   "tested_frames": [
+    1108,
+    1215,
+    1226,
+    1270,
+    1282,
+    1285,
+    1295,
+    1305,
+    1309,
+    1312,
+    1315,
+    1316,
+    2356,
+    2368,
+    2412
+   ],
+   "n": 15,
+   "max_raw_happy_delta_pp": 0.045203,
+   "max_all_class_delta_pp": 0.045203,
+   "tolerance_pp": 0.1,
+   "logits_sum_range": [
+    -0.15537,
+    0.81176
+   ],
+   "softmax_condition_true_count": 0,
+   "softmax_applied": "for every tested frame, raw logits sum is far from 1 and min<0 -> infer() applies scipy.special.softmax once; not twice.",
+   "mirror_average": "each frame: avg = (softmax(logits(orig)) + softmax(logits(cv.flip(tile,1))))/2; matches CSV raw_happiness to tolerance.",
+   "cached_raw_agreement": "all 15 tested frames reproduced independent cv2.dnn inference within 0.05 pp (max 0.045 pp at frame 1215); tolerance 0.1 pp."
+  },
+  "softmax": {
+   "model_output": "7 个未归一化 logits（官方 demo 只做 argmax；输出名 label，shape (1,7)）",
+   "raw_logits_sum_range_tested": [
+    -0.15537,
+    0.81176
+   ],
+   "raw_logits_sum_1309": 0.28722,
+   "softmax_needed_for_percent": true,
+   "softmax_applied_times": 1,
+   "code_guard": "softmax(pred) if not (abs(pred.sum()-1)<1e-4 and pred.min()>=0) else pred",
+   "double_softmax_1309_happy_pct_if_bug": 31.033,
+   "note": "若误把 softmax 后的概率再次 softmax，1309 的 99.42% 会塌到约 31.0%；本实现没有重复。argmax 对 softmax 不变。"
+  },
+  "smoothing": {
+   "formula": "scipy.ndimage.gaussian_filter1d(raw[run], sigma=1.65, axis=0, radius=4, mode='nearest'); then row renormalize",
+   "sigma": 1.65,
+   "radius": 4,
+   "kernel_length": 9,
+   "weights_1309": [
+    0.01287385,
+    0.04656185,
+    0.11663568,
+    0.20235415,
+    0.24314893,
+    0.20235415,
+    0.11663568,
+    0.04656185,
+    0.01287385
+   ],
+   "segments": "valid 连续且 shot 相同的 run；遇无效帧或切镜就重开",
+   "run_count": 31,
+   "runs": [
+    {
+     "start": 207,
+     "end": 353,
+     "count": 147,
+     "shots": [
+      0
+     ]
+    },
+    {
+     "start": 403,
+     "end": 456,
+     "count": 54,
+     "shots": [
+      1
+     ]
+    },
+    {
+     "start": 457,
+     "end": 518,
+     "count": 62,
+     "shots": [
+      2
+     ]
+    },
+    {
+     "start": 519,
+     "end": 607,
+     "count": 89,
+     "shots": [
+      3
+     ]
+    },
+    {
+     "start": 608,
+     "end": 649,
+     "count": 42,
+     "shots": [
+      4
+     ]
+    },
+    {
+     "start": 650,
+     "end": 717,
+     "count": 68,
+     "shots": [
+      5
+     ]
+    },
+    {
+     "start": 786,
+     "end": 856,
+     "count": 71,
+     "shots": [
+      6
+     ]
+    },
+    {
+     "start": 858,
+     "end": 861,
+     "count": 4,
+     "shots": [
+      6
+     ]
+    },
+    {
+     "start": 866,
+     "end": 866,
+     "count": 1,
+     "shots": [
+      6
+     ]
+    },
+    {
+     "start": 875,
+     "end": 881,
+     "count": 7,
+     "shots": [
+      6
+     ]
+    },
+    {
+     "start": 882,
+     "end": 984,
+     "count": 103,
+     "shots": [
+      7
+     ]
+    },
+    {
+     "start": 985,
+     "end": 1027,
+     "count": 43,
+     "shots": [
+      8
+     ]
+    },
+    {
+     "start": 1108,
+     "end": 1203,
+     "count": 96,
+     "shots": [
+      9
+     ]
+    },
+    {
+     "start": 1204,
+     "end": 1251,
+     "count": 48,
+     "shots": [
+      10
+     ]
+    },
+    {
+     "start": 1254,
+     "end": 1315,
+     "count": 62,
+     "shots": [
+      11
+     ]
+    },
+    {
+     "start": 1316,
+     "end": 1364,
+     "count": 49,
+     "shots": [
+      12
+     ]
+    },
+    {
+     "start": 1365,
+     "end": 1438,
+     "count": 74,
+     "shots": [
+      13
+     ]
+    },
+    {
+     "start": 1439,
+     "end": 1602,
+     "count": 164,
+     "shots": [
+      14
+     ]
+    },
+    {
+     "start": 1603,
+     "end": 1719,
+     "count": 117,
+     "shots": [
+      15
+     ]
+    },
+    {
+     "start": 1720,
+     "end": 1779,
+     "count": 60,
+     "shots": [
+      16
+     ]
+    },
+    {
+     "start": 1780,
+     "end": 1910,
+     "count": 131,
+     "shots": [
+      17
+     ]
+    },
+    {
+     "start": 1911,
+     "end": 1978,
+     "count": 68,
+     "shots": [
+      18
+     ]
+    },
+    {
+     "start": 1979,
+     "end": 2060,
+     "count": 82,
+     "shots": [
+      19
+     ]
+    },
+    {
+     "start": 2061,
+     "end": 2115,
+     "count": 55,
+     "shots": [
+      20
+     ]
+    },
+    {
+     "start": 2116,
+     "end": 2150,
+     "count": 35,
+     "shots": [
+      21
+     ]
+    },
+    {
+     "start": 2151,
+     "end": 2185,
+     "count": 35,
+     "shots": [
+      22
+     ]
+    },
+    {
+     "start": 2220,
+     "end": 2267,
+     "count": 48,
+     "shots": [
+      23
+     ]
+    },
+    {
+     "start": 2348,
+     "end": 2460,
+     "count": 113,
+     "shots": [
+      24
+     ]
+    },
+    {
+     "start": 2461,
+     "end": 2614,
+     "count": 154,
+     "shots": [
+      25
+     ]
+    },
+    {
+     "start": 2615,
+     "end": 2670,
+     "count": 56,
+     "shots": [
+      26
+     ]
+    },
+    {
+     "start": 2671,
+     "end": 2699,
+     "count": 29,
+     "shots": [
+      27
+     ]
+    }
+   ],
+   "runs_spanning_multiple_shots": 0,
+   "recomputed_max_abs_diff_vs_csv_display_pp": 1.362e-05,
+   "npy_vs_csv_display_max_pp": 5e-06,
+   "global_smoothing_counterfactual": {
+    "max_diff_pp_vs_per_shot_display": 37.1563,
+    "frames_gt_0.1pp": 177,
+    "frames_gt_1pp": 120,
+    "top_examples": [
+     {
+      "frame": 649,
+      "diff_pp": 37.156
+     },
+     {
+      "frame": 650,
+      "diff_pp": 37.121
+     },
+     {
+      "frame": 786,
+      "diff_pp": 35.844
+     },
+     {
+      "frame": 717,
+      "diff_pp": 34.775
+     },
+     {
+      "frame": 1978,
+      "diff_pp": 34.522
+     },
+     {
+      "frame": 1979,
+      "diff_pp": 34.308
+     },
+     {
+      "frame": 1203,
+      "diff_pp": 32.219
+     },
+     {
+      "frame": 1204,
+      "diff_pp": 31.012
+     }
+    ]
+   },
+   "conclusion": "显示分 = 同镜头连续有效帧内的 9 帧高斯平滑；未跨镜头、未跨检测缺口。若跨镜头平滑，边界差值最大可达 37.16 pp（177 帧 >0.1pp），本实现没有这个问题。"
+  },
+  "raw_display_1309": {
+   "raw_happy_pct_csv": 99.41618,
+   "raw_happy_pct_recomputed": 99.416152,
+   "display_happy_pct_csv": 99.10209,
+   "display_manual_weighted": 99.102083,
+   "raw_minus_display_pp": 0.31409,
+   "window_frames": [
+    1305,
+    1313
+   ],
+   "window": [
+    {
+     "frame": 1305,
+     "weight": 0.01287385,
+     "raw_happy_pct": 98.17555,
+     "display_happy_pct": 98.4602,
+     "smile": 0.027867,
+     "ear": 0.037793
+    },
+    {
+     "frame": 1306,
+     "weight": 0.04656185,
+     "raw_happy_pct": 98.95087,
+     "display_happy_pct": 98.72962,
+     "smile": 0.109148,
+     "ear": 0.03255
+    },
+    {
+     "frame": 1307,
+     "weight": 0.11663568,
+     "raw_happy_pct": 99.07207,
+     "display_happy_pct": 98.96865,
+     "smile": 0.138118,
+     "ear": 0.036469
+    },
+    {
+     "frame": 1308,
+     "weight": 0.20235415,
+     "raw_happy_pct": 99.3722,
+     "display_happy_pct": 99.10381,
+     "smile": 0.191244,
+     "ear": 0.028976
+    },
+    {
+     "frame": 1309,
+     "weight": 0.24314893,
+     "raw_happy_pct": 99.41618,
+     "display_happy_pct": 99.10209,
+     "smile": 0.204581,
+     "ear": 0.047138
+    },
+    {
+     "frame": 1310,
+     "weight": 0.20235415,
+     "raw_happy_pct": 98.96719,
+     "display_happy_pct": 99.01026,
+     "smile": 0.313566,
+     "ear": 0.05074
+    },
+    {
+     "frame": 1311,
+     "weight": 0.11663568,
+     "raw_happy_pct": 98.4372,
+     "display_happy_pct": 98.91766,
+     "smile": 0.364613,
+     "ear": 0.045576
+    },
+    {
+     "frame": 1312,
+     "weight": 0.04656185,
+     "raw_happy_pct": 99.05512,
+     "display_happy_pct": 98.87748,
+     "smile": 0.404255,
+     "ear": 0.0315
+    },
+    {
+     "frame": 1313,
+     "weight": 0.01287385,
+     "raw_happy_pct": 98.9832,
+     "display_happy_pct": 98.87287,
+     "smile": 0.383129,
+     "ear": 0.03024
+    }
+   ],
+   "explanation": "单帧 1309 raw=99.41618%；同镜头前后各 4 帧（1305-1313）一起平滑，因 1310=98.97%、1311=98.44%、1305=98.18% 等邻帧低于 1309，加权后 display=99.10209%。画面的一位小数由 plus.py 的 val() 最大余数法给出 99.1%。",
+   "ui_display_1309": {
+    "display_permille": [
+     0,
+     1,
+     0,
+     991,
+     3,
+     5,
+     0
+    ],
+    "display_happy_pct": 99.1,
+    "raw_permille": [
+     0,
+     1,
+     0,
+     994,
+     3,
+     2,
+     0
+    ],
+    "raw_happy_pct": 99.4
+   }
+  },
+  "cache": {
+   "csv_path": "publish/Li90Plus/逐帧表情分布.csv",
+   "npy_path": "publish/Li90Plus/scores.npy",
+   "csv_rows": 2700,
+   "raw_columns": [
+    "raw_anger_%",
+    "raw_disgust_%",
+    "raw_fear_%",
+    "raw_happiness_%",
+    "raw_neutral_%",
+    "raw_sadness_%",
+    "raw_surprise_%"
+   ],
+   "display_columns": [
+    "display_anger_%",
+    "display_disgust_%",
+    "display_fear_%",
+    "display_happiness_%",
+    "display_neutral_%",
+    "display_sadness_%",
+    "display_surprise_%"
+   ],
+   "has_raw_and_display": true,
+   "raw_sum_deviation_pp": 3e-05,
+   "display_sum_deviation_pp": 2e-05,
+   "npy_shape": [
+    2700,
+    7
+   ],
+   "npy_matches_display_max_pp": 5e-06,
+   "raw_display_values_note": "CSV 的 raw 列是‘单帧 softmax 后、镜像平均、未时间平滑’的分类分，不是原始 logits；display 列是 9 帧同镜头平滑后的显示分。两者均保留。"
+  }
+ },
+ "data": {
+  "video": {
+   "source_sha256": "68ea45b0ec99f61be8ddb49d864be339481d595b71b99b0e51312e047647833e",
+   "input_li90c_sha256": "68ea45b0ec99f61be8ddb49d864be339481d595b71b99b0e51312e047647833e",
+   "meta_sha256": "68ea45b0ec99f61be8ddb49d864be339481d595b71b99b0e51312e047647833e",
+   "source_matches_meta": true,
+   "input_matches_source": true,
+   "meta_n": 2700,
+   "meta_fps": 30.0,
+   "meta_W": 1920,
+   "meta_H": 1080,
+   "metrics_rows": 2700,
+   "time_is_i_over_30": true,
+   "max_time_err": 3.333333467026023e-07,
+   "frame_sequence_ok": true,
+   "first_time": 0.0,
+   "last_time": 89.966667
+  },
+  "validity": {
+   "frames": 2700,
+   "valid": 2167,
+   "invalid": 533,
+   "no_roi_frames": 486,
+   "frames_in_shots": 2214,
+   "detection_fail_inside_roi": 47,
+   "valid_pct": 80.259,
+   "invalid_raw_nonempty": 0,
+   "invalid_display_nonempty": 0,
+   "valid_raw_missing": 0,
+   "valid_display_missing": 0,
+   "scores_npy_nan_invalid": true,
+   "scores_npy_finite_valid": true,
+   "scores_npy_zero_invalid_cells": 0,
+   "raw_nonfinite_valid_cells": 0,
+   "display_nonfinite_valid_cells": 0,
+   "conclusion": "有效帧外均为空/NaN；检测失败没有按 0 计分，平滑也没有用 0 填充。"
+  },
+  "shots": [
+   {
+    "shot": 0,
+    "start": 207,
+    "end": 354,
+    "roi_xywh": [
+     740,
+     100,
+     500,
+     530
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 1,
+    "start": 403,
+    "end": 457,
+    "roi_xywh": [
+     215,
+     45,
+     540,
+     540
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 2,
+    "start": 457,
+    "end": 519,
+    "roi_xywh": [
+     710,
+     100,
+     430,
+     430
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 3,
+    "start": 519,
+    "end": 608,
+    "roi_xywh": [
+     760,
+     100,
+     480,
+     510
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 4,
+    "start": 608,
+    "end": 650,
+    "roi_xywh": [
+     710,
+     90,
+     450,
+     480
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 5,
+    "start": 650,
+    "end": 718,
+    "roi_xywh": [
+     320,
+     0,
+     880,
+     810
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 6,
+    "start": 786,
+    "end": 882,
+    "roi_xywh": [
+     600,
+     140,
+     310,
+     370
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 7,
+    "start": 882,
+    "end": 985,
+    "roi_xywh": [
+     760,
+     60,
+     440,
+     510
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 8,
+    "start": 985,
+    "end": 1028,
+    "roi_xywh": [
+     330,
+     0,
+     890,
+     780
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 9,
+    "start": 1108,
+    "end": 1204,
+    "roi_xywh": [
+     700,
+     95,
+     440,
+     470
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 10,
+    "start": 1204,
+    "end": 1252,
+    "roi_xywh": [
+     320,
+     0,
+     940,
+     800
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 11,
+    "start": 1254,
+    "end": 1316,
+    "roi_xywh": [
+     110,
+     0,
+     710,
+     700
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 12,
+    "start": 1316,
+    "end": 1365,
+    "roi_xywh": [
+     300,
+     0,
+     890,
+     780
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 13,
+    "start": 1365,
+    "end": 1439,
+    "roi_xywh": [
+     680,
+     80,
+     450,
+     470
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 14,
+    "start": 1439,
+    "end": 1603,
+    "roi_xywh": [
+     250,
+     0,
+     970,
+     810
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 15,
+    "start": 1603,
+    "end": 1720,
+    "roi_xywh": [
+     750,
+     90,
+     460,
+     470
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 16,
+    "start": 1720,
+    "end": 1780,
+    "roi_xywh": [
+     670,
+     95,
+     450,
+     460
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 17,
+    "start": 1780,
+    "end": 1911,
+    "roi_xywh": [
+     1050,
+     40,
+     620,
+     580
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 18,
+    "start": 1911,
+    "end": 1979,
+    "roi_xywh": [
+     320,
+     0,
+     890,
+     780
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 19,
+    "start": 1979,
+    "end": 2061,
+    "roi_xywh": [
+     245,
+     0,
+     660,
+     650
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 20,
+    "start": 2061,
+    "end": 2116,
+    "roi_xywh": [
+     290,
+     0,
+     950,
+     800
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 21,
+    "start": 2116,
+    "end": 2151,
+    "roi_xywh": [
+     320,
+     0,
+     940,
+     800
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 22,
+    "start": 2151,
+    "end": 2220,
+    "roi_xywh": [
+     660,
+     100,
+     450,
+     470
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 23,
+    "start": 2220,
+    "end": 2268,
+    "roi_xywh": [
+     240,
+     0,
+     650,
+     620
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 24,
+    "start": 2348,
+    "end": 2461,
+    "roi_xywh": [
+     160,
+     0,
+     660,
+     630
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 25,
+    "start": 2461,
+    "end": 2615,
+    "roi_xywh": [
+     980,
+     30,
+     680,
+     630
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 26,
+    "start": 2615,
+    "end": 2671,
+    "roi_xywh": [
+     380,
+     0,
+     870,
+     790
+    ],
+    "label": "李艺彤"
+   },
+   {
+    "shot": 27,
+    "start": 2671,
+    "end": 2700,
+    "roi_xywh": [
+     125,
+     0,
+     650,
+     600
+    ],
+    "label": "李艺彤"
+   }
+  ],
+  "alignment_geometry_all_valid": {
+   "n_valid": 2167,
+   "det_Q_min": 0.249298,
+   "det_Q_max": 14.802963,
+   "negative_det_count": 0,
+   "eye_group_left_before_right_count": 2167,
+   "mouth_corners_below_nose_and_ordered_count": 2167,
+   "bad_order_count": 0,
+   "expectation": "5 点顺序为 受试者右眼（画面左）、左眼（画面右）、鼻尖、右嘴角（画面左）、左嘴角（画面右）；与官方模板点序一致。"
+  },
+  "quality": {
+   "definition_lowq": "valid & (facePx<60 | |yaw|>40)，与 plus.py lowq 相同；facePx 是 dist(33,263) 两眼间距(px)，不是脸宽。",
+   "facePx_min_p25_median_p75_max": [
+    20.5,
+    45.07,
+    58.22,
+    116.22,
+    220.44
+   ],
+   "abs_yaw_p50_p75_p90_p95_p99_max": [
+    20.06,
+    35.11,
+    45.39,
+    48.59,
+    53.23,
+    73.37
+   ],
+   "valid_facePx_lt60": 1115,
+   "valid_abs_yaw_gt40": 429,
+   "lowq_count": 1308,
+   "lowq_pct_of_valid": 60.36,
+   "facePx_lt60_raw_happy_ge90": 405,
+   "facePx_lt60_n": 1115,
+   "abs_yaw_gt40_raw_happy_ge90": 38,
+   "abs_yaw_gt40_n": 429,
+   "happy90_of_lowq": [
+    405,
+    1308
+   ],
+   "happy90_of_nonlowq": [
+    655,
+    859
+   ],
+   "raw_happy_ge90_n": 1060,
+   "raw_happy_ge99_n": 660,
+   "display_happy_ge90_n": 1000,
+   "display_happy_ge99_n": 613,
+   "happy90_with_smile_lt0.05": 522,
+   "happy90_with_smile_lt0.10": 621,
+   "top_raw_happy_n": 1430,
+   "top_raw_happy_with_smile_lt0.10": 945,
+   "top_raw_happy_with_smile_lt0.05": 812,
+   "top_raw_happy_with_lowq": 672,
+   "smile_median_p90_p99_max": [
+    0.0071,
+    0.4193,
+    0.7934,
+    0.8582
+   ],
+   "corr_raw_happy_vs_smile": 0.4165,
+   "corr_display_happy_vs_smile": 0.4228,
+   "raw_top_counts": {
+    "anger": 0,
+    "disgust": 0,
+    "fear": 0,
+    "happiness": 1430,
+    "neutral": 701,
+    "sadness": 0,
+    "surprise": 36
+   },
+   "display_top_counts": {
+    "anger": 0,
+    "disgust": 0,
+    "fear": 0,
+    "happiness": 1442,
+    "neutral": 693,
+    "sadness": 0,
+    "surprise": 32
+   },
+   "raw_argmax_happy_pct": 65.99,
+   "display_argmax_happy_pct": 66.54,
+   "classes_never_argmax_raw": [
+    "anger",
+    "disgust",
+    "fear",
+    "sadness"
+   ],
+   "classes_never_argmax_display": [
+    "anger",
+    "disgust",
+    "fear",
+    "sadness"
+   ]
+  },
+  "by_shot": [
+   {
+    "shot": 0,
+    "n_valid": 147,
+    "facePx_median": 48.57,
+    "abs_yaw_median": 21.84,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 72.1,
+    "raw_happy_median": 98.88,
+    "smile_median": 0.0598,
+    "ear_median": 0.4123
+   },
+   {
+    "shot": 1,
+    "n_valid": 54,
+    "facePx_median": 84.13,
+    "abs_yaw_median": 18.6,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 100.0,
+    "raw_happy_median": 100.0,
+    "smile_median": 0.6722,
+    "ear_median": 0.4149
+   },
+   {
+    "shot": 2,
+    "n_valid": 62,
+    "facePx_median": 43.69,
+    "abs_yaw_median": 7.64,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 59.7,
+    "raw_happy_median": 94.9,
+    "smile_median": 0.0061,
+    "ear_median": 0.4352
+   },
+   {
+    "shot": 3,
+    "n_valid": 89,
+    "facePx_median": 46.78,
+    "abs_yaw_median": 17.95,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 39.3,
+    "raw_happy_median": 84.82,
+    "smile_median": 0.0292,
+    "ear_median": 0.4745
+   },
+   {
+    "shot": 4,
+    "n_valid": 42,
+    "facePx_median": 43.4,
+    "abs_yaw_median": 6.09,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 54.8,
+    "raw_happy_median": 92.49,
+    "smile_median": 0.0053,
+    "ear_median": 0.3855
+   },
+   {
+    "shot": 5,
+    "n_valid": 68,
+    "facePx_median": 137.91,
+    "abs_yaw_median": 17.99,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 100.0,
+    "raw_happy_median": 99.99,
+    "smile_median": 0.0679,
+    "ear_median": 0.3578
+   },
+   {
+    "shot": 6,
+    "n_valid": 83,
+    "facePx_median": 28.91,
+    "abs_yaw_median": 15.5,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 9.6,
+    "raw_happy_median": 2.18,
+    "smile_median": 0.0006,
+    "ear_median": 0.3646
+   },
+   {
+    "shot": 7,
+    "n_valid": 103,
+    "facePx_median": 48.17,
+    "abs_yaw_median": 20.17,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 64.1,
+    "raw_happy_median": 99.56,
+    "smile_median": 0.1431,
+    "ear_median": 0.4046
+   },
+   {
+    "shot": 8,
+    "n_valid": 43,
+    "facePx_median": 134.4,
+    "abs_yaw_median": 25.23,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 100.0,
+    "raw_happy_median": 100.0,
+    "smile_median": 0.5399,
+    "ear_median": 0.3054
+   },
+   {
+    "shot": 9,
+    "n_valid": 96,
+    "facePx_median": 44.35,
+    "abs_yaw_median": 2.58,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 65.6,
+    "raw_happy_median": 97.49,
+    "smile_median": 0.0038,
+    "ear_median": 0.4226
+   },
+   {
+    "shot": 10,
+    "n_valid": 48,
+    "facePx_median": 147.86,
+    "abs_yaw_median": 2.73,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 62.5,
+    "raw_happy_median": 99.66,
+    "smile_median": 0.0082,
+    "ear_median": 0.3315
+   },
+   {
+    "shot": 11,
+    "n_valid": 62,
+    "facePx_median": 149.07,
+    "abs_yaw_median": 1.1,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 98.4,
+    "raw_happy_median": 98.59,
+    "smile_median": 0.0139,
+    "ear_median": 0.1239
+   },
+   {
+    "shot": 12,
+    "n_valid": 49,
+    "facePx_median": 211.87,
+    "abs_yaw_median": 14.1,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 98.0,
+    "raw_happy_median": 96.34,
+    "smile_median": 0.1659,
+    "ear_median": 0.0249
+   },
+   {
+    "shot": 13,
+    "n_valid": 74,
+    "facePx_median": 39.24,
+    "abs_yaw_median": 24.82,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 10.8,
+    "raw_happy_median": 67.99,
+    "smile_median": 0.0139,
+    "ear_median": 0.0601
+   },
+   {
+    "shot": 14,
+    "n_valid": 164,
+    "facePx_median": 141.09,
+    "abs_yaw_median": 17.48,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 73.2,
+    "raw_happy_median": 98.92,
+    "smile_median": 0.0056,
+    "ear_median": 0.3404
+   },
+   {
+    "shot": 15,
+    "n_valid": 117,
+    "facePx_median": 49.57,
+    "abs_yaw_median": 5.34,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 9.4,
+    "raw_happy_median": 14.09,
+    "smile_median": 0.0005,
+    "ear_median": 0.3354
+   },
+   {
+    "shot": 16,
+    "n_valid": 60,
+    "facePx_median": 41.39,
+    "abs_yaw_median": 25.73,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 43.3,
+    "raw_happy_median": 87.33,
+    "smile_median": 0.0031,
+    "ear_median": 0.4502
+   },
+   {
+    "shot": 17,
+    "n_valid": 131,
+    "facePx_median": 67.74,
+    "abs_yaw_median": 30.85,
+    "lowq_pct": 38.9,
+    "raw_happy_ge90_pct": 25.2,
+    "raw_happy_median": 63.75,
+    "smile_median": 0.0107,
+    "ear_median": 0.2972
+   },
+   {
+    "shot": 18,
+    "n_valid": 68,
+    "facePx_median": 139.62,
+    "abs_yaw_median": 13.27,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 88.2,
+    "raw_happy_median": 98.31,
+    "smile_median": 0.0026,
+    "ear_median": 0.3582
+   },
+   {
+    "shot": 19,
+    "n_valid": 82,
+    "facePx_median": 63.7,
+    "abs_yaw_median": 40.85,
+    "lowq_pct": 51.2,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 30.45,
+    "smile_median": 0.0006,
+    "ear_median": 0.4766
+   },
+   {
+    "shot": 20,
+    "n_valid": 55,
+    "facePx_median": 109.18,
+    "abs_yaw_median": 44.18,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 19.7,
+    "smile_median": 0.002,
+    "ear_median": 0.4476
+   },
+   {
+    "shot": 21,
+    "n_valid": 35,
+    "facePx_median": 128.67,
+    "abs_yaw_median": 41.0,
+    "lowq_pct": 94.3,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 0.14,
+    "smile_median": 0.0,
+    "ear_median": 0.4777
+   },
+   {
+    "shot": 22,
+    "n_valid": 35,
+    "facePx_median": 33.91,
+    "abs_yaw_median": 50.16,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 0.01,
+    "smile_median": 0.0004,
+    "ear_median": 0.5346
+   },
+   {
+    "shot": 23,
+    "n_valid": 48,
+    "facePx_median": 61.97,
+    "abs_yaw_median": 40.58,
+    "lowq_pct": 68.8,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 0.16,
+    "smile_median": 0.0001,
+    "ear_median": 0.6553
+   },
+   {
+    "shot": 24,
+    "n_valid": 113,
+    "facePx_median": 83.87,
+    "abs_yaw_median": 18.39,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 89.4,
+    "raw_happy_median": 99.99,
+    "smile_median": 0.2732,
+    "ear_median": 0.2685
+   },
+   {
+    "shot": 25,
+    "n_valid": 154,
+    "facePx_median": 50.72,
+    "abs_yaw_median": 43.88,
+    "lowq_pct": 84.4,
+    "raw_happy_ge90_pct": 21.4,
+    "raw_happy_median": 63.86,
+    "smile_median": 0.0088,
+    "ear_median": 0.2564
+   },
+   {
+    "shot": 26,
+    "n_valid": 56,
+    "facePx_median": 105.43,
+    "abs_yaw_median": 47.65,
+    "lowq_pct": 100.0,
+    "raw_happy_ge90_pct": 0.0,
+    "raw_happy_median": 1.33,
+    "smile_median": 0.0004,
+    "ear_median": 0.1819
+   },
+   {
+    "shot": 27,
+    "n_valid": 29,
+    "facePx_median": 75.34,
+    "abs_yaw_median": 26.04,
+    "lowq_pct": 0.0,
+    "raw_happy_ge90_pct": 89.7,
+    "raw_happy_median": 99.82,
+    "smile_median": 0.1511,
+    "ear_median": 0.3811
+   }
+  ],
+  "examples": {
+   "1108_small_face_high_happy": {
+    "frame": 1108,
+    "time_s": 36.9333,
+    "shot": 9,
+    "facePx": 44.627,
+    "yaw_deg": 4.099,
+    "smile": 0.018843,
+    "ear": 0.413798,
+    "raw_happy_pct_csv": 99.83822,
+    "display_happy_pct_csv": 99.83767,
+    "quality": "lowq_small_or_side"
+   },
+   "1309_good_quality": {
+    "frame": 1309,
+    "time_s": 43.6333,
+    "shot": 11,
+    "facePx": 149.415,
+    "yaw_deg": 0.064,
+    "smile": 0.204581,
+    "ear": 0.047138,
+    "raw_happy_pct_csv": 99.41618,
+    "display_happy_pct_csv": 99.10209,
+    "quality": "ok"
+   }
+  },
+  "near_closed": {
+   "rule": "near_closed = ear < (镜头开头稳定睁眼段 ear 中位数)/4；ear=(earL+earR)/2，来自 478 点；不是 eyeBlink blendshape。",
+   "baseline_windows": {
+    "10": [
+     1204,
+     1221
+    ],
+    "11": [
+     1254,
+     1284
+    ]
+   },
+   "shots": {
+    "10": {
+     "label": "short_close",
+     "open_baseline_window": [
+      1204,
+      1221
+     ],
+     "open_baseline_median_ear": 0.412422,
+     "threshold_ear_quarter": 0.103106,
+     "near_closed_runs": [
+      {
+       "start": 1224,
+       "end": 1229,
+       "count": 6,
+       "time_start": 40.8,
+       "time_end": 40.9667,
+       "duration_s": 0.2
+      }
+     ],
+     "alt_all_valid_median_ear": 0.331499,
+     "alt_all_valid_threshold": 0.082875,
+     "alt_near_closed_runs": [
+      {
+       "start": 1224,
+       "end": 1227,
+       "count": 4,
+       "time_start": 40.8,
+       "time_end": 40.9,
+       "duration_s": 0.1333
+      }
+     ],
+     "note": "旧文档的 6 帧/31 帧只有在使用‘镜头开头稳定睁眼段’中位数（0.412 / 0.340）时才成立；若把闭眼帧也放进中位数，阈值会降到 0.083/0.031，只得到 4 帧/7 帧零散。定义要写清，不能只说‘闭眼 31 帧’。"
+    },
+    "11": {
+     "label": "long_close_before_cut",
+     "open_baseline_window": [
+      1254,
+      1284
+     ],
+     "open_baseline_median_ear": 0.339721,
+     "threshold_ear_quarter": 0.08493,
+     "near_closed_runs": [
+      {
+       "start": 1285,
+       "end": 1315,
+       "count": 31,
+       "time_start": 42.8333,
+       "time_end": 43.8333,
+       "duration_s": 1.0333
+      }
+     ],
+     "alt_all_valid_median_ear": 0.123939,
+     "alt_all_valid_threshold": 0.030985,
+     "alt_near_closed_runs": [
+      {
+       "start": 1300,
+       "end": 1301,
+       "count": 2,
+       "time_start": 43.3333,
+       "time_end": 43.3667,
+       "duration_s": 0.0667
+      },
+      {
+       "start": 1303,
+       "end": 1303,
+       "count": 1,
+       "time_start": 43.4333,
+       "time_end": 43.4333,
+       "duration_s": 0.0333
+      },
+      {
+       "start": 1308,
+       "end": 1308,
+       "count": 1,
+       "time_start": 43.6,
+       "time_end": 43.6,
+       "duration_s": 0.0333
+      },
+      {
+       "start": 1313,
+       "end": 1315,
+       "count": 3,
+       "time_start": 43.7667,
+       "time_end": 43.8333,
+       "duration_s": 0.1
+      }
+     ],
+     "note": "旧文档的 6 帧/31 帧只有在使用‘镜头开头稳定睁眼段’中位数（0.412 / 0.340）时才成立；若把闭眼帧也放进中位数，阈值会降到 0.083/0.031，只得到 4 帧/7 帧零散。定义要写清，不能只说‘闭眼 31 帧’。"
+    }
+   },
+   "events": [
+    {
+     "name": "短闭眼",
+     "shot": 10,
+     "start_frame": 1224,
+     "end_frame": 1229,
+     "count": 6,
+     "time_start_s": 40.8,
+     "time_end_s": 40.9667,
+     "duration_s": 0.2,
+     "raw_happy_min_mean_max_pct": [
+      99.437,
+      99.58,
+      99.712
+     ],
+     "display_happy_min_mean_max_pct": [
+      95.501,
+      98.713,
+      99.737
+     ],
+     "smile_min_mean_max": [
+      0.0019,
+      0.013,
+      0.0253
+     ],
+     "ear_min_max": [
+      0.0531,
+      0.0915
+     ]
+    },
+    {
+     "name": "长闭眼（切镜前）",
+     "shot": 11,
+     "start_frame": 1285,
+     "end_frame": 1315,
+     "count": 31,
+     "time_start_s": 42.8333,
+     "time_end_s": 43.8333,
+     "duration_s": 1.0333,
+     "raw_happy_min_mean_max_pct": [
+      95.159,
+      97.918,
+      99.416
+     ],
+     "display_happy_min_mean_max_pct": [
+      96.606,
+      97.943,
+      99.104
+     ],
+     "smile_min_mean_max": [
+      0.0001,
+      0.1029,
+      0.5021
+     ],
+     "ear_min_max": [
+      0.0269,
+      0.0598
+     ]
+    }
+   ],
+   "expected_old_numbers": {
+    "short_close_frames": 6,
+    "long_close_frames": 31
+   }
+  },
+  "windows": [
+   {
+    "label": "shot10 open",
+    "frames": [
+     1204,
+     1221
+    ],
+    "n": 18,
+    "raw_happy_min_mean_max_pct": [
+     8.273,
+     50.424,
+     84.515
+    ],
+    "display_happy_min_mean_max_pct": [
+     16.224,
+     52.239,
+     80.858
+    ],
+    "smile_min_mean_max": [
+     0.0,
+     0.0,
+     0.0004
+    ],
+    "ear_min_max": [
+     0.3936,
+     0.4406
+    ],
+    "raw_happy_ge90_pct": 0.0
+   },
+   {
+    "label": "short close",
+    "frames": [
+     1224,
+     1229
+    ],
+    "n": 6,
+    "raw_happy_min_mean_max_pct": [
+     99.437,
+     99.58,
+     99.712
+    ],
+    "display_happy_min_mean_max_pct": [
+     95.501,
+     98.713,
+     99.737
+    ],
+    "smile_min_mean_max": [
+     0.0019,
+     0.013,
+     0.0253
+    ],
+    "ear_min_max": [
+     0.0531,
+     0.0915
+    ],
+    "raw_happy_ge90_pct": 100.0
+   },
+   {
+    "label": "shot11 pre-close",
+    "frames": [
+     1254,
+     1284
+    ],
+    "n": 31,
+    "raw_happy_min_mean_max_pct": [
+     88.402,
+     98.258,
+     99.932
+    ],
+    "display_happy_min_mean_max_pct": [
+     92.735,
+     98.234,
+     99.871
+    ],
+    "smile_min_mean_max": [
+     0.0,
+     0.0317,
+     0.1306
+    ],
+    "ear_min_max": [
+     0.1881,
+     0.3502
+    ],
+    "raw_happy_ge90_pct": 96.8
+   },
+   {
+    "label": "long close",
+    "frames": [
+     1285,
+     1315
+    ],
+    "n": 31,
+    "raw_happy_min_mean_max_pct": [
+     95.159,
+     97.918,
+     99.416
+    ],
+    "display_happy_min_mean_max_pct": [
+     96.606,
+     97.943,
+     99.104
+    ],
+    "smile_min_mean_max": [
+     0.0001,
+     0.1029,
+     0.5021
+    ],
+    "ear_min_max": [
+     0.0269,
+     0.0598
+    ],
+    "raw_happy_ge90_pct": 100.0
+   },
+   {
+    "label": "1309 smoothing window",
+    "frames": [
+     1305,
+     1313
+    ],
+    "n": 9,
+    "raw_happy_min_mean_max_pct": [
+     98.176,
+     98.937,
+     99.416
+    ],
+    "display_happy_min_mean_max_pct": [
+     98.46,
+     98.894,
+     99.104
+    ],
+    "smile_min_mean_max": [
+     0.0279,
+     0.2374,
+     0.4043
+    ],
+    "ear_min_max": [
+     0.029,
+     0.0507
+    ],
+    "raw_happy_ge90_pct": 100.0
+   }
+  ],
+  "laugh_window_78_81": {
+   "range": [
+    2348,
+    2460
+   ],
+   "peak_smile": {
+    "frame": 2368,
+    "time_s": 78.9333,
+    "smile": 0.847,
+    "raw_happy_pct": 99.9961,
+    "display_happy_pct": 99.9958,
+    "jaw": 0.125,
+    "lipGap": 0.2355,
+    "ear": 0.2524,
+    "blink": 0.1887
+   },
+   "smile_ge_0.5_frames": [
+    2362,
+    2403
+   ],
+   "smile_ge_0.5_count": 42,
+   "first_raw_happy_ge90_frame": 2360,
+   "onset_2356_2364": [
+    {
+     "frame": 2356,
+     "time_s": 78.5333,
+     "smile": 0.0,
+     "jaw": 0.065,
+     "lipGap": 0.121,
+     "ear": 0.3117,
+     "raw_happy_pct": 1.284,
+     "display_happy_pct": 8.801,
+     "display_top_class": "neutral"
+    },
+    {
+     "frame": 2358,
+     "time_s": 78.6,
+     "smile": 0.0005,
+     "jaw": 0.0693,
+     "lipGap": 0.1467,
+     "ear": 0.3135,
+     "raw_happy_pct": 22.649,
+     "display_happy_pct": 40.309,
+     "display_top_class": "neutral"
+    },
+    {
+     "frame": 2359,
+     "time_s": 78.6333,
+     "smile": 0.0309,
+     "jaw": 0.1215,
+     "lipGap": 0.199,
+     "ear": 0.3076,
+     "raw_happy_pct": 82.709,
+     "display_happy_pct": 62.686,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2360,
+     "time_s": 78.6667,
+     "smile": 0.4294,
+     "jaw": 0.1032,
+     "lipGap": 0.2405,
+     "ear": 0.302,
+     "raw_happy_pct": 99.728,
+     "display_happy_pct": 81.487,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2361,
+     "time_s": 78.7,
+     "smile": 0.4193,
+     "jaw": 0.0995,
+     "lipGap": 0.2415,
+     "ear": 0.3027,
+     "raw_happy_pct": 99.742,
+     "display_happy_pct": 92.973,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2362,
+     "time_s": 78.7333,
+     "smile": 0.5698,
+     "jaw": 0.0787,
+     "lipGap": 0.2391,
+     "ear": 0.3096,
+     "raw_happy_pct": 99.907,
+     "display_happy_pct": 98.087,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2364,
+     "time_s": 78.8,
+     "smile": 0.7773,
+     "jaw": 0.1214,
+     "lipGap": 0.2271,
+     "ear": 0.2685,
+     "raw_happy_pct": 99.992,
+     "display_happy_pct": 99.965,
+     "display_top_class": "happiness"
+    }
+   ],
+   "tail_2403_2440": [
+    {
+     "frame": 2403,
+     "time_s": 80.1,
+     "smile": 0.525,
+     "jaw": 0.0192,
+     "lipGap": 0.3317,
+     "ear": 0.1093,
+     "raw_happy_pct": 99.999,
+     "display_happy_pct": 99.999,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2404,
+     "time_s": 80.1333,
+     "smile": 0.4068,
+     "jaw": 0.0141,
+     "lipGap": 0.3035,
+     "ear": 0.0805,
+     "raw_happy_pct": 99.999,
+     "display_happy_pct": 99.998,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2407,
+     "time_s": 80.2333,
+     "smile": 0.0824,
+     "jaw": 0.0385,
+     "lipGap": 0.2658,
+     "ear": 0.0504,
+     "raw_happy_pct": 99.993,
+     "display_happy_pct": 99.997,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2408,
+     "time_s": 80.2667,
+     "smile": 0.2076,
+     "jaw": 0.0413,
+     "lipGap": 0.2527,
+     "ear": 0.0106,
+     "raw_happy_pct": 99.997,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2412,
+     "time_s": 80.4,
+     "smile": 0.0447,
+     "jaw": 0.0658,
+     "lipGap": 0.2253,
+     "ear": 0.0318,
+     "raw_happy_pct": 99.995,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2416,
+     "time_s": 80.5333,
+     "smile": 0.007,
+     "jaw": 0.0644,
+     "lipGap": 0.1766,
+     "ear": 0.1789,
+     "raw_happy_pct": 99.989,
+     "display_happy_pct": 99.989,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2420,
+     "time_s": 80.6667,
+     "smile": 0.0024,
+     "jaw": 0.0552,
+     "lipGap": 0.158,
+     "ear": 0.2436,
+     "raw_happy_pct": 99.971,
+     "display_happy_pct": 99.975,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2432,
+     "time_s": 81.0667,
+     "smile": 0.0142,
+     "jaw": 0.0011,
+     "lipGap": 0.0379,
+     "ear": 0.3149,
+     "raw_happy_pct": 99.987,
+     "display_happy_pct": 99.974,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2436,
+     "time_s": 81.2,
+     "smile": 0.0242,
+     "jaw": 0.0009,
+     "lipGap": 0.0239,
+     "ear": 0.3114,
+     "raw_happy_pct": 99.987,
+     "display_happy_pct": 99.987,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2440,
+     "time_s": 81.3333,
+     "smile": 0.0269,
+     "jaw": 0.0008,
+     "lipGap": 0.0138,
+     "ear": 0.2839,
+     "raw_happy_pct": 99.99,
+     "display_happy_pct": 99.99,
+     "display_top_class": "happiness"
+    }
+   ],
+   "selected": [
+    {
+     "frame": 2356,
+     "time_s": 78.5333,
+     "smile": 0.0,
+     "jaw": 0.065,
+     "lipGap": 0.121,
+     "ear": 0.3117,
+     "raw_happy_pct": 1.284,
+     "display_happy_pct": 8.801,
+     "display_top_class": "neutral"
+    },
+    {
+     "frame": 2358,
+     "time_s": 78.6,
+     "smile": 0.0005,
+     "jaw": 0.0693,
+     "lipGap": 0.1467,
+     "ear": 0.3135,
+     "raw_happy_pct": 22.649,
+     "display_happy_pct": 40.309,
+     "display_top_class": "neutral"
+    },
+    {
+     "frame": 2359,
+     "time_s": 78.6333,
+     "smile": 0.0309,
+     "jaw": 0.1215,
+     "lipGap": 0.199,
+     "ear": 0.3076,
+     "raw_happy_pct": 82.709,
+     "display_happy_pct": 62.686,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2360,
+     "time_s": 78.6667,
+     "smile": 0.4294,
+     "jaw": 0.1032,
+     "lipGap": 0.2405,
+     "ear": 0.302,
+     "raw_happy_pct": 99.728,
+     "display_happy_pct": 81.487,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2361,
+     "time_s": 78.7,
+     "smile": 0.4193,
+     "jaw": 0.0995,
+     "lipGap": 0.2415,
+     "ear": 0.3027,
+     "raw_happy_pct": 99.742,
+     "display_happy_pct": 92.973,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2362,
+     "time_s": 78.7333,
+     "smile": 0.5698,
+     "jaw": 0.0787,
+     "lipGap": 0.2391,
+     "ear": 0.3096,
+     "raw_happy_pct": 99.907,
+     "display_happy_pct": 98.087,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2364,
+     "time_s": 78.8,
+     "smile": 0.7773,
+     "jaw": 0.1214,
+     "lipGap": 0.2271,
+     "ear": 0.2685,
+     "raw_happy_pct": 99.992,
+     "display_happy_pct": 99.965,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2368,
+     "time_s": 78.9333,
+     "smile": 0.847,
+     "jaw": 0.125,
+     "lipGap": 0.2355,
+     "ear": 0.2524,
+     "raw_happy_pct": 99.996,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2372,
+     "time_s": 79.0667,
+     "smile": 0.725,
+     "jaw": 0.0448,
+     "lipGap": 0.2823,
+     "ear": 0.2302,
+     "raw_happy_pct": 99.997,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2396,
+     "time_s": 79.8667,
+     "smile": 0.798,
+     "jaw": 0.0177,
+     "lipGap": 0.302,
+     "ear": 0.2036,
+     "raw_happy_pct": 99.993,
+     "display_happy_pct": 99.995,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2400,
+     "time_s": 80.0,
+     "smile": 0.6684,
+     "jaw": 0.02,
+     "lipGap": 0.3266,
+     "ear": 0.1567,
+     "raw_happy_pct": 99.999,
+     "display_happy_pct": 99.998,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2403,
+     "time_s": 80.1,
+     "smile": 0.525,
+     "jaw": 0.0192,
+     "lipGap": 0.3317,
+     "ear": 0.1093,
+     "raw_happy_pct": 99.999,
+     "display_happy_pct": 99.999,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2404,
+     "time_s": 80.1333,
+     "smile": 0.4068,
+     "jaw": 0.0141,
+     "lipGap": 0.3035,
+     "ear": 0.0805,
+     "raw_happy_pct": 99.999,
+     "display_happy_pct": 99.998,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2407,
+     "time_s": 80.2333,
+     "smile": 0.0824,
+     "jaw": 0.0385,
+     "lipGap": 0.2658,
+     "ear": 0.0504,
+     "raw_happy_pct": 99.993,
+     "display_happy_pct": 99.997,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2408,
+     "time_s": 80.2667,
+     "smile": 0.2076,
+     "jaw": 0.0413,
+     "lipGap": 0.2527,
+     "ear": 0.0106,
+     "raw_happy_pct": 99.997,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2412,
+     "time_s": 80.4,
+     "smile": 0.0447,
+     "jaw": 0.0658,
+     "lipGap": 0.2253,
+     "ear": 0.0318,
+     "raw_happy_pct": 99.995,
+     "display_happy_pct": 99.996,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2416,
+     "time_s": 80.5333,
+     "smile": 0.007,
+     "jaw": 0.0644,
+     "lipGap": 0.1766,
+     "ear": 0.1789,
+     "raw_happy_pct": 99.989,
+     "display_happy_pct": 99.989,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2420,
+     "time_s": 80.6667,
+     "smile": 0.0024,
+     "jaw": 0.0552,
+     "lipGap": 0.158,
+     "ear": 0.2436,
+     "raw_happy_pct": 99.971,
+     "display_happy_pct": 99.975,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2432,
+     "time_s": 81.0667,
+     "smile": 0.0142,
+     "jaw": 0.0011,
+     "lipGap": 0.0379,
+     "ear": 0.3149,
+     "raw_happy_pct": 99.987,
+     "display_happy_pct": 99.974,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2436,
+     "time_s": 81.2,
+     "smile": 0.0242,
+     "jaw": 0.0009,
+     "lipGap": 0.0239,
+     "ear": 0.3114,
+     "raw_happy_pct": 99.987,
+     "display_happy_pct": 99.987,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2440,
+     "time_s": 81.3333,
+     "smile": 0.0269,
+     "jaw": 0.0008,
+     "lipGap": 0.0138,
+     "ear": 0.2839,
+     "raw_happy_pct": 99.99,
+     "display_happy_pct": 99.99,
+     "display_top_class": "happiness"
+    },
+    {
+     "frame": 2444,
+     "time_s": 81.4667,
+     "smile": 0.3359,
+     "jaw": 0.0049,
+     "lipGap": 0.0188,
+     "ear": 0.2401,
+     "raw_happy_pct": 99.995,
+     "display_happy_pct": 99.994,
+     "display_top_class": "happiness"
+    }
+   ],
+   "note": "2356 raw happy=1.28%、smile=0；2360 smile=0.429、raw happy=99.73%（display 仍 81.49% 因平滑窗口含前几帧低值）；2368 smile 0.847、raw 99.996%；之后 smile 降到 0.045（2412）/0.002（2420），raw happy 仍 ~99.99%。"
+  },
+  "roi_identity": {
+   "split_left_1254_1315": {
+    "name": "分屏左侧",
+    "shot": 11,
+    "requested_range": [
+     1254,
+     1315
+    ],
+    "frame_count": 62,
+    "time_range_s": [
+     41.8,
+     43.8333
+    ],
+    "roi_xywh": [
+     110,
+     0,
+     710,
+     700
+    ],
+    "meta_label": "李艺彤",
+    "all_valid_in_roi": true,
+    "inside_fraction": 1.0,
+    "landmark_x_min_max": [
+     459.4,
+     553.5
+    ],
+    "landmark_y_min_max": [
+     425.0,
+     564.2
+    ],
+    "landmark_center_mean": [
+     496.9,
+     484.4
+    ],
+    "x_max_lt_960_left_half": true
+   },
+   "later_group_left_2348_2460": {
+    "name": "后段双人镜头左侧",
+    "shot": 24,
+    "requested_range": [
+     2348,
+     2460
+    ],
+    "frame_count": 113,
+    "time_range_s": [
+     78.2667,
+     82.0
+    ],
+    "roi_xywh": [
+     160,
+     0,
+     660,
+     630
+    ],
+    "meta_label": "李艺彤",
+    "all_valid_in_roi": true,
+    "inside_fraction": 1.0,
+    "landmark_x_min_max": [
+     303.1,
+     620.5
+    ],
+    "landmark_y_min_max": [
+     280.4,
+     625.9
+    ],
+    "landmark_center_mean": [
+     422.0,
+     409.5
+    ],
+    "x_max_lt_960_left_half": true
+   },
+   "boundary_evidence": {
+    "frame_1253": {
+     "shot": -1,
+     "valid": false,
+     "time_s": 41.7667
+    },
+    "frame_1254": {
+     "shot": 11,
+     "valid": true,
+     "time_s": 41.8
+    },
+    "frame_1315": {
+     "shot": 11,
+     "valid": true,
+     "time_s": 43.8333
+    },
+    "frame_1316": {
+     "shot": 12,
+     "valid": true,
+     "time_s": 43.8667
+    },
+    "frame_2348": {
+     "shot": 24,
+     "valid": true,
+     "time_s": 78.2667
+    },
+    "frame_2460": {
+     "shot": 24,
+     "valid": true,
+     "time_s": 82.0
+    },
+    "frame_2461": {
+     "shot": 25,
+     "valid": true,
+     "time_s": 82.0333
+    }
+   },
+   "conclusion": "1254–1315 为李艺彤在分屏左侧（ROI 110,0,710,700；全部 478 点 x 406–686 < 960；同一人紧接 1316 单人近景）。1253 无 ROI/无效，1316 起为 shot 12；旧说法‘1253–1316’是宽松边界。2348–2460 为后段双人镜头 ROI 内左侧李艺彤（ROI 160,0,660,630；x 415–654），右侧红裙嘉宾在 ROI 外、未测；2461 起为 shot 25。",
+   "identity_evidence": "人工复看帧：1226 字幕‘李艺彤 就是’且为同一位双辫/藏青 Polo 人物；1309/1316 连续；2348/2460 字幕说话人为‘赵奕欢’（画面右侧红裙），左侧被跟踪者仍是双辫/藏青 Polo 的李艺彤。未用任何人脸识别；其余 28 段未逐段人工验明正身，见限制。",
+   "wrong_person_or_cross_shot": "本审计范围内（关键帧及 1254–1315/2348–2460）未发现错人；平滑 run 不跨镜头，见 postprocess.smoothing。"
+  }
+ },
+ "tested_frames": [
+  {
+   "frame": 1108,
+   "time_s": 36.9333,
+   "shot": 9,
+   "valid": true,
+   "facePx": 44.627,
+   "yaw_deg": 4.099,
+   "smile": 0.018843,
+   "smileL": 0.011024,
+   "smileR": 0.026662,
+   "ear": 0.413798,
+   "blink": 0.014049,
+   "jaw": 0.007597,
+   "lipGap": 0.02791,
+   "quality": "lowq_small_or_side",
+   "logits": [
+    -4.58775,
+    0.68393,
+    -5.22997,
+    11.76383,
+    3.80877,
+    -5.86728,
+    -0.0978
+   ],
+   "logits_sum": 0.47372,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.962664,
+   "flip_happy_pct": 99.713868,
+   "avg_happy_pct": 99.838266,
+   "recomputed_all_pct": [
+    1.8e-05,
+    0.002109,
+    7e-06,
+    99.838266,
+    0.158325,
+    8e-06,
+    0.001267
+   ],
+   "raw_happy_pct_csv": 99.83822,
+   "display_happy_pct_csv": 99.83767,
+   "raw_all_pct_csv": [
+    2e-05,
+    0.00211,
+    1e-05,
+    99.83822,
+    0.15837,
+    1e-05,
+    0.00127
+   ],
+   "display_all_pct_csv": [
+    2e-05,
+    0.00223,
+    1e-05,
+    99.83767,
+    0.15867,
+    1e-05,
+    0.0014
+   ],
+   "recompute_delta_happy_pp": 4.6e-05,
+   "recompute_max_abs_delta_pp": 4.6e-05,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 99.8,
+   "display_ui_happy_pct": 99.8,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    998,
+    2,
+    0,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    998,
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 1215,
+   "time_s": 40.5,
+   "shot": 10,
+   "valid": true,
+   "facePx": 148.837,
+   "yaw_deg": -5.097,
+   "smile": 2.1e-05,
+   "smileL": 1.9e-05,
+   "smileR": 2.4e-05,
+   "ear": 0.427767,
+   "blink": 0.011747,
+   "jaw": 0.026931,
+   "lipGap": 0.09547,
+   "quality": "ok",
+   "logits": [
+    -3.77222,
+    -2.11673,
+    -4.05682,
+    5.15568,
+    5.86431,
+    -4.69931,
+    3.82093
+   ],
+   "logits_sum": 0.19584,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 30.345169,
+   "flip_happy_pct": 5.064745,
+   "avg_happy_pct": 17.704957,
+   "recomputed_all_pct": [
+    0.002814,
+    0.021532,
+    0.001791,
+    17.704957,
+    76.687285,
+    0.001007,
+    5.580614
+   ],
+   "raw_happy_pct_csv": 17.75016,
+   "display_happy_pct_csv": 26.67439,
+   "raw_all_pct_csv": [
+    0.00281,
+    0.02149,
+    0.00179,
+    17.75016,
+    76.6547,
+    0.001,
+    5.56806
+   ],
+   "display_all_pct_csv": [
+    0.00286,
+    0.02417,
+    0.00205,
+    26.67439,
+    66.72776,
+    0.00116,
+    6.56761
+   ],
+   "recompute_delta_happy_pp": -0.045203,
+   "recompute_max_abs_delta_pp": 0.045203,
+   "raw_top_class": "neutral",
+   "display_top_class": "neutral",
+   "raw_ui_happy_pct": 17.7,
+   "display_ui_happy_pct": 26.7,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    177,
+    767,
+    0,
+    56
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    267,
+    667,
+    0,
+    66
+   ]
+  },
+  {
+   "frame": 1226,
+   "time_s": 40.8667,
+   "shot": 10,
+   "valid": true,
+   "facePx": 151.5,
+   "yaw_deg": -4.899,
+   "smile": 0.001949,
+   "smileL": 0.001724,
+   "smileR": 0.002174,
+   "ear": 0.053068,
+   "blink": 0.570612,
+   "jaw": 0.006867,
+   "lipGap": 0.003227,
+   "quality": "ok",
+   "logits": [
+    -4.22128,
+    0.6935,
+    -3.43904,
+    8.417,
+    2.28053,
+    2.27295,
+    -5.62035
+   ],
+   "logits_sum": 0.38331,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.526034,
+   "flip_happy_pct": 99.583949,
+   "avg_happy_pct": 99.554991,
+   "recomputed_all_pct": [
+    0.000435,
+    0.052779,
+    0.000614,
+    99.554991,
+    0.218777,
+    0.172327,
+    7.7e-05
+   ],
+   "raw_happy_pct_csv": 99.55499,
+   "display_happy_pct_csv": 99.36638,
+   "raw_all_pct_csv": [
+    0.00043,
+    0.05278,
+    0.00061,
+    99.55499,
+    0.21878,
+    0.17233,
+    8e-05
+   ],
+   "display_all_pct_csv": [
+    0.00041,
+    0.04974,
+    0.00055,
+    99.36638,
+    0.43333,
+    0.1492,
+    0.0004
+   ],
+   "recompute_delta_happy_pp": 1e-06,
+   "recompute_max_abs_delta_pp": 5e-06,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 99.6,
+   "display_ui_happy_pct": 99.4,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    996,
+    2,
+    2,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    1,
+    0,
+    994,
+    4,
+    1,
+    0
+   ]
+  },
+  {
+   "frame": 1270,
+   "time_s": 42.3333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 147.499,
+   "yaw_deg": 2.443,
+   "smile": 0.02537,
+   "smileL": 0.018165,
+   "smileR": 0.032575,
+   "ear": 0.339721,
+   "blink": 0.068306,
+   "jaw": 0.003342,
+   "lipGap": 0.003015,
+   "quality": "ok",
+   "logits": [
+    -4.91199,
+    -0.62383,
+    -3.96079,
+    10.20155,
+    3.23275,
+    -0.99472,
+    -2.38326
+   ],
+   "logits_sum": 0.55971,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.902216,
+   "flip_happy_pct": 99.838845,
+   "avg_happy_pct": 99.870531,
+   "recomputed_all_pct": [
+    4.8e-05,
+    0.002659,
+    0.000103,
+    99.870531,
+    0.124434,
+    0.001629,
+    0.000597
+   ],
+   "raw_happy_pct_csv": 99.87053,
+   "display_happy_pct_csv": 99.86855,
+   "raw_all_pct_csv": [
+    5e-05,
+    0.00266,
+    0.0001,
+    99.87053,
+    0.12444,
+    0.00163,
+    0.0006
+   ],
+   "display_all_pct_csv": [
+    5e-05,
+    0.00269,
+    0.00011,
+    99.86855,
+    0.12619,
+    0.00183,
+    0.00058
+   ],
+   "recompute_delta_happy_pp": 1e-06,
+   "recompute_max_abs_delta_pp": 6e-06,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 99.9,
+   "display_ui_happy_pct": 99.9,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    999,
+    1,
+    0,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    999,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 1282,
+   "time_s": 42.7333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 146.347,
+   "yaw_deg": 1.787,
+   "smile": 8.8e-05,
+   "smileL": 5.5e-05,
+   "smileR": 0.000121,
+   "ear": 0.314487,
+   "blink": 0.093031,
+   "jaw": 0.03503,
+   "lipGap": 0.049971,
+   "quality": "ok",
+   "logits": [
+    -4.74815,
+    -0.53693,
+    -4.704,
+    8.01233,
+    4.3936,
+    -0.87775,
+    -1.23254
+   ],
+   "logits_sum": 0.30655,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 97.347235,
+   "flip_happy_pct": 95.23891,
+   "avg_happy_pct": 96.293072,
+   "recomputed_all_pct": [
+    0.000522,
+    0.028148,
+    0.000383,
+    96.293072,
+    3.644943,
+    0.016677,
+    0.016256
+   ],
+   "raw_happy_pct_csv": 96.29259,
+   "display_happy_pct_csv": 94.66567,
+   "raw_all_pct_csv": [
+    0.00052,
+    0.02816,
+    0.00038,
+    96.29259,
+    3.6454,
+    0.01668,
+    0.01626
+   ],
+   "display_all_pct_csv": [
+    0.00091,
+    0.04687,
+    0.00078,
+    94.66567,
+    5.17902,
+    0.03832,
+    0.06843
+   ],
+   "recompute_delta_happy_pp": 0.000482,
+   "recompute_max_abs_delta_pp": 0.000482,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 96.3,
+   "display_ui_happy_pct": 94.7,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    963,
+    37,
+    0,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    947,
+    52,
+    0,
+    1
+   ]
+  },
+  {
+   "frame": 1285,
+   "time_s": 42.8333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 153.158,
+   "yaw_deg": 1.233,
+   "smile": 7e-05,
+   "smileL": 5.5e-05,
+   "smileR": 8.6e-05,
+   "ear": 0.056672,
+   "blink": 0.598468,
+   "jaw": 0.021369,
+   "lipGap": 0.022964,
+   "quality": "ok",
+   "logits": [
+    -5.22126,
+    1.11758,
+    -4.91463,
+    7.90714,
+    4.04768,
+    0.98303,
+    -3.78469
+   ],
+   "logits_sum": 0.13485,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 97.732427,
+   "flip_happy_pct": 95.651712,
+   "avg_happy_pct": 96.69207,
+   "recomputed_all_pct": [
+    0.000307,
+    0.145311,
+    0.000294,
+    96.69207,
+    3.013505,
+    0.147811,
+    0.000703
+   ],
+   "raw_happy_pct_csv": 96.69207,
+   "display_happy_pct_csv": 96.71267,
+   "raw_all_pct_csv": [
+    0.00031,
+    0.14531,
+    0.00029,
+    96.69207,
+    3.0135,
+    0.14781,
+    0.0007
+   ],
+   "display_all_pct_csv": [
+    0.00037,
+    0.14308,
+    0.00035,
+    96.71267,
+    2.96996,
+    0.16877,
+    0.00481
+   ],
+   "recompute_delta_happy_pp": -0.0,
+   "recompute_max_abs_delta_pp": 5e-06,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 96.7,
+   "display_ui_happy_pct": 96.7,
+   "raw_ui_permille": [
+    0,
+    1,
+    0,
+    967,
+    30,
+    2,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    1,
+    0,
+    967,
+    30,
+    2,
+    0
+   ]
+  },
+  {
+   "frame": 1295,
+   "time_s": 43.1667,
+   "shot": 11,
+   "valid": true,
+   "facePx": 151.419,
+   "yaw_deg": 0.411,
+   "smile": 0.000468,
+   "smileL": 0.000473,
+   "smileR": 0.000463,
+   "ear": 0.04392,
+   "blink": 0.600744,
+   "jaw": 0.009865,
+   "lipGap": 0.008706,
+   "quality": "ok",
+   "logits": [
+    -5.68224,
+    1.19093,
+    -4.55579,
+    8.30376,
+    3.56094,
+    1.88304,
+    -4.47841
+   ],
+   "logits_sum": 0.22224,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 98.89609,
+   "flip_happy_pct": 96.555667,
+   "avg_happy_pct": 97.725878,
+   "recomputed_all_pct": [
+    0.00015,
+    0.169252,
+    0.000388,
+    97.725878,
+    1.552075,
+    0.551966,
+    0.00029
+   ],
+   "raw_happy_pct_csv": 97.72664,
+   "display_happy_pct_csv": 97.44891,
+   "raw_all_pct_csv": [
+    0.00015,
+    0.1692,
+    0.00039,
+    97.72664,
+    1.55187,
+    0.55146,
+    0.00029
+   ],
+   "display_all_pct_csv": [
+    0.00019,
+    0.17142,
+    0.00049,
+    97.44891,
+    1.84039,
+    0.53822,
+    0.00037
+   ],
+   "recompute_delta_happy_pp": -0.000762,
+   "recompute_max_abs_delta_pp": 0.000762,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 97.7,
+   "display_ui_happy_pct": 97.5,
+   "raw_ui_permille": [
+    0,
+    2,
+    0,
+    977,
+    16,
+    5,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    2,
+    0,
+    975,
+    18,
+    5,
+    0
+   ]
+  },
+  {
+   "frame": 1305,
+   "time_s": 43.5,
+   "shot": 11,
+   "valid": true,
+   "facePx": 150.209,
+   "yaw_deg": 0.126,
+   "smile": 0.027867,
+   "smileL": 0.025688,
+   "smileR": 0.030046,
+   "ear": 0.037793,
+   "blink": 0.622503,
+   "jaw": 0.004475,
+   "lipGap": 0.00583,
+   "quality": "ok",
+   "logits": [
+    -5.4844,
+    1.24708,
+    -3.56607,
+    7.86751,
+    2.34023,
+    3.11493,
+    -5.20835
+   ],
+   "logits_sum": 0.31093,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 98.623851,
+   "flip_happy_pct": 97.727994,
+   "avg_happy_pct": 98.175923,
+   "recomputed_all_pct": [
+    0.000158,
+    0.175468,
+    0.001056,
+    98.175923,
+    0.542008,
+    1.105217,
+    0.00017
+   ],
+   "raw_happy_pct_csv": 98.17555,
+   "display_happy_pct_csv": 98.4602,
+   "raw_all_pct_csv": [
+    0.00016,
+    0.17549,
+    0.00106,
+    98.17555,
+    0.54206,
+    1.10551,
+    0.00017
+   ],
+   "display_all_pct_csv": [
+    0.00015,
+    0.15758,
+    0.00091,
+    98.4602,
+    0.65703,
+    0.7239,
+    0.00023
+   ],
+   "recompute_delta_happy_pp": 0.000373,
+   "recompute_max_abs_delta_pp": 0.000373,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 98.2,
+   "display_ui_happy_pct": 98.5,
+   "raw_ui_permille": [
+    0,
+    2,
+    0,
+    982,
+    5,
+    11,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    2,
+    0,
+    985,
+    6,
+    7,
+    0
+   ]
+  },
+  {
+   "frame": 1309,
+   "time_s": 43.6333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 149.415,
+   "yaw_deg": 0.064,
+   "smile": 0.204581,
+   "smileL": 0.205321,
+   "smileR": 0.203842,
+   "ear": 0.047138,
+   "blink": 0.600489,
+   "jaw": 0.002949,
+   "lipGap": 0.006041,
+   "quality": "ok",
+   "logits": [
+    -5.97979,
+    0.73546,
+    -3.409,
+    8.26528,
+    2.60428,
+    2.48574,
+    -4.41475
+   ],
+   "logits_sum": 0.28722,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.293207,
+   "flip_happy_pct": 99.539097,
+   "avg_happy_pct": 99.416152,
+   "recomputed_all_pct": [
+    6.2e-05,
+    0.048886,
+    0.000781,
+    99.416152,
+    0.287501,
+    0.246368,
+    0.00025
+   ],
+   "raw_happy_pct_csv": 99.41618,
+   "display_happy_pct_csv": 99.10209,
+   "raw_all_pct_csv": [
+    6e-05,
+    0.04888,
+    0.00078,
+    99.41618,
+    0.28749,
+    0.24635,
+    0.00025
+   ],
+   "display_all_pct_csv": [
+    0.00013,
+    0.0746,
+    0.00137,
+    99.10209,
+    0.33447,
+    0.48705,
+    0.00029
+   ],
+   "recompute_delta_happy_pp": -2.8e-05,
+   "recompute_max_abs_delta_pp": 2.8e-05,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 99.4,
+   "display_ui_happy_pct": 99.1,
+   "raw_ui_permille": [
+    0,
+    1,
+    0,
+    994,
+    3,
+    2,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    1,
+    0,
+    991,
+    3,
+    5,
+    0
+   ]
+  },
+  {
+   "frame": 1312,
+   "time_s": 43.7333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 152.595,
+   "yaw_deg": 0.246,
+   "smile": 0.404255,
+   "smileL": 0.401227,
+   "smileR": 0.407283,
+   "ear": 0.0315,
+   "blink": 0.626157,
+   "jaw": 0.002952,
+   "lipGap": 0.003993,
+   "quality": "ok",
+   "logits": [
+    -5.2899,
+    0.56142,
+    -2.85716,
+    7.69237,
+    1.97958,
+    2.66863,
+    -4.41828
+   ],
+   "logits_sum": 0.33666,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 98.939636,
+   "flip_happy_pct": 99.167317,
+   "avg_happy_pct": 99.053476,
+   "recomputed_all_pct": [
+    0.000219,
+    0.069232,
+    0.002332,
+    99.053476,
+    0.254409,
+    0.619905,
+    0.000427
+   ],
+   "raw_happy_pct_csv": 99.05512,
+   "display_happy_pct_csv": 98.87748,
+   "raw_all_pct_csv": [
+    0.00022,
+    0.06928,
+    0.00233,
+    99.05512,
+    0.25426,
+    0.61837,
+    0.00043
+   ],
+   "display_all_pct_csv": [
+    0.00023,
+    0.07877,
+    0.00253,
+    98.87748,
+    0.2958,
+    0.74477,
+    0.00043
+   ],
+   "recompute_delta_happy_pp": -0.001644,
+   "recompute_max_abs_delta_pp": 0.001644,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 99.1,
+   "display_ui_happy_pct": 98.9,
+   "raw_ui_permille": [
+    0,
+    1,
+    0,
+    991,
+    2,
+    6,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    1,
+    0,
+    989,
+    3,
+    7,
+    0
+   ]
+  },
+  {
+   "frame": 1315,
+   "time_s": 43.8333,
+   "shot": 11,
+   "valid": true,
+   "facePx": 152.764,
+   "yaw_deg": 0.407,
+   "smile": 0.502147,
+   "smileL": 0.491669,
+   "smileR": 0.512625,
+   "ear": 0.029761,
+   "blink": 0.625423,
+   "jaw": 0.002799,
+   "lipGap": 0.004046,
+   "quality": "ok",
+   "logits": [
+    -5.29205,
+    0.84364,
+    -3.01223,
+    7.80604,
+    2.02533,
+    2.42552,
+    -4.57181
+   ],
+   "logits_sum": 0.22444,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.140933,
+   "flip_happy_pct": 98.730017,
+   "avg_happy_pct": 98.935475,
+   "recomputed_all_pct": [
+    0.000284,
+    0.099389,
+    0.002522,
+    98.935475,
+    0.269201,
+    0.692729,
+    0.0004
+   ],
+   "raw_happy_pct_csv": 98.93488,
+   "display_happy_pct_csv": 98.89197,
+   "raw_all_pct_csv": [
+    0.00028,
+    0.09943,
+    0.00252,
+    98.93488,
+    0.26914,
+    0.69334,
+    0.0004
+   ],
+   "display_all_pct_csv": [
+    0.00027,
+    0.09224,
+    0.00259,
+    98.89197,
+    0.27917,
+    0.73335,
+    0.00041
+   ],
+   "recompute_delta_happy_pp": 0.000595,
+   "recompute_max_abs_delta_pp": 0.000611,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 98.9,
+   "display_ui_happy_pct": 98.9,
+   "raw_ui_permille": [
+    0,
+    1,
+    0,
+    989,
+    3,
+    7,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    1,
+    0,
+    989,
+    3,
+    7,
+    0
+   ]
+  },
+  {
+   "frame": 1316,
+   "time_s": 43.8667,
+   "shot": 12,
+   "valid": true,
+   "facePx": 218.574,
+   "yaw_deg": -2.097,
+   "smile": 0.525799,
+   "smileL": 0.543093,
+   "smileR": 0.508504,
+   "ear": 0.027692,
+   "blink": 0.651602,
+   "jaw": 0.003624,
+   "lipGap": 0.006782,
+   "quality": "ok",
+   "logits": [
+    -5.29586,
+    0.95504,
+    -3.02218,
+    7.16371,
+    2.2692,
+    2.69429,
+    -4.67692
+   ],
+   "logits_sum": 0.08728,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 97.942978,
+   "flip_happy_pct": 97.751391,
+   "avg_happy_pct": 97.847185,
+   "recomputed_all_pct": [
+    0.000436,
+    0.247869,
+    0.003519,
+    97.847185,
+    0.681129,
+    1.219215,
+    0.000647
+   ],
+   "raw_happy_pct_csv": 97.84734,
+   "display_happy_pct_csv": 97.83768,
+   "raw_all_pct_csv": [
+    0.00044,
+    0.24782,
+    0.00352,
+    97.84734,
+    0.68124,
+    1.21901,
+    0.00065
+   ],
+   "display_all_pct_csv": [
+    0.00052,
+    0.24753,
+    0.00408,
+    97.83768,
+    0.66196,
+    1.24758,
+    0.00066
+   ],
+   "recompute_delta_happy_pp": -0.000155,
+   "recompute_max_abs_delta_pp": 0.000205,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 97.8,
+   "display_ui_happy_pct": 97.8,
+   "raw_ui_permille": [
+    0,
+    3,
+    0,
+    978,
+    7,
+    12,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    2,
+    0,
+    978,
+    7,
+    13,
+    0
+   ]
+  },
+  {
+   "frame": 2356,
+   "time_s": 78.5333,
+   "shot": 24,
+   "valid": true,
+   "facePx": 90.096,
+   "yaw_deg": -4.693,
+   "smile": 2.7e-05,
+   "smileL": 1.8e-05,
+   "smileR": 3.6e-05,
+   "ear": 0.311719,
+   "blink": 0.133566,
+   "jaw": 0.06502,
+   "lipGap": 0.121036,
+   "quality": "ok",
+   "logits": [
+    -4.03389,
+    -0.37789,
+    -5.66405,
+    3.53134,
+    7.62629,
+    -0.77975,
+    -0.45741
+   ],
+   "logits_sum": -0.15537,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 1.636956,
+   "flip_happy_pct": 0.93741,
+   "avg_happy_pct": 1.287183,
+   "recomputed_all_pct": [
+    0.000863,
+    0.036145,
+    0.000164,
+    1.287183,
+    98.614667,
+    0.01998,
+    0.040997
+   ],
+   "raw_happy_pct_csv": 1.28416,
+   "display_happy_pct_csv": 8.80145,
+   "raw_all_pct_csv": [
+    0.00086,
+    0.03623,
+    0.00016,
+    1.28416,
+    98.61752,
+    0.02003,
+    0.04104
+   ],
+   "display_all_pct_csv": [
+    0.00107,
+    0.04299,
+    0.00027,
+    8.80145,
+    91.08288,
+    0.027,
+    0.04434
+   ],
+   "recompute_delta_happy_pp": 0.003023,
+   "recompute_max_abs_delta_pp": 0.003023,
+   "raw_top_class": "neutral",
+   "display_top_class": "neutral",
+   "raw_ui_happy_pct": 1.3,
+   "display_ui_happy_pct": 8.8,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    13,
+    986,
+    0,
+    1
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    88,
+    911,
+    0,
+    1
+   ]
+  },
+  {
+   "frame": 2368,
+   "time_s": 78.9333,
+   "shot": 24,
+   "valid": true,
+   "facePx": 83.599,
+   "yaw_deg": -15.59,
+   "smile": 0.847027,
+   "smileL": 0.836965,
+   "smileR": 0.85709,
+   "ear": 0.252409,
+   "blink": 0.188693,
+   "jaw": 0.124966,
+   "lipGap": 0.235529,
+   "quality": "ok",
+   "logits": [
+    -2.93703,
+    -0.44163,
+    -2.76829,
+    11.46571,
+    -0.12314,
+    -1.38085,
+    -3.17668
+   ],
+   "logits_sum": 0.63808,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.99797,
+   "flip_happy_pct": 99.994274,
+   "avg_happy_pct": 99.996122,
+   "recomputed_all_pct": [
+    0.000119,
+    0.001723,
+    8.3e-05,
+    99.996122,
+    0.001487,
+    0.000422,
+    4.5e-05
+   ],
+   "raw_happy_pct_csv": 99.99611,
+   "display_happy_pct_csv": 99.99581,
+   "raw_all_pct_csv": [
+    0.00012,
+    0.00173,
+    8e-05,
+    99.99611,
+    0.00149,
+    0.00042,
+    4e-05
+   ],
+   "display_all_pct_csv": [
+    0.00014,
+    0.00231,
+    8e-05,
+    99.99581,
+    0.00129,
+    0.00034,
+    4e-05
+   ],
+   "recompute_delta_happy_pp": 1.2e-05,
+   "recompute_max_abs_delta_pp": 1.2e-05,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 100.0,
+   "display_ui_happy_pct": 100.0,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    1000,
+    0,
+    0,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    1000,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 2412,
+   "time_s": 80.4,
+   "shot": 24,
+   "valid": true,
+   "facePx": 89.997,
+   "yaw_deg": -13.806,
+   "smile": 0.044739,
+   "smileL": 0.042379,
+   "smileR": 0.047098,
+   "ear": 0.031807,
+   "blink": 0.580946,
+   "jaw": 0.065804,
+   "lipGap": 0.225302,
+   "quality": "ok",
+   "logits": [
+    -3.22048,
+    2.15385,
+    -4.16341,
+    12.30144,
+    0.05788,
+    -2.24704,
+    -4.07048
+   ],
+   "logits_sum": 0.81176,
+   "softmax_already_normalized_condition": false,
+   "orig_happy_pct": 99.995521,
+   "flip_happy_pct": 99.995322,
+   "avg_happy_pct": 99.995421,
+   "recomputed_all_pct": [
+    1.5e-05,
+    0.004073,
+    5e-06,
+    99.995421,
+    0.000442,
+    3.9e-05,
+    5e-06
+   ],
+   "raw_happy_pct_csv": 99.99543,
+   "display_happy_pct_csv": 99.9956,
+   "raw_all_pct_csv": [
+    2e-05,
+    0.00407,
+    1e-05,
+    99.99543,
+    0.00044,
+    4e-05,
+    1e-05
+   ],
+   "display_all_pct_csv": [
+    2e-05,
+    0.00362,
+    1e-05,
+    99.9956,
+    0.0007,
+    5e-05,
+    1e-05
+   ],
+   "recompute_delta_happy_pp": -9e-06,
+   "recompute_max_abs_delta_pp": 9e-06,
+   "raw_top_class": "happiness",
+   "display_top_class": "happiness",
+   "raw_ui_happy_pct": 100.0,
+   "display_ui_happy_pct": 100.0,
+   "raw_ui_permille": [
+    0,
+    0,
+    0,
+    1000,
+    0,
+    0,
+    0
+   ],
+   "display_ui_permille": [
+    0,
+    0,
+    0,
+    1000,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "fer_v3_hash_size_matches_official",
+   "description": "fer_v3.onnx 大小与 SHA256 = 官方 Git LFS 指针",
+   "pass": true,
+   "actual": {
+    "size": 4791892,
+    "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9"
+   },
+   "expected": {
+    "size": 4791892,
+    "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "fer_v3_loads_and_io",
+   "description": "cv2.dnn 可加载；输出名 label，前向 (1,7)",
+   "pass": true,
+   "actual": {
+    "output_names": [
+     "label"
+    ],
+    "forward_shape": [
+     1,
+     7
+    ],
+    "layer_count": 99
+   },
+   "expected": {
+    "output_names": [
+     "label"
+    ],
+    "forward_shape": [
+     1,
+     7
+    ]
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "fer_bad_excluded_by_gate",
+   "description": "models/fer.onnx 不通过脚本的 size+SHA 门禁",
+   "pass": true,
+   "actual": {
+    "matching": [
+     "tmp/fer-alt.onnx",
+     "models/fer_v3.onnx"
+    ]
+   },
+   "expected": {
+    "exclude": "models/fer.onnx"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "fer_bad_is_truncated_prefix",
+   "description": "fer.onnx 恰为 fer_v3.onnx 前 4,101,977 字节（缺 689,915 字节）",
+   "pass": true,
+   "actual": {
+    "prefix": true,
+    "prefix_bytes": 4101977,
+    "missing_tail": 689915
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "fer_bad_unloadable",
+   "description": "cv2.dnn.readNetFromONNX(fer.onnx) 失败",
+   "pass": true,
+   "actual": {
+    "loadable": false,
+    "error": "OpenCV(4.11.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\dnn\\src\\onnx\\onnx_importer.cpp:283: error: (-210:Unsupported format or combination of formats) Failed to parse ONNX model: models\\fer.onnx in function 'cv::dnn::dnn4_v20241223::ONNXImporter::ONNXImporter'"
+   },
+   "expected": {
+    "loadable": false
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "landmarker_hash_matches_meta",
+   "description": "face_landmarker.task SHA256 = meta.model",
+   "pass": true,
+   "actual": {
+    "size": 3758596,
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+   },
+   "expected": {
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "video_meta_consistency",
+   "description": "2700 帧 / 30 fps / 90 s，source 与 meta 哈希一致，time=i/30",
+   "pass": true,
+   "actual": {
+    "n": 2700,
+    "fps": 30.0,
+    "source_matches_meta": true,
+    "max_time_err": 3.333333467026023e-07
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "class_mapping",
+   "description": "官方 7 类顺序 -> 本项目 7 列，happiness 为下标 3",
+   "pass": true,
+   "actual": {
+    "official": [
+     "angry",
+     "disgust",
+     "fearful",
+     "happy",
+     "neutral",
+     "sad",
+     "surprised"
+    ],
+    "local": [
+     "anger",
+     "disgust",
+     "fear",
+     "happiness",
+     "neutral",
+     "sadness",
+     "surprise"
+    ],
+    "happy_index": 3
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "raw_logits_need_softmax_once",
+   "description": "15 测试帧原始输出和远离 1；infer 条件为假且只 softmax 一次",
+   "pass": true,
+   "actual": {
+    "softmax_condition_true_count": 0,
+    "n": 15,
+    "logits_sum_range": [
+     -0.15537,
+     0.81176
+    ]
+   },
+   "expected": {
+    "condition_true_count": 0
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "alignment_solver_equivalent_to_official",
+   "description": "代码 Procrustes 解与官方 FaceAlignment 非反射相似变换一致；裁片像素一致",
+   "pass": true,
+   "actual": {
+    "solver_max_abs_diff": 3.4e-11,
+    "crop_pixel_max_abs_diff": 0
+   },
+   "expected": {
+    "solver_max_abs_diff": "<1e-6",
+    "crop_pixel_diff": 0
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "alignment_warp_direction",
+   "description": "camera 点经 M^-1 投影回模板的残差合理；反向 warp 误差远大于残差",
+   "pass": true,
+   "actual": {
+    "residual_max_range_px": [
+     3.26,
+     6.294
+    ],
+    "wrong_direction_mean_range_px": [
+     1308.3,
+     4482.4
+    ]
+   },
+   "expected": {
+    "residual_max_px": "<10",
+    "wrong_direction_px": ">100"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "five_point_order_all_valid",
+   "description": "全部 2167 有效帧：画面左眼组在左、左嘴角在左、嘴角低于鼻尖",
+   "pass": true,
+   "actual": {
+    "bad_order": 0,
+    "n_valid": 2167
+   },
+   "expected": {
+    "bad_order": 0
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "det_Q_positive_all_valid",
+   "description": "所有有效帧相似变换行列式为正（无镜像/翻转对齐）",
+   "pass": true,
+   "actual": {
+    "neg_count": 0,
+    "det_min": 0.2493,
+    "det_max": 14.803
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "rgb_normalization_matches_official",
+   "description": "blobFromImage(swapRB=True, mean=127.5, scale=1/127.5) 与官方 RGB /255 再 (x-.5)/.5 等价",
+   "pass": true,
+   "actual": {
+    "1309": {
+     "blob_vs_official_manual_max_abs": 5.960464477539063e-08,
+     "logits_max_abs_diff": 9.5367431640625e-07,
+     "wrong_bgr_no_swap_happy_pct": 97.9598,
+     "wrong_bgr_logits_max_abs_diff": 0.8602015972137451
+    },
+    "2368": {
+     "blob_vs_official_manual_max_abs": 5.960464477539063e-08,
+     "logits_max_abs_diff": 9.5367431640625e-07,
+     "wrong_bgr_no_swap_happy_pct": 99.9947,
+     "wrong_bgr_logits_max_abs_diff": 0.7060165405273438
+    }
+   },
+   "expected": {
+    "tensor_max_abs": "<1e-6",
+    "logits_diff": "<1e-5"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "mediapipe_478_and_52",
+   "description": "7 帧重跑：478 landmarks、52 blendshapes（含 _neutral）",
+   "pass": true,
+   "actual": {
+    "n_landmarks": 478,
+    "n_blendshapes": 52,
+    "frames_verified": 7,
+    "all_frames_verified": true
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "mediapipe_cache_reproducible",
+   "description": "重跑 MediaPipe 与 xyz.bin / metrics.csv 逐元素一致",
+   "pass": true,
+   "actual": {
+    "xyz_max_abs_diff": 0.0,
+    "blendshape_max_abs_diff": 5e-08
+   },
+   "expected": {
+    "xyz_diff": 0,
+    "blendshape_diff": "<1e-6"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "fer_recompute_within_0.1pp",
+   "description": "独立 cv2.dnn 重算 15 帧 vs CSV raw：最大差 ≤0.1 个百分点",
+   "pass": true,
+   "actual": {
+    "max_raw_happy_delta_pp": 0.045203,
+    "max_all_class_delta_pp": 0.045203,
+    "n": 15
+   },
+   "expected": {
+    "max_delta_pp": "<=0.1"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "smoothing_reproduces_csv_display",
+   "description": "独立按镜头 9 帧高斯重算 display vs CSV display",
+   "pass": true,
+   "actual": {
+    "max_abs_diff_pp": 1.362e-05,
+    "npy_vs_display_pp": 5e-06
+   },
+   "expected": {
+    "max_abs_diff_pp": "<0.001"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "smoothing_is_shot_scoped",
+   "description": "平滑不跨镜头/缺口；若全局平滑会明显改变边界",
+   "pass": true,
+   "actual": {
+    "runs_spanning_multiple_shots": 0,
+    "global_max_diff_pp": 37.156,
+    "global_frames_gt_0.1pp": 177
+   },
+   "expected": {
+    "spanning": 0,
+    "global_max_diff_pp": ">1"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "invalid_not_zero_filled",
+   "description": "无效行 raw/display 均为空、npy 为 NaN；无 0 填充",
+   "pass": true,
+   "actual": {
+    "invalid": 533,
+    "invalid_raw_nonempty": 0,
+    "invalid_display_nonempty": 0,
+    "npy_zero_invalid": 0,
+    "valid_raw_missing": 0,
+    "valid_display_missing": 0
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "csv_keeps_raw_and_display",
+   "description": "CSV 保留 7 列 raw 与 7 列 display",
+   "pass": true,
+   "actual": {
+    "raw_cols": 7,
+    "display_cols": 7,
+    "rows": 2700
+   },
+   "expected": "",
+   "tolerance": ""
+  },
+  {
+   "id": "scores_sum_to_100",
+   "description": "有效行 raw/display 各自归一",
+   "pass": true,
+   "actual": {
+    "raw_sum_dev_pp": 3e-05,
+    "display_sum_dev_pp": 2e-05
+   },
+   "expected": {
+    "dev_pp": "<0.001"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "blur_local_reproduces_old_csv",
+   "description": "局部复测（56x16/kernel23）12 行与 publish/LiAsk/局部复测.csv 一致",
+   "pass": true,
+   "actual": {
+    "n": 12,
+    "max_abs_diff_pp": 0.04947,
+    "mean_abs_diff_pp": 0.00293
+   },
+   "expected": {
+    "max_abs_diff_pp": "<=0.1"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "blur_wide_reproduces_old_csv",
+   "description": "区域复测（80x24/kernel43）12 行与 publish/LiAsk/区域复测.csv 一致",
+   "pass": true,
+   "actual": {
+    "n": 12,
+    "max_abs_diff_pp": 0.05714,
+    "mean_abs_diff_pp": 0.00455
+   },
+   "expected": {
+    "max_abs_diff_pp": "<=0.1"
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "near_closed_counts_6_and_31",
+   "description": "按‘镜头开头睁眼段中位数/4’规则复算：短闭眼 6 帧、长闭眼 31 帧",
+   "pass": true,
+   "actual": {
+    "short": 6,
+    "long": 31,
+    "baselines": {
+     "10": 0.412422,
+     "11": 0.339721
+    },
+    "thresholds": {
+     "10": 0.103106,
+     "11": 0.08493
+    }
+   },
+   "expected": {
+    "short": 6,
+    "long": 31
+   },
+   "tolerance": ""
+  },
+  {
+   "id": "continuation_cache_parity",
+   "description": "续段 Li4：有效掩码与平滑/缓存一致；4294–4347 门控被 facePx<32 覆盖",
+   "pass": true,
+   "actual": {
+    "frames": 4500,
+    "raw_valid": 3395,
+    "gated_valid": 3126,
+    "removed": 269,
+    "smoothing_max_pp": 1.485e-05,
+    "range_all_facePx_lt32": true
+   },
+   "expected": "",
+   "tolerance": ""
+  }
+ ],
+ "blur_tests": {
+  "shared": {
+   "frame": 1309,
+   "baseline_happy_pct": 99.41615,
+   "score": "happy = 100*(softmax(logits(tile))[3]+softmax(logits(flip(tile)))[3])/2",
+   "caveat": "输入敏感性测试，不是遮挡/因果消融；高斯模糊会改变图像自然性；区域包含嘴唇/下巴等，不能把下降量换算成某块肌肉的贡献百分比，也不能判定真实心理。"
+  },
+  "local": {
+   "protocol": "local: 56x16 (x28-83,y±8), mask blur 13 sigma3, image blur 23x23 sigma5; score=(orig+flip)/2 happy",
+   "n": 12,
+   "max_abs_diff_pp": 0.04947,
+   "mean_abs_diff_pp": 0.00293,
+   "rows": [
+    {
+     "frame": 1215,
+     "reproduced_pct": [
+      17.70496,
+      16.51896,
+      10.33046,
+      83.0586,
+      0.00974
+     ],
+     "old_csv_pct": [
+      17.75016,
+      16.56843,
+      10.34641,
+      83.07052,
+      0.00975
+     ],
+     "abs_diff_pp": [
+      0.0452,
+      0.04947,
+      0.01595,
+      0.01192,
+      1e-05
+     ],
+     "max_abs_diff_pp": 0.04947
+    },
+    {
+     "frame": 1226,
+     "reproduced_pct": [
+      99.55499,
+      99.63354,
+      98.18193,
+      99.97831,
+      0.11474
+     ],
+     "old_csv_pct": [
+      99.55499,
+      99.63354,
+      98.18193,
+      99.97832,
+      0.11474
+     ],
+     "abs_diff_pp": [
+      0.0,
+      0.0,
+      0.0,
+      1e-05,
+      0.0
+     ],
+     "max_abs_diff_pp": 1e-05
+    },
+    {
+     "frame": 1270,
+     "reproduced_pct": [
+      99.87053,
+      99.80141,
+      98.96295,
+      99.97661,
+      4.36759
+     ],
+     "old_csv_pct": [
+      99.87053,
+      99.80145,
+      98.96318,
+      99.97661,
+      4.36663
+     ],
+     "abs_diff_pp": [
+      0.0,
+      4e-05,
+      0.00023,
+      0.0,
+      0.00096
+     ],
+     "max_abs_diff_pp": 0.00096
+    },
+    {
+     "frame": 1282,
+     "reproduced_pct": [
+      96.29307,
+      95.57781,
+      65.44868,
+      99.40049,
+      1.09072
+     ],
+     "old_csv_pct": [
+      96.29259,
+      95.57788,
+      65.44371,
+      99.40042,
+      1.0906
+     ],
+     "abs_diff_pp": [
+      0.00048,
+      7e-05,
+      0.00497,
+      7e-05,
+      0.00012
+     ],
+     "max_abs_diff_pp": 0.00497
+    },
+    {
+     "frame": 1295,
+     "reproduced_pct": [
+      97.72588,
+      96.36499,
+      89.39287,
+      99.68851,
+      0.60011
+     ],
+     "old_csv_pct": [
+      97.72664,
+      96.36747,
+      89.39005,
+      99.68829,
+      0.59933
+     ],
+     "abs_diff_pp": [
+      0.00076,
+      0.00248,
+      0.00282,
+      0.00022,
+      0.00078
+     ],
+     "max_abs_diff_pp": 0.00282
+    },
+    {
+     "frame": 1305,
+     "reproduced_pct": [
+      98.17592,
+      98.0414,
+      93.24899,
+      99.88919,
+      0.15402
+     ],
+     "old_csv_pct": [
+      98.17555,
+      98.04126,
+      93.2471,
+      99.88917,
+      0.15398
+     ],
+     "abs_diff_pp": [
+      0.00037,
+      0.00014,
+      0.00189,
+      2e-05,
+      4e-05
+     ],
+     "max_abs_diff_pp": 0.00189
+    },
+    {
+     "frame": 1309,
+     "reproduced_pct": [
+      99.41615,
+      99.19949,
+      98.16927,
+      99.91806,
+      0.23572
+     ],
+     "old_csv_pct": [
+      99.41618,
+      99.19953,
+      98.16935,
+      99.91806,
+      0.23574
+     ],
+     "abs_diff_pp": [
+      3e-05,
+      4e-05,
+      8e-05,
+      0.0,
+      2e-05
+     ],
+     "max_abs_diff_pp": 8e-05
+    },
+    {
+     "frame": 1312,
+     "reproduced_pct": [
+      99.05348,
+      99.04781,
+      97.30359,
+      99.93116,
+      0.23117
+     ],
+     "old_csv_pct": [
+      99.05512,
+      99.04914,
+      97.3049,
+      99.93121,
+      0.23157
+     ],
+     "abs_diff_pp": [
+      0.00164,
+      0.00133,
+      0.00131,
+      5e-05,
+      0.0004
+     ],
+     "max_abs_diff_pp": 0.00164
+    },
+    {
+     "frame": 1315,
+     "reproduced_pct": [
+      98.93547,
+      99.03195,
+      97.38764,
+      99.84476,
+      0.26018
+     ],
+     "old_csv_pct": [
+      98.93488,
+      99.03138,
+      97.38693,
+      99.84474,
+      0.26006
+     ],
+     "abs_diff_pp": [
+      0.00059,
+      0.00057,
+      0.00071,
+      2e-05,
+      0.00012
+     ],
+     "max_abs_diff_pp": 0.00071
+    },
+    {
+     "frame": 2356,
+     "reproduced_pct": [
+      1.28718,
+      1.16415,
+      0.53563,
+      10.17553,
+      0.02261
+     ],
+     "old_csv_pct": [
+      1.28416,
+      1.16238,
+      0.53412,
+      10.15689,
+      0.02257
+     ],
+     "abs_diff_pp": [
+      0.00302,
+      0.00177,
+      0.00151,
+      0.01864,
+      4e-05
+     ],
+     "max_abs_diff_pp": 0.01864
+    },
+    {
+     "frame": 2368,
+     "reproduced_pct": [
+      99.99612,
+      99.99617,
+      99.95128,
+      99.99887,
+      97.20492
+     ],
+     "old_csv_pct": [
+      99.99611,
+      99.99617,
+      99.95128,
+      99.99887,
+      97.20486
+     ],
+     "abs_diff_pp": [
+      1e-05,
+      0.0,
+      0.0,
+      0.0,
+      6e-05
+     ],
+     "max_abs_diff_pp": 6e-05
+    },
+    {
+     "frame": 2412,
+     "reproduced_pct": [
+      99.99542,
+      99.99657,
+      99.88351,
+      99.99907,
+      90.38081
+     ],
+     "old_csv_pct": [
+      99.99543,
+      99.99657,
+      99.88334,
+      99.99908,
+      90.37635
+     ],
+     "abs_diff_pp": [
+      1e-05,
+      0.0,
+      0.00017,
+      1e-05,
+      0.00446
+     ],
+     "max_abs_diff_pp": 0.00446
+    }
+   ]
+  },
+  "wide": {
+   "protocol": "wide: 80x24 (x16-95,y±12), mask blur 13 sigma3, image blur 43x43 sigma10; score=(orig+flip)/2 happy",
+   "n": 12,
+   "max_abs_diff_pp": 0.05714,
+   "mean_abs_diff_pp": 0.00455,
+   "rows": [
+    {
+     "frame": 1215,
+     "reproduced_pct": [
+      17.70496,
+      12.73493,
+      17.25772,
+      95.18185,
+      0.00695
+     ],
+     "old_csv_pct": [
+      17.75016,
+      12.77628,
+      17.31014,
+      95.19063,
+      0.00695
+     ],
+     "abs_diff_pp": [
+      0.0452,
+      0.04135,
+      0.05242,
+      0.00878,
+      0.0
+     ],
+     "max_abs_diff_pp": 0.05242
+    },
+    {
+     "frame": 1226,
+     "reproduced_pct": [
+      99.55499,
+      99.10174,
+      99.57951,
+      99.98375,
+      0.09049
+     ],
+     "old_csv_pct": [
+      99.55499,
+      99.10173,
+      99.57951,
+      99.98374,
+      0.09049
+     ],
+     "abs_diff_pp": [
+      0.0,
+      1e-05,
+      0.0,
+      1e-05,
+      0.0
+     ],
+     "max_abs_diff_pp": 1e-05
+    },
+    {
+     "frame": 1270,
+     "reproduced_pct": [
+      99.87053,
+      99.59324,
+      98.8628,
+      99.99058,
+      3.45496
+     ],
+     "old_csv_pct": [
+      99.87053,
+      99.59316,
+      98.86258,
+      99.99058,
+      3.45505
+     ],
+     "abs_diff_pp": [
+      0.0,
+      8e-05,
+      0.00022,
+      0.0,
+      9e-05
+     ],
+     "max_abs_diff_pp": 0.00022
+    },
+    {
+     "frame": 1282,
+     "reproduced_pct": [
+      96.29307,
+      90.18011,
+      90.75097,
+      99.82436,
+      0.20624
+     ],
+     "old_csv_pct": [
+      96.29259,
+      90.17475,
+      90.74844,
+      99.82435,
+      0.20622
+     ],
+     "abs_diff_pp": [
+      0.00048,
+      0.00536,
+      0.00253,
+      1e-05,
+      2e-05
+     ],
+     "max_abs_diff_pp": 0.00536
+    },
+    {
+     "frame": 1295,
+     "reproduced_pct": [
+      97.72588,
+      89.20039,
+      96.57971,
+      99.79219,
+      0.10955
+     ],
+     "old_csv_pct": [
+      97.72664,
+      89.19315,
+      96.57968,
+      99.79221,
+      0.10942
+     ],
+     "abs_diff_pp": [
+      0.00076,
+      0.00724,
+      3e-05,
+      2e-05,
+      0.00013
+     ],
+     "max_abs_diff_pp": 0.00724
+    },
+    {
+     "frame": 1305,
+     "reproduced_pct": [
+      98.17592,
+      96.31589,
+      98.64208,
+      99.85055,
+      0.0442
+     ],
+     "old_csv_pct": [
+      98.17555,
+      96.31528,
+      98.64202,
+      99.85054,
+      0.04419
+     ],
+     "abs_diff_pp": [
+      0.00037,
+      0.00061,
+      6e-05,
+      1e-05,
+      1e-05
+     ],
+     "max_abs_diff_pp": 0.00061
+    },
+    {
+     "frame": 1309,
+     "reproduced_pct": [
+      99.41615,
+      98.20919,
+      99.77074,
+      99.87282,
+      0.042
+     ],
+     "old_csv_pct": [
+      99.41618,
+      98.20935,
+      99.77075,
+      99.87283,
+      0.04201
+     ],
+     "abs_diff_pp": [
+      3e-05,
+      0.00016,
+      1e-05,
+      1e-05,
+      1e-05
+     ],
+     "max_abs_diff_pp": 0.00016
+    },
+    {
+     "frame": 1312,
+     "reproduced_pct": [
+      99.05348,
+      98.23743,
+      99.62298,
+      99.89428,
+      0.03982
+     ],
+     "old_csv_pct": [
+      99.05512,
+      98.23991,
+      99.62313,
+      99.89436,
+      0.03983
+     ],
+     "abs_diff_pp": [
+      0.00164,
+      0.00248,
+      0.00015,
+      8e-05,
+      1e-05
+     ],
+     "max_abs_diff_pp": 0.00248
+    },
+    {
+     "frame": 1315,
+     "reproduced_pct": [
+      98.93547,
+      98.55558,
+      99.61209,
+      99.67021,
+      0.06148
+     ],
+     "old_csv_pct": [
+      98.93488,
+      98.55516,
+      99.6121,
+      99.66944,
+      0.0614
+     ],
+     "abs_diff_pp": [
+      0.00059,
+      0.00042,
+      1e-05,
+      0.00077,
+      8e-05
+     ],
+     "max_abs_diff_pp": 0.00077
+    },
+    {
+     "frame": 2356,
+     "reproduced_pct": [
+      1.28718,
+      0.77505,
+      0.77324,
+      64.46333,
+      0.01496
+     ],
+     "old_csv_pct": [
+      1.28416,
+      0.77412,
+      0.77099,
+      64.40619,
+      0.01496
+     ],
+     "abs_diff_pp": [
+      0.00302,
+      0.00093,
+      0.00225,
+      0.05714,
+      0.0
+     ],
+     "max_abs_diff_pp": 0.05714
+    },
+    {
+     "frame": 2368,
+     "reproduced_pct": [
+      99.99612,
+      99.99494,
+      99.95141,
+      99.99641,
+      63.33524
+     ],
+     "old_csv_pct": [
+      99.99611,
+      99.99495,
+      99.9514,
+      99.99641,
+      63.30801
+     ],
+     "abs_diff_pp": [
+      1e-05,
+      1e-05,
+      1e-05,
+      0.0,
+      0.02723
+     ],
+     "max_abs_diff_pp": 0.02723
+    },
+    {
+     "frame": 2412,
+     "reproduced_pct": [
+      99.99542,
+      99.99784,
+      99.64605,
+      99.99787,
+      77.51477
+     ],
+     "old_csv_pct": [
+      99.99543,
+      99.99785,
+      99.64586,
+      99.99787,
+      77.50494
+     ],
+     "abs_diff_pp": [
+      1e-05,
+      1e-05,
+      0.00019,
+      0.0,
+      0.00983
+     ],
+     "max_abs_diff_pp": 0.00983
+    }
+   ]
+  },
+  "key_1309": {
+   "local_eye_y52_pct": 98.16927,
+   "local_mouth_y92_pct": 0.23572,
+   "local_baseline_pct": 99.41615,
+   "wide_eye_y52_pct": 99.77074,
+   "wide_mouth_y92_pct": 0.042,
+   "wide_baseline_pct": 99.41615,
+   "local_control_y29_y72_pct": [
+    99.19949,
+    99.91806
+   ],
+   "wide_control_y29_y72_pct": [
+    98.20919,
+    99.87282
+   ]
+  },
+  "key_other_frames_local": {
+   "1226": {
+    "baseline": 99.55499,
+    "blur_y29": 99.63354,
+    "blur_y52_eye": 98.18193,
+    "blur_y72": 99.97831,
+    "blur_y92_mouth": 0.11474
+   },
+   "1270": {
+    "baseline": 99.87053,
+    "blur_y29": 99.80141,
+    "blur_y52_eye": 98.96295,
+    "blur_y72": 99.97661,
+    "blur_y92_mouth": 4.36759
+   },
+   "2368": {
+    "baseline": 99.99612,
+    "blur_y29": 99.99617,
+    "blur_y52_eye": 99.95128,
+    "blur_y72": 99.99887,
+    "blur_y92_mouth": 97.20492
+   },
+   "2412": {
+    "baseline": 99.99542,
+    "blur_y29": 99.99657,
+    "blur_y52_eye": 99.88351,
+    "blur_y72": 99.99907,
+    "blur_y92_mouth": 90.38081
+   }
+  }
+ },
+ "sensitivity": {
+  "design": "6 个样本；orig/flip 单边 + 7 个对齐微扰（shift ±1px; rot ±2°; scale 0.98/1.02; jitter σ=1px, seed=20261217）。",
+  "frames": [
+   {
+    "frame": 1226,
+    "time_s": 40.8667,
+    "smile": 0.0019,
+    "base_happy_pct": 99.555,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 99.526,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.029
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 99.5839,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.029
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 99.555,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 99.5672,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0122
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 99.4801,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0749
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 99.3147,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.2403
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 99.5161,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0389
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 99.465,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0899
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 99.4928,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0621
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 99.5398,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0152
+     }
+    ],
+    "min_happy_pct": 99.3147,
+    "max_happy_pct": 99.5839,
+    "range_pp": 0.2692,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   },
+   {
+    "frame": 1270,
+    "time_s": 42.3333,
+    "smile": 0.0254,
+    "base_happy_pct": 99.8705,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 99.9022,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0317
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 99.8388,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0317
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 99.8705,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 99.6962,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.1743
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 99.8353,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0353
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 99.6072,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.2633
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 99.8016,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0689
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 99.7836,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0869
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 99.8747,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0042
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 99.8682,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0023
+     }
+    ],
+    "min_happy_pct": 99.6072,
+    "max_happy_pct": 99.9022,
+    "range_pp": 0.295,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   },
+   {
+    "frame": 1309,
+    "time_s": 43.6333,
+    "smile": 0.2046,
+    "base_happy_pct": 99.4162,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 99.2932,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.1229
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 99.5391,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.1229
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 99.4162,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 99.0988,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.3173
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 99.3578,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0584
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 98.4627,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.9535
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 99.1776,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.2385
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 98.8149,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.6012
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 99.2886,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.1275
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 99.3865,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0297
+     }
+    ],
+    "min_happy_pct": 98.4627,
+    "max_happy_pct": 99.5391,
+    "range_pp": 1.0764,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   },
+   {
+    "frame": 1316,
+    "time_s": 43.8667,
+    "smile": 0.5258,
+    "base_happy_pct": 97.8472,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 97.943,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0958
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 97.7514,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0958
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 97.8472,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 97.0272,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.82
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 97.4838,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.3634
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 95.9617,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -1.8855
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 97.6377,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.2095
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 96.8286,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -1.0186
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 97.3811,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.4661
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 98.0425,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.1953
+     }
+    ],
+    "min_happy_pct": 95.9617,
+    "max_happy_pct": 98.0425,
+    "range_pp": 2.0808,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   },
+   {
+    "frame": 2368,
+    "time_s": 78.9333,
+    "smile": 0.847,
+    "base_happy_pct": 99.9961,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 99.998,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0018
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 99.9943,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0018
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 99.9961,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 99.998,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0019
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 99.9948,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0013
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 99.9965,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0004
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 99.9958,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0003
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 99.9925,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0036
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 99.9972,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0011
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 99.9953,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0008
+     }
+    ],
+    "min_happy_pct": 99.9925,
+    "max_happy_pct": 99.998,
+    "range_pp": 0.0055,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   },
+   {
+    "frame": 2412,
+    "time_s": 80.4,
+    "smile": 0.0447,
+    "base_happy_pct": 99.9954,
+    "variants": [
+     {
+      "name": "orig_only",
+      "happy_pct": 99.9955,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0001
+     },
+     {
+      "name": "flip_only",
+      "happy_pct": 99.9953,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0001
+     },
+     {
+      "name": "avg_base",
+      "happy_pct": 99.9954,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0
+     },
+     {
+      "name": "shift_+1.00",
+      "happy_pct": 99.9984,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0029
+     },
+     {
+      "name": "shift_-1.00",
+      "happy_pct": 99.9897,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0057
+     },
+     {
+      "name": "rot_+2.00",
+      "happy_pct": 99.9936,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0018
+     },
+     {
+      "name": "rot_-2.00",
+      "happy_pct": 99.9971,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0017
+     },
+     {
+      "name": "scale_+0.98",
+      "happy_pct": 99.9951,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": -0.0003
+     },
+     {
+      "name": "scale_+1.02",
+      "happy_pct": 99.9958,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0003
+     },
+     {
+      "name": "jitter_+1.00",
+      "happy_pct": 99.9956,
+      "top_class": "happiness",
+      "delta_vs_avg_base_pp": 0.0002
+     }
+    ],
+    "min_happy_pct": 99.9897,
+    "max_happy_pct": 99.9984,
+    "range_pp": 0.0087,
+    "top_classes": [
+     "happiness"
+    ],
+    "all_happy_top": true
+   }
+  ],
+  "max_range_pp": 2.0808,
+  "not_accuracy": "小样本稳定性观察，不是准确率/置信区间；扰动不是误差界。"
+ },
+ "continuation": {
+  "source": "output/20261216_150156_liNext",
+  "frames": 4500,
+  "fps": 30.0,
+  "seconds": 150.0,
+  "raw_valid": 3395,
+  "facePx_lt32_count": 269,
+  "range_4294_4347_valid": 54,
+  "range_4294_4347_facePx_min_max": [
+   28.42,
+   30.75
+  ],
+  "range_all_facePx_lt32": true,
+  "gated_valid": 3126,
+  "removed_by_gate": 269,
+  "range_gate_is_redundant": true,
+  "csv_rows": 4500,
+  "npy_shape": [
+   4500,
+   7
+  ],
+  "smoothing_max_abs_diff_pp": 1.485e-05,
+  "npy_vs_display_max_pp": 5e-06,
+  "raw_happy_ge90_n": 925,
+  "display_top_counts": {
+   "anger": 0,
+   "disgust": 14,
+   "fear": 0,
+   "happiness": 1299,
+   "neutral": 1780,
+   "sadness": 4,
+   "surprise": 29
+  },
+  "note": "measure_next.py 与 measure_li.py 使用同一模型/对齐/softmax/镜像/9 帧同镜头平滑；多出 valid 覆盖：facePx<32 或 4294–4347。4294–4347 这 54 帧的 facePx 全为 28.4–30.7（<32），故该范围门控是冗余的；真正排除的是 269 帧小脸。输出写 publish/Li4，不写 Li90Plus；本次未对续段做关键帧 FER 重算，只核对缓存与平滑一致性。"
+ },
+ "findings": [
+  {
+   "id": "A1",
+   "class": "A",
+   "kind": "implementation_scoring_path",
+   "verdict": "no_scoring_bug_found",
+   "title": "未发现能解释 99.1% 的数值实现错误（模型、预处理、对齐、softmax、镜像、平滑、缓存均可复现）",
+   "evidence": "fer_v3 SHA256=4f6130...；官方对齐解/裁片等价；RGB/归一化等价；原始输出和 -0.155..0.812（非概率），softmax 仅一次；15 帧独立重算与缓存最大差 0.04520 pp；平滑重算与 CSV 最大差 1.36e-05 pp；全局跨镜头反事实最大差 37.16 pp。1309 单帧 raw=99.41618%，9 帧平滑 display=99.10209%。"
+  },
+  {
+   "id": "A2",
+   "class": "A",
+   "kind": "quality_gate_gap",
+   "severity": "medium",
+   "title": "measure_li.py 未做 facePx/yaw 质量门控：60.4% 有效帧属于低质量，仍输出 FER 百分比；1108 仅 44.6 px 仍 99.84%",
+   "evidence": "lowq(facePx<60 或 |yaw|>40)=1308/2167（60.4%）；facePx 中位数 58.22 px；|yaw|>40 有 429 帧；1108 facePx=44.6，raw happy=99.8382%，display=99.8377%，plus.py 只加‘慎读·小脸’badge 但仍显示数值。1309 本身 facePx=149.4、|yaw|=0.06，不因此受影响。",
+   "recommendation": "V5 将低质量帧的 FER 隐藏或降为辅助标注；不要把 facePx<60/|yaw|>40 的分数与高质帧并列解读；对 1309（149 px，0°）这类高质帧才展示单帧分。"
+  },
+  {
+   "id": "A3",
+   "class": "A",
+   "kind": "artifact_hygiene",
+   "severity": "low",
+   "title": "models/fer.onnx 是官方模型的前 4,101,977 字节截断副本，无法解析，未被使用；建议隔离/删除",
+   "evidence": "fer.onnx sha256=4162...，size=4,101,977；fer_v3.onnx 前 4,101,977 字节逐字节相同，缺 689,915 字节；cv2.dnn 报 Failed to parse ONNX model；现有 size+hash 门禁排除。未用于 Li90Plus/LiAsk 的任何读数。"
+  },
+  {
+   "id": "A4",
+   "class": "A",
+   "kind": "naming_and_rounding",
+   "severity": "low",
+   "title": "术语需拆开：‘闭眼’画面值用 eyeBlink blendshape（1309=0.60），近闭眼帧数用 EAR（1309=0.047）；‘raw’是 softmax 后单帧分；画面 1 位小数用最大余数法",
+   "evidence": "ask.py 第 50 行显示 A['blink'] 为‘闭眼’；1309 eyeBlink L/R=0.668/0.533→avg 0.6005，但 EAR=0.0471；近闭眼 6/31 帧按 EAR 阈值。plus.py val() 先把 1000×display 向下取整再按最大余数补 1；1309 display 99.10209→99.1；1295 display 97.44891→97.5（不是四舍五入 97.4）。raw 99.41618 若直接显示会是 99.4。",
+   "recommendation": "V5 明确写‘eyeBlink blendshape 0.60（非概率）’与‘EAR 0.047（相对该镜头睁眼基线 0.412 的 11%）’；‘raw’改称‘单帧 softmax 分’；说明最大余数舍入。"
+  },
+  {
+   "id": "B1",
+   "class": "B",
+   "kind": "model_calibration_domain",
+   "severity": "core",
+   "title": "FER 的‘喜悦’分是 7 类闭集 softmax，未在该人物/该域校准；高分饱和并非笑容强度或情绪概率",
+   "evidence": "1430/2167 帧 raw argmax=happiness（66.0%），仅 693 帧 neutral、32 帧 surprise；angry/disgust/fear/sadness 四类从未成为 argmax；raw happy≥90% 有 1060 帧，其中 522 帧 smile<0.05；raw happy 与 smile 相关仅 0.417；1309 raw 99.42% vs 2368 raw 99.996%，而 smile 0.205 vs 0.847、jaw 0.0029 vs 0.125、lipGap 0.006 vs 0.236。官方 RAF-DB 88.27% 是不同数据上的准确率，不是本片/本人的校准。"
+  },
+  {
+   "id": "B2",
+   "class": "B",
+   "kind": "model_decision_basis",
+   "severity": "core",
+   "title": "1309 的高喜悦对下半脸/嘴部区域高度敏感；1270 和 1226 类似的嘴部模糊也会摧毁喜悦，说明不是‘闭眼导致喜悦’，而是模型把这种下半脸外观稳定读成 happy",
+   "evidence": "1309 局部模糊：基线 99.416%、眼周(y52) 98.169%、嘴部(y92) 0.236%；宽区域：99.416%、99.771%、0.042%。1270（睁眼，smile=0.025）基线 99.871%、眼周 98.963%、嘴部 4.368%；1226（短闭眼）基线 99.555%、眼周 98.182%、嘴部 0.115%。这是输入敏感性，不是肌肉贡献百分比。"
+  },
+  {
+   "id": "B3",
+   "class": "B",
+   "kind": "frame_localization",
+   "severity": "high",
+   "title": "高喜悦在闭眼之前就已饱和：42.33s（1270，睁眼）已 99.87%；1254–1284 全段均值 98.26%；短闭眼 6 帧 99.44–99.71%；因此 43.633s 的 99.1% 不能归因于那次闭眼",
+   "evidence": "1254–1284 raw happy min/mean/max=88.40/98.26/99.93（smile 均值 0.032，眼开）；1285–1315 长闭眼 raw happy 95.16–99.42；1309 raw=99.416%、display=99.102%；短闭眼 1224–1229 raw 99.437–99.712%。"
+  },
+  {
+   "id": "B4",
+   "class": "B",
+   "kind": "laugh_window",
+   "severity": "medium",
+   "title": "模型对大幅开口笑有响应，但一旦饱和就维持近 100%，与笑容起伏不同步；‘同一张脸两种 100%’动作结构不同",
+   "evidence": "2356 smile=0、raw happy=1.28%；2359 smile=0.031、raw=82.71%；2360 smile=0.429、raw=99.73%；2368 smile=0.847、raw=99.996%（jaw=0.125，lipGap=0.236，EAR=0.252）；2412 smile=0.045 但 lipGap=0.225、raw=99.995%；2420 smile=0.002、raw=99.97%。"
+  },
+  {
+   "id": "B5",
+   "class": "B",
+   "kind": "mediapipe_channel_limits",
+   "severity": "medium",
+   "title": "MediaPipe 52 通道中 cheekSquintLeft/Right、noseSneerLeft/Right、_neutral 实际为地板值，cheekPuff 近地板；V5 不应拿 cheek/nose 当动作证据",
+   "evidence": "2167 有效帧：cheekSquintLeft max=1.0e-5、Right max=8e-6；noseSneerLeft max=6e-5、Right max=8e-6；_neutral max=1.7e-5；cheekPuff max=1.36e-3。无 exact-zero 通道，但 4 位小数输出均为 0.0000；metrics 的 cheek 平均全程 ≈0（max ~1e-5）。可用：mouthSmile、jawOpen、eyeBlink、eyeSquint、browInnerUp/OuterUp/Down、mouthPress/Stretch/Pucker 等（仍是模型系数，不是 FACS 强度或情绪概率）。"
+  },
+  {
+   "id": "C1",
+   "class": "C",
+   "kind": "category_error",
+   "severity": "core",
+   "title": "把 99.1% 读成‘她 99.1% 开心/她的真实情绪是喜悦’是范畴错误：它是单张对齐人脸的七类外观分类分，不是情绪概率或心理百分比",
+   "evidence": "模型只接收 112×112 人脸 crop，无声音、问话、语境、肢体、自述；七类强制 softmax 无 abstain、无校准、无本人基线；99.1% 是模型内部类后验（且未校准）。它不能证明她开心，也不能证明她不开心/不为难；闭眼+轻微微笑完全可能与局促/无奈并存。"
+  },
+  {
+   "id": "C2",
+   "class": "C",
+   "kind": "scale_confusion",
+   "title": "‘嘴角上提 0.20’与‘喜悦 99.1%’不是同一量纲：0.20 是 MediaPipe mouthSmile 左右均值（0.2046），不是 20% 笑容；99.1% 也不是 0.20 的换算",
+   "evidence": "1309：mouthSmileLeft=0.2053、Right=0.2038→smile=0.2046；ear=0.0471；jaw=0.0029；lipGap=0.0060。mouthSmile 也是未校准 blendshape 系数，不是 FACS 强度；它与 FER 分数相关 0.417，只能说明两者测量对象不同。应并列展示但不相除、不相乘、不互为证明。"
+  },
+  {
+   "id": "C3",
+   "class": "C",
+   "kind": "editorial_boundary",
+   "title": "FER 不能裁决‘为难/局促’的语境解读；V5 应把 FER 降为辅助，以动作+时序+证据为主，情绪词留给人工观感并标注",
+   "evidence": "同一帧的模型分类（happy 99.4% raw）与动作（嘴角刚抬 0.20、眼闭）和语境（追问恋爱经历、停 1.03 s、切近景）并列时，只有后者支持‘为难/局促’的观感；模型只是说‘这张对齐人脸在七类里更像 happy’。两者可同时成立，不冲突。",
+   "recommendation": "V5 标题/底部解读不要用‘喜悦 99.1%’作情绪结论；改成‘七类外观分类：happy 99.4%（单帧，未校准）；同镜头 9 帧平滑 99.1%’；并同时给 smile/ear 动作和语境证据。"
+  }
+ ],
+ "limits": [
+  "单一 90 秒片段、单一被跟踪者（李艺彤）；无情绪 ground truth、无本人自述、无多评委标注；无法验证‘真实情绪’或判断她是否开心/为难。",
+  "没有 YuNet 检测器/官方 5 点；对齐数学与官方 FaceAlignment 完全一致，但 5 点来自 MediaPipe（眼中心/鼻尖/嘴角），不是官方端到端流程；残差 1.1–6.3 px。",
+  "只对 15 个关键帧独立重算 FER；没有重跑全 2167 帧（按要求控制耗时）；全片结论基于缓存一致性、平滑复算、CSV 审计和统计，不是全片独立重推。",
+  "模糊测试是输入敏感性，不是遮挡/因果消融；只测 12 帧 × 4 带、2 种核；区域跨嘴唇/下巴/鼻唇，不能换算成肌肉贡献或情绪权重。",
+  "敏感性仅 6 帧、7 种微扰 + 镜像；仅稳定性观察，不是准确率、置信区间或误差界。",
+  "MediaPipe 478/52 只验证了结构与缓存可复现；没有验证其解剖精度、FACS 效度、跨人/跨域校准；cheek/nose 等地板通道不能使用。",
+  "身份只复核了关键段与 1254–1315 / 2348–2460 的 ROI、字幕、画面连续性；未用任何人脸识别，未逐段复核全部 28 个镜头；右侧嘉宾不在 ROI，未测。",
+  "fer.onnx 只确认是 fer_v3 的截断前缀、cv2 解析失败；无 onnx/onnxruntime，无法看其图/元数据；不猜测其下载来源。",
+  "官方资料在 2026-12-17 访问：OpenCV Zoo main 的 README/demo/facial_fer_model.py/LFS 指针/根 LICENSE；模型目录内 LICENSE 链接当时返回 404，以 README 声明与根 LICENSE 为准；官方资料可能更新。",
+  "候选模型许可/运行时为审计时从官方仓库页核对，未在本地安装/运行/做法律意见；许可可能变化，发布前需自行复核。",
+  "未上传任何视频、原帧、音轨或分析数据到第三方；未安装新依赖；所有计算在本机完成。"
+ ],
+ "unresolved": [
+  "无人工标注的‘外观类别’或 AU ground truth：无法回答 FER 在本片/本人的准确率、拒识率、校准误差，也无法判断换成 AU 模型是否更准。",
+  "1309 的低嘴角上提（0.2046）究竟是轻微真实笑意，还是闭唇/唇角基线被 FER 读成 happy：现有数据只能给出‘模型对下半脸敏感 + 分数饱和’，不能给出因果或真实情绪。",
+  "为什么会先于闭眼在 1254–1284 就 99% happy：可能是个体基线、轻微闭唇笑、妆造/光线、训练域、或模型偏置；本审计不能在这些解释间定因。",
+  "若未来上 OpenFace/Py-Feat/LibreFace/HSEmotion：需独立环境/权重/许可审查、统一预处理与人工标注对比；本次均未验证，不能声称更准。",
+  "全片 28 段是否都跟踪到正确人物：只复核关键段；建议 V5 对每个候选窗口保留 ROI 叠图/人工核对记录。",
+  "所有 2167 帧的原始 logits：只重算了 15 帧；如要发表逐帧不确定性，需要全量重跑原始输出和校准分析。"
+ ],
+ "model_selection": {
+  "existing_mediapipe": {
+   "available": "478 landmarks / 52 blendshapes（含 _neutral）；已核验真实、可复现",
+   "usable": [
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "jawOpen",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "browDownLeft",
+    "browDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthStretchLeft",
+    "mouthStretchRight"
+   ],
+   "unusable_effectively_zero": [
+    "_neutral",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "cheekPuff"
+   ],
+   "caveat": "可用≠准确/校准：smile/eyeBlink/brow 等是模型系数，不是 FACS 强度或情绪概率；应使用相对基线、时序与多证据。"
+  },
+  "candidates": [
+   {
+    "name": "OpenFace 2.x",
+    "role": "AU / landmarks / head pose / gaze",
+    "runtime_install": "C++/CMake + dlib + OpenCV + 下载模型；本机有 cmake/g++，但未安装 dlib、未下载权重；需构建与验证。",
+    "license": "CMU OpenFace license：ACADEMIC OR NON-PROFIT ORGANIZATION NONCOMMERCIAL RESEARCH USE ONLY（OpenFace-license.txt，审计时核对）",
+    "source": "https://github.com/TadasBaltrusaitis/OpenFace/blob/master/OpenFace-license.txt",
+    "adopted": false,
+    "reason": "授权限非商业研究；时间/构建/权重下载成本；AU 也不是情绪标签；在本片无标注验证前不能声称更准。"
+   },
+   {
+    "name": "Py-Feat (Detectorv2)",
+    "role": "AU / emotion / valence-arousal / gaze 多任务",
+    "runtime_install": "Python + PyTorch 生态 + 权重下载；当前 .venv 无 torch/feat，models/ 无其权重。",
+    "license": "源码 MIT；v2 multitask 权重限非商业研究，backbone 权重 CC BY-NC 4.0；Aff-Wild2 等有额外研究许可（LICENSES/PYFEAT-V2.md，审计时核对）",
+    "source": "https://py-feat.org/pages/licensing_v2/",
+    "adopted": false,
+    "reason": "权重/数据授权需逐项审查；依赖与权重引入成本高；没有本片标注集，无法证明优于现有 FER。"
+   },
+   {
+    "name": "LibreFace",
+    "role": "AU / 表情",
+    "runtime_install": "Python + PyTorch/timm + dlib；requirements.txt 固定 numpy 1.21.6、mediapipe 0.9.0.1、opencv-contrib 4.6.0.66、dlib 19.24.0、timm 0.6.12；与现有 .venv（numpy 1.26.4/mediapipe 0.10.21/cv2 4.11）冲突，需独立环境。",
+    "license": "官方 README 标注 USC research license（非商业研究性质；审计时核对）",
+    "source": "https://github.com/ihp-lab/LibreFace",
+    "adopted": false,
+    "reason": "旧依赖栈/独立环境与授权限制；安装成本与时间不适合本次只读审计；未验证本片准确率。"
+   },
+   {
+    "name": "HSEmotion / EmotiEffLib",
+    "role": "7/8 类 AffectNet 表情识别",
+    "runtime_install": "Python + PyTorch/timm 或 ONNX 后端 + 模型权重；当前 .venv 未安装 hsemotion/emotiefflib/torch/onnxruntime，models/ 无权重。",
+    "license": "代码 Apache-2.0（README 声明；权重仍需单独核对）",
+    "source": "https://github.com/av-savchenko/face-emotion-recognition",
+    "adopted": false,
+    "reason": "许可相对宽松，但仍需新运行时/权重；AffectNet 7 类模型官方表验证准确率约 64.7–66.5%（不同数据/任务，不能与 FER 的 RAF-DB 88.27% 直接比）；没有本片人工标注，不能声称更准。"
+   }
+  ],
+  "environment_facts": {
+   "installed_modules": {
+    "torch": false,
+    "torchvision": false,
+    "tensorflow": false,
+    "onnxruntime": false,
+    "onnx": false,
+    "feat": false,
+    "libreface": false,
+    "hsemotion": false,
+    "emotiefflib": false,
+    "dlib": false
+   },
+   "models_dir": [
+    {
+     "name": "face_landmarker.task",
+     "size": 3758596
+    },
+    {
+     "name": "fer.onnx",
+     "size": 4101977
+    },
+    {
+     "name": "fer_v3.onnx",
+     "size": 4791892
+    }
+   ],
+   "requirements_top": [
+    "mediapipe==0.10.21",
+    "opencv-contrib-python==4.11.0.86",
+    "jax==0.4.35",
+    "jaxlib==0.4.35",
+    "numpy==1.26.4",
+    "scipy==1.15.3",
+    "pillow==11.3.0",
+    "playwright==1.66.0"
+   ],
+   "disk_free_gb": 102.5,
+   "cmake": "C:\\msys64\\mingw64\\bin\\cmake.EXE",
+   "gxx": "C:\\msys64\\mingw64\\bin\\g++.EXE",
+   "note": "磁盘与编译器不是瓶颈（110 GB 空闲，cmake/g++ 存在）；真正的阻碍是：不得安装新依赖的任务约束、无权重/无标注验证、部分许可非商业限制、以及没有 ground truth 能证明换模型更准。"
+  },
+  "decision": "本次不引入 OpenFace/Py-Feat/LibreFace/HSEmotion 等；V5 以 MediaPipe 动作指标+时序+证据（原声/字幕/语境/人工观感）为主，FER 降为辅助外观分类读数。FER 只展示单帧/同镜头平滑两种口径、facePx/yaw 质量标记和‘未校准’说明；不作为情绪结论或标题。若未来要换/加模型：先固定许可审查与独立环境，在本片同一批人工标注（外观类别或 AU，不是‘真实情绪’）上做预注册对比与校准，否则不能声称更准。",
+  "not_claimed": "未实测任何候选模型；不能声称 OpenFace/Py-Feat/LibreFace/HSEmotion 在本片/本人物上更准确，也不能声称它们能测真实情绪或心理。"
+ },
+ "references": {
+  "opencv_zoo_fer_readme": "https://github.com/opencv/opencv_zoo/tree/main/models/facial_expression_recognition",
+  "opencv_zoo_fer_demo": "https://github.com/opencv/opencv_zoo/blob/main/models/facial_expression_recognition/demo.py",
+  "opencv_zoo_fer_model_code": "https://github.com/opencv/opencv_zoo/blob/main/models/facial_expression_recognition/facial_fer_model.py",
+  "opencv_zoo_fer_lfs_pointer": "https://raw.githubusercontent.com/opencv/opencv_zoo/main/models/facial_expression_recognition/facial_expression_recognition_mobilefacenet_2022july.onnx",
+  "opencv_zoo_license": "https://github.com/opencv/opencv_zoo/blob/main/LICENSE",
+  "openface_license": "https://github.com/TadasBaltrusaitis/OpenFace/blob/master/OpenFace-license.txt",
+  "pyfeat_v2_licensing": "https://py-feat.org/pages/licensing_v2/",
+  "libreface": "https://github.com/ihp-lab/LibreFace",
+  "hsemotion_emotiefflib": "https://github.com/av-schenko/face-emotion-recognition",
+  "accessed": "2026-12-17"
+ }
+}

@@ -1,0 +1,9 @@
+# V5 uses the existing project .venv; no new third-party dependency is required.
+python==3.11.9
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+scipy==1.15.3
+pillow==11.3.0
+matplotlib==3.11.2
+

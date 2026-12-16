@@ -1,0 +1,391 @@
+{
+ "run_id": "20261217_0450_li_core",
+ "target": "李艺彤",
+ "video": {
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+   {
+    "index": 0,
+    "codec_name": "h264",
+    "profile": "High",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "duration": "20.633333",
+    "bit_rate": "3144056",
+    "nb_frames": "619"
+   },
+   {
+    "index": 1,
+    "codec_name": "aac",
+    "profile": "LC",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "duration": "20.633333",
+    "bit_rate": "191849",
+    "nb_frames": "969"
+   }
+  ],
+  "format": {
+   "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": "20.633333",
+   "size": "8628277",
+   "bit_rate": "3345374",
+   "tags": {
+    "title": "李艺彤｜微表情分析 V5 测试版"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "files:required",
+   "name": "全部要求的原始/派生数据与证据目录存在",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "missing=[]"
+  },
+  {
+   "id": "label_evidence:E00_pre_question_smile",
+   "name": "明显笑意必须有足够嘴角幅度",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E00_pre_question_smile",
+   "evidence": "label=明显笑意（闭口）; smile_peak=0.86086"
+  },
+  {
+   "id": "label_evidence:E03_complex_smile",
+   "name": "复杂笑意必须同时有眼先闭/压唇/非满幅笑意",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E03_complex_smile",
+   "evidence": "lag=0.7; press=0.45494; smile=0.57152"
+  },
+  {
+   "id": "label_evidence:E04_self_description",
+   "name": "带笑自述必须有短时轻微笑意",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E04_self_description",
+   "evidence": "brief_smile_peak=0.35746"
+  },
+  {
+   "id": "label_evidence:E05_contrast_laugh",
+   "name": "明显笑意必须有足够嘴角幅度",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E05_contrast_laugh",
+   "evidence": "label=明显笑意; smile_peak=0.82963"
+  },
+  {
+   "id": "fer_not_primary:E01_short_close",
+   "name": "FER 高喜悦与主标签冲突时必须保留冲突并降为参考",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E01_short_close",
+   "evidence": "FER happy=99.6%; primary=短暂停顿; conflict=True"
+  },
+  {
+   "id": "fer_not_primary:E02_long_close",
+   "name": "FER 高喜悦与主标签冲突时必须保留冲突并降为参考",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E02_long_close",
+   "evidence": "FER happy=98.0%; primary=长闭眼（切镜前）; conflict=True"
+  },
+  {
+   "id": "fer_not_primary:E03_complex_smile",
+   "name": "FER 高喜悦与主标签冲突时必须保留冲突并降为参考",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E03_complex_smile",
+   "evidence": "FER happy=95.9%; primary=复杂笑意; conflict=True"
+  },
+  {
+   "id": "fer_not_primary:E04_self_description",
+   "name": "FER 高喜悦与主标签冲突时必须保留冲突并降为参考",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E04_self_description",
+   "evidence": "FER happy=99.9%; primary=带笑自述; conflict=True"
+  },
+  {
+   "id": "timing:E00_before_Q1",
+   "name": "问题前的笑意必须早于第一个问题",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E00_pre_question_smile",
+   "evidence": "E00 end=34.2333; Q1 start=34.8"
+  },
+  {
+   "id": "timing:E01_before_Q2",
+   "name": "第一次短闭眼必须早于直接追问",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E01_short_close",
+   "evidence": "E01 end=40.9667; Q2 start=42.13"
+  },
+  {
+   "id": "timing:E02_after_Q2_start",
+   "name": "第二次长闭眼发生在直接追问开始之后",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E02_long_close",
+   "evidence": "E02 start=42.8333; Q2 start=42.13"
+  },
+  {
+   "id": "timing:E02_question_tail",
+   "name": "闭眼与问句句尾重叠时必须明确说明，不能写成问完才反应",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E02_long_close",
+   "evidence": "E02 start=42.8333; Q2=42.13–42.93; context=直接追问“你谈过恋爱吗”的句尾，她仍看着提问者，眼睛慢慢合上。音频细化问句约在 42.13–42.93 秒；闭眼从 42.83 秒起，落在问句最后约 0.10 "
+  },
+  {
+   "id": "duration:E02_cut_limited",
+   "name": "切镜截断的闭眼不得宣称完整现场时长",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E02_long_close",
+   "evidence": "pre_cut_frames=31; limitations=['42.83–43.87 秒的 31 帧只算到切镜前；切镜后近景是否连续，不能确认现场总时长', '问句结束 42.93 秒为音频/听校近似；闭眼起点与句尾重叠约 0.10 秒，不能断言是问完之后的反应', '后期音效与他人的话不属于李艺彤的动作', '不能据此判断她是否谈过恋爱']"
+  },
+  {
+   "id": "quality:E00_pre_question_smile",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E00_pre_question_smile",
+   "evidence": "qok fraction=1.00 in [1020,1027]"
+  },
+  {
+   "id": "quality:E01_short_close",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E01_short_close",
+   "evidence": "qok fraction=1.00 in [1224,1229]"
+  },
+  {
+   "id": "quality:E02_long_close",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E02_long_close",
+   "evidence": "qok fraction=1.00 in [1285,1315]"
+  },
+  {
+   "id": "quality:E03_complex_smile",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E03_complex_smile",
+   "evidence": "qok fraction=1.00 in [1306,1354]"
+  },
+  {
+   "id": "quality:E04_self_description",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E04_self_description",
+   "evidence": "qok fraction=1.00 in [1439,1519]"
+  },
+  {
+   "id": "quality:E05_contrast_laugh",
+   "name": "事件窗口必须有可用的人脸测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E05_contrast_laugh",
+   "evidence": "qok fraction=1.00 in [2359,2411]"
+  },
+  {
+   "id": "split:side_metrics",
+   "name": "左右分屏的指标必须对应各自帧",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E06_compare",
+   "evidence": "left={'blink': 0.6005, 'smile': 0.2046, 'press': 0.1832, 'jaw': 0.0029}; right={'blink': 0.1887, 'smile': 0.847, 'press': 0.0277, 'jaw': 0.125}"
+  },
+  {
+   "id": "timeline:bounds",
+   "name": "时间线块必须落在真实源帧范围内",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "bad=[]"
+  },
+  {
+   "id": "timeline:duration",
+   "name": "测试成片时长应在 20–40 秒",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "duration=20.63s; frames=619"
+  },
+  {
+   "id": "temporal:no_cross_shot_smoothing",
+   "name": "平滑不得跨镜头",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "violations=[]; checked all cuts"
+  },
+  {
+   "id": "replay:derived",
+   "name": "慢放/对照是派生回放，不是新发生的事件",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "replay event_ids=['E03_complex_smile', 'E06_compare', 'closing']"
+  },
+  {
+   "id": "copy:measured_values",
+   "name": "文案中的关键数值必须来自事件测量",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "values={'e00': {'smile_peak': 0.86086}, 'e01': {'close_frames': 6, 'close_duration': 0.2, 'after_smile_peak': 0.21879}, 'e02': {'pre_cut_frames': 31}, 'e03': {'eye_to_smile_lag': 0.7, 'smile_peak': 0.57152, 'press_peak': 0.45494, 'smile_end': 0.04286}, 'e04': {'brief_smile_peak': 0.35746}, 'e05': {'rise_time': 0.2, 'smile_peak': 0.82963, 'jaw_at_apex': 0.12497}, 'cmp': {'left_blink': 0.6005, 'left_smile': 0.2045815, 'left_press': 0.1832436, 'left_jaw': 0.0029493, 'right_blink': 0.1886927, 'right_smile': 0.8470272, 'right_press': 0.0276726, 'right_jaw': 0.124966}}"
+  },
+  {
+   "id": "evidence_strength:E00_pre_question_smile",
+   "name": "明显观感不能主要依赖低质量帧",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E00_pre_question_smile",
+   "evidence": "qok fraction=1.00"
+  },
+  {
+   "id": "evidence_strength:E05_contrast_laugh",
+   "name": "明显观感不能主要依赖低质量帧",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E05_contrast_laugh",
+   "evidence": "qok fraction=1.00"
+  },
+  {
+   "id": "conclusion:no_dating_claim",
+   "name": "不得把这段解读成谈过/没谈过的证明",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": "E04_self_description",
+   "evidence": "短笑仅约 0.3 秒，不能据此判断真实开心 摆手未做自动跟踪；语境依赖人工听校 这段不是对“谈没谈过”的直接回答"
+  },
+  {
+   "id": "video:exists",
+   "name": "测试成片存在",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "path=C:\\Users\\Admin\\Desktop\\codex项目\\卡黄分析\\publish\\V5\\preview\\李艺彤_微表情分析_V5测试版.mp4; size=8628277"
+  },
+  {
+   "id": "video:container",
+   "name": "容器为 MP4",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "mov,mp4,m4a,3gp,3g2,mj2"
+  },
+  {
+   "id": "video:resolution",
+   "name": "画面为 1920×1080",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "1920x1080"
+  },
+  {
+   "id": "video:fps",
+   "name": "帧率为 30 fps",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "30/1"
+  },
+  {
+   "id": "video:codec",
+   "name": "视频为 H.264 / yuv420p",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "h264/yuv420p"
+  },
+  {
+   "id": "video:frames",
+   "name": "视频帧数与 timeline 一致",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "video=619; timeline=619"
+  },
+  {
+   "id": "video:duration",
+   "name": "视频时长与 timeline 一致（±0.05s）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "video=20.633333; timeline=20.6333"
+  },
+  {
+   "id": "audio:exists",
+   "name": "包含 AAC 音轨",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "aac/2ch/48000Hz"
+  },
+  {
+   "id": "audio:duration",
+   "name": "音视频流等长（±0.05s）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "v=20.633333; a=20.633333"
+  },
+  {
+   "id": "video:decode",
+   "name": "整段视频完整解码",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "ok"
+  },
+  {
+   "id": "audio:decode",
+   "name": "整段音频完整解码",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "ok"
+  },
+  {
+   "id": "video:faststart",
+   "name": "moov 前置（faststart）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "moov=36; mdat=-1"
+  },
+  {
+   "id": "video:size",
+   "name": "测试成片文件大小合理（>2MB）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "8628277 bytes"
+  },
+  {
+   "id": "timeline:event_refs",
+   "name": "timeline 引用的事件均存在",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "timeline_event_ids=['E00_pre_question_smile', 'E01_short_close', 'E02_long_close', 'E03_complex_smile', 'E04_self_description', 'E05_contrast_laugh', 'E06_compare', 'closing']"
+  },
+  {
+   "id": "audio:features_rows",
+   "name": "audio_features.csv 每个 30fps 帧一行",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "rows=2700"
+  }
+ ],
+ "summary": {
+  "pass": 44,
+  "warn": 0,
+  "fail": 0
+ },
+ "note": "FER is auxiliary; action metrics are model coefficients ×100, not emotion probabilities; editorial labels are not calibrated classifiers."
+}

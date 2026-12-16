@@ -1,0 +1,41 @@
+# local environment/caches
+.venv/
+tmp/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# large / third-party source media and private working material
+handoff/
+input/*.mp4
+input/*.mov
+input/*.wav
+tmp/**
+!.gitkeep
+
+# full source copies / raw arrays / extracted old work products
+output/20261216_*/
+output/20261217_*/
+output/*/source.mp4
+output/*/annotated.mp4
+output/*/xyz.bin
+output/*/rotation.bin
+
+# old publish artifacts/videos are kept locally, not pushed (GitHub 100MB limit + source-programme rights)
+publish/**
+# ...except the V5 test film (small, self-contained, explicitly requested deliverable)
+!publish/V5/
+!publish/V5/preview/
+!publish/V5/preview/李艺彤_微表情分析_V5测试版.mp4
+
+# legacy fan PDFs/local reference documents
+*.pdf
+
+# stale/incomplete model duplicate; not used and not committed
+models/fer.onnx
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.log
