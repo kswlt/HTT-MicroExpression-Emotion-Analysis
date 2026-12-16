@@ -1,6 +1,6 @@
 # 李艺彤恋综微表情 · V5 证据优先分析
 
-> 仓库名沿用用户给定的 `HTT-MicroExpression-Emotion-Analysis`；本仓库当前主交付是对李艺彤 90 秒恋综素材的 **V5 测试研究**。旧黄婷婷 V1–V3、旧李艺彤 Li90Plus/Li4 成片与脚本均保留，不覆盖、不删除；**V5 不含黄婷婷内容**。
+> 仓库名沿用用户给定的 `HTT-MicroExpression-Emotion-Analysis`；本仓库当前主交付是对李艺彤 90 秒恋综素材的 **V5 测试研究**。旧黄婷婷 V1–V3、旧李艺彤 Li90Plus/Li4 成片与脚本均保留，不覆盖、不删除；**V5 测试片与 V5 分析数据不含黄婷婷内容**（仓库中旧归档仅作保留）。
 
 **在线仓库**：<https://github.com/kswlt/HTT-MicroExpression-Emotion-Analysis>
 
