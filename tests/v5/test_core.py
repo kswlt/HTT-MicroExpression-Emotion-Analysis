@@ -88,7 +88,17 @@ class V5CoreTest(unittest.TestCase):
         self.assertNotIn("喜悦", txt)
         self.assertTrue(any("谈没谈过" in b["copy"].get("l2", "") for b in self.timeline["blocks"]))
 
+    def test_action_bars_do_not_overlap_labels(self):
+        # Regression for a real layout bug: bars started at x=160 while 4-char labels at 29px ran to ~172.
+        from PIL import ImageFont
+        labels = ["嘴角上提", "眼周收紧", "双唇压紧", "闭眼", "下颌张开", "眉间收缩", "左右差异"]
+        f = ImageFont.truetype(self.cfg["typography"]["sans"], self.cfg["typography"]["sizes"]["action_label"])
+        f.set_variation_by_axes([580])
+        label_end = 55 + max(f.getlength(x) for x in labels)
+        bar_start = self.cfg["layout"]["bar_x"][0]
+        self.assertGreaterEqual(bar_start - label_end, 8.0)
+        self.assertGreaterEqual(self.cfg["layout"]["bar_x"][1] - bar_start, 100)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-

@@ -6,7 +6,7 @@
 
 ## 先看 V5
 
-- **测试成片**（20.63 秒，1920×1080，30 fps，H.264/AAC，无解说、原声+回放轻器乐）：[李艺彤_微表情分析_V5测试版.mp4](publish/V5/preview/李艺彤_微表情分析_V5测试版.mp4)
+- **测试成片**（20.63 秒，1920×1080，30 fps，H.264/AAC，无解说、原声+回放轻器乐）：[李艺彤_微表情分析_V5测试版_排版修正.mp4](publish/V5/preview/李艺彤_微表情分析_V5测试版_排版修正.mp4)（动作条与标签列间距已修；旧排版文件因被本机播放器占用，未覆盖）
 - **运行数据与证据**：[output/V5/20261217_0450_li_core/](output/V5/20261217_0450_li_core/)
 - **启动前审计 / 方案**：[docs/v5/V5_INITIAL_AUDIT.md](docs/v5/V5_INITIAL_AUDIT.md)
 - **方法与公式**：[methodology.md](methodology.md)

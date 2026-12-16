@@ -16,7 +16,7 @@
     "r_frame_rate": "30/1",
     "avg_frame_rate": "30/1",
     "duration": "20.633333",
-    "bit_rate": "3144056",
+    "bit_rate": "3145439",
     "nb_frames": "619"
    },
    {
@@ -37,8 +37,8 @@
   "format": {
    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
    "duration": "20.633333",
-   "size": "8628277",
-   "bit_rate": "3345374",
+   "size": "8631844",
+   "bit_rate": "3346757",
    "tags": {
     "title": "李艺彤｜微表情分析 V5 测试版"
    }
@@ -281,7 +281,7 @@
    "name": "测试成片存在",
    "status": "pass",
    "severity": "critical",
-   "evidence": "path=C:\\Users\\Admin\\Desktop\\codex项目\\卡黄分析\\publish\\V5\\preview\\李艺彤_微表情分析_V5测试版.mp4; size=8628277"
+   "evidence": "path=C:\\Users\\Admin\\Desktop\\codex项目\\卡黄分析\\publish\\V5\\preview\\李艺彤_微表情分析_V5测试版_排版修正.mp4; size=8631844"
   },
   {
    "id": "video:container",
@@ -365,7 +365,7 @@
    "name": "测试成片文件大小合理（>2MB）",
    "status": "pass",
    "severity": "critical",
-   "evidence": "8628277 bytes"
+   "evidence": "8631844 bytes"
   },
   {
    "id": "timeline:event_refs",

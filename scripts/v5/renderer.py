@@ -355,7 +355,7 @@ class Renderer:
                     v = int(round(self.scores[i, t] * 1000))
                     v = max(0, min(1000, v))
                     col = bgr(cols[row])
-                    w = max(2, round(150 * v / 1000))
+                    w = max(2, round((L["bar_x"][1] - L["bar_x"][0]) * v / 1000))
                     rad = min(8, w // 2)
                     cv.line(base, (L["bar_x"][0] + rad, y), (L["bar_x"][0] + w - rad, y), col, 2 * rad, cv.LINE_AA)
                     if w < 16:
@@ -372,7 +372,7 @@ class Renderer:
                     raw = abs(float(self.a["asym"][i])) if key == "abs_asym" else float(self.a[key][i])
                     val = int(round(max(0.0, min(1.0, raw)) * 100))
                     col = bgr(cols[row])
-                    w = max(2, round(150 * val / 100))
+                    w = max(2, round((L["bar_x"][1] - L["bar_x"][0]) * val / 100))
                     rad = min(8, w // 2)
                     cv.line(base, (L["bar_x"][0] + rad, y), (L["bar_x"][0] + w - rad, y), col, 2 * rad, cv.LINE_AA)
                     if w < 16:

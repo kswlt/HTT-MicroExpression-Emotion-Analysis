@@ -2,7 +2,7 @@
 
 ## 1. 本轮交付
 
-- **测试成片**：`publish/V5/preview/李艺彤_微表情分析_V5测试版.mp4`（619 帧，20.633 s，1920×1080，30fps，H.264 High + AAC 48k 立体声，faststart）
+- **测试成片**：`publish/V5/preview/李艺彤_微表情分析_V5测试版_排版修正.mp4`（619 帧，20.633 s，1920×1080，30fps，H.264 High + AAC 48k 立体声，faststart；动作条起点 x=186，标签列不再被条填充遮挡）
 - **运行目录**：`output/V5/20261217_0450_li_core/`
 - **代码**：`scripts/v5/`；**配置**：`configs/v5/`；**测试**：`tests/v5/`
 - **文档**：`docs/v5/V5_INITIAL_AUDIT.md`、`methodology.md`、`model_audit.md`、`CHANGELOG_V5.md`、`ACCEPTANCE_V5.md`、`requirements-v5.txt`
@@ -41,7 +41,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `publish/V5/preview/李艺彤_微表情分析_V5测试版.mp4` | 测试成片 |
+| `publish/V5/preview/李艺彤_微表情分析_V5测试版_排版修正.mp4` | 测试成片（当前版本） |
 | `output/.../raw_metrics.csv` | 旧 MediaPipe 原始逐帧指标（逐字节复制） |
 | `output/.../raw_fer_scores.csv` | raw/display 七类 FER（辅助参考） |
 | `output/.../face_quality.csv` | valid/lowq/qok/未入镜/缺测与质量原因 |
@@ -81,7 +81,7 @@
 - 时间线连续、块在源帧范围内、事件引用存在、左右分屏帧 1309/2368 的数值与 `metrics.csv` 一致；
 - 平滑不跨镜头；回放/对照标记为派生；文案数值来自实测；明显观感不依赖低质量帧；不把“谈没谈过”下结论；
 - 必需文件/证据目录、`audio_features.csv` 2700 行；
-- 最终实测：`validation_report.json` 44 项全过，`consistency_checks.json` 28 项全过，tests 8 项全过。
+- 最终实测：`validation_report.json` 44 项全过，`consistency_checks.json` 28 项全过，tests 9 项全过（含动作条/标签列不重叠的排版回归）。
 
 ## 6. 当前技术限制
 
@@ -106,4 +106,3 @@
 - 加自动手部/姿态扩展（需验证遮挡/跟踪），把托下巴、摆手从“人工语境”升级为可测量证据。
 - 把 `storyboard.json` 事件块和 `analysis.json` 窗口外推到完整 90s / 4 分钟；每段先重算基线、事件与一致性，不沿用本轮固定帧号。
 - 可做多视频人物基线迁移，但必须先解决不同节目剪辑/机位/压缩的可比性，不做跨节目直接平均。
-
