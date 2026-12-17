@@ -1,0 +1,325 @@
+{
+ "target": "黄婷婷",
+ "run_id": "20261217_0805_huang",
+ "video": {
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+   {
+    "index": 0,
+    "codec_name": "h264",
+    "profile": "High",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "30/1",
+    "duration": "95.566667",
+    "bit_rate": "2557733",
+    "nb_frames": "2867"
+   },
+   {
+    "index": 1,
+    "codec_name": "aac",
+    "profile": "LC",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "r_frame_rate": "0/0",
+    "duration": "95.566667",
+    "bit_rate": "190084",
+    "nb_frames": "4481"
+   }
+  ],
+  "format": {
+   "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+   "duration": "95.566667",
+   "size": "32930542",
+   "bit_rate": "2756655",
+   "tags": {
+    "title": "黄婷婷微表情细读 V5｜动作与语境"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "files:required",
+   "name": "全部要求的原始/派生数据、审计与证据目录存在",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "missing=[]"
+  },
+  {
+   "id": "timeline:count",
+   "name": "成片 2867 帧 / 95.5667 秒",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "frames=2867; dur=95.566667"
+  },
+  {
+   "id": "timeline:maps",
+   "name": "成片帧全部映射到原片 0–2121，且五段回放保持倍数",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "replay cuts=[(730, 763, 4, 1), (888, 960, 4, 5), (964, 1036, 2, 2), (1191, 1231, 4, 3), (1812, 1887, 2, 4)]"
+  },
+  {
+   "id": "timeline:beats",
+   "name": "71 个短句节点、28 张长卡、从 0 开始",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "beats=71; cards=28; first=0"
+  },
+  {
+   "id": "timeline:cards",
+   "name": "卡片不重叠且每张至少 2.0 秒",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "min card gap=72 frames"
+  },
+  {
+   "id": "copy:two_smiles",
+   "name": "对/也不是的峰、谷、23 帧与卡片数值一致",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "smile 923/940/946=0.9564/0.2901/0.9146; card=右边嘴角：0.956 → 0.290 → 0.915。 两次峰值隔 23 帧（0.77 秒）；FER 参考几乎没动。"
+  },
+  {
+   "id": "fer:two_smiles_not_primary",
+   "name": "两张卡片与数据把 FER 当参考，保留“对/也不是”的动作差",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "923 headline=嘴角收了，FER 参考几乎没动"
+  },
+  {
+   "id": "measure:long_close_9",
+   "name": "1204–1212 共 9 帧 raw eyeBlink≈0.70–0.82，嘴角≈0",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "blink min=0.6996; max=0.8209; smile max=0.00025"
+  },
+  {
+   "id": "fer:neutral_vs_editorial",
+   "name": "FER 中性 99.64% 与“紧绷/为难”读感不同，事件保留 fer_conflict",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "fer_neutral=99.64"
+  },
+  {
+   "id": "copy:neutral_ref",
+   "name": "1211 卡片明确 FER 参考中性，动作上闭眼、嘴角平",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "FER 参考说中性，声音里却有分量"
+  },
+  {
+   "id": "split:closes",
+   "name": "H05 左右分屏精确对应 921/1204 帧",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "{'left_921': {'blink': 0.7166, 'ear': 0.0408, 'smile': 0.9496, 'fer_happy_pct': 99.81}, 'right_1204': {'blink': 0.7933, 'ear': 0.0266, 'smile': 0.0, 'fer_neutral_pct': 99.64}}"
+  },
+  {
+   "id": "label:H01",
+   "name": "H01 明显笑意有 0.956 峰值",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "明显笑意（笑到闭眼） / 0.9564"
+  },
+  {
+   "id": "label:H02",
+   "name": "H02 明显笑意有 0.915 峰值",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "明显笑意（笑开） / 0.91458"
+  },
+  {
+   "id": "fer:disgust_outlier",
+   "name": "1158/1454 高厌恶 FER 是 qok 帧，但被标为负例/冲突",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "61.44 / 60.07"
+  },
+  {
+   "id": "quality:paper_smile",
+   "name": "697 帧 raw smile 0.657 但 qok=False，不进入主证据",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "qok=False; facePx=40.2"
+  },
+  {
+   "id": "copy:2db_corrected",
+   "name": "1491 卡片不再写约 2 分贝，改为按 V3 音轨重测约 1.2 dB",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "她摆着手拖长音。后一句按 V3 音轨 RMS 低约 1.2 dB。"
+  },
+  {
+   "id": "replay:derived",
+   "name": "回放/并排为派生对照，不是新事件",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "derived=['H01_dui_smile', 'H02_yeshi_smile', 'H04_long_close']"
+  },
+  {
+   "id": "temporal:no_cross_shot",
+   "name": "同镜头平滑不跨镜（逐切点重算）",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "violations=0"
+  },
+  {
+   "id": "quality:film_rows",
+   "name": "成片仅语境/低质量行如实计数（不插值）",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "off_camera rows=464; lowq rows=418; source valid=1527; qok=1195"
+  },
+  {
+   "id": "copy:no_old_fer_primary",
+   "name": "旧版两张 FER 主位文案已替换",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "bad=[]"
+  },
+  {
+   "id": "copy:narrative_retained",
+   "name": "V3 已验收的 71 短句 / 28 长卡叙事保留（两张 FER 主位卡改写）",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "28 cards; 71 beats"
+  },
+  {
+   "id": "boundary:no_private_claim",
+   "name": "不推断真实开心/恋爱/说谎；局限保留",
+   "status": "pass",
+   "severity": "critical",
+   "related_event": null,
+   "evidence": "H01 limitations retained"
+  },
+  {
+   "id": "video:exists",
+   "name": "成片存在",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "C:\\Users\\Admin\\Desktop\\codex项目\\卡黄分析\\publish\\V5_Huang\\黄婷婷_表情细读_V5.mp4; bytes=32930542"
+  },
+  {
+   "id": "video:container",
+   "name": "MP4 容器",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "mov,mp4,m4a,3gp,3g2,mj2"
+  },
+  {
+   "id": "video:resolution",
+   "name": "1920×1080",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "1920x1080"
+  },
+  {
+   "id": "video:fps",
+   "name": "30 fps",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "30/1"
+  },
+  {
+   "id": "video:codec",
+   "name": "H.264 / yuv420p",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "h264/yuv420p"
+  },
+  {
+   "id": "video:frames",
+   "name": "2867 帧，与 timeline 一致",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "2867 vs 2867"
+  },
+  {
+   "id": "video:duration",
+   "name": "95.5667 秒（±0.05）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "95.566667 vs 95.566667"
+  },
+  {
+   "id": "audio:codec",
+   "name": "AAC 立体声 48k",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "aac/2ch/48000"
+  },
+  {
+   "id": "audio:duration",
+   "name": "音视频等长（±0.05）",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "v=95.566667; a=95.566667"
+  },
+  {
+   "id": "video:decode",
+   "name": "整段视频完整解码",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "ok"
+  },
+  {
+   "id": "audio:decode",
+   "name": "整段音频完整解码",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "ok"
+  },
+  {
+   "id": "video:faststart",
+   "name": "moov 前置",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "moov=36; mdat=-1"
+  },
+  {
+   "id": "video:size",
+   "name": "文件大小 > 10MB",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "32930542"
+  },
+  {
+   "id": "audio:features_rows",
+   "name": "audio_features.csv 2122 行 × 30fps",
+   "status": "pass",
+   "severity": "critical",
+   "evidence": "rows=2122"
+  }
+ ],
+ "summary": {
+  "pass": 36,
+  "warn": 0,
+  "fail": 0
+ },
+ "note": "V5 Huang: action-first left panel; FER auxiliary; editorial readings retained from V3 with two FER-primary cards rewritten; audio is the accepted V3 mix; source audio analysis is activity-only."
+}

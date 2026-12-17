@@ -1,0 +1,18 @@
+{
+  "fps": 30,
+  "codec": "libx264",
+  "crf": 17,
+  "preset": "medium",
+  "pix_fmt": "yuv420p",
+  "audio_codec": "aac",
+  "audio_bitrate": "192k",
+  "faststart": true,
+  "fade_in_frames": 8,
+  "fade_out_frames": 18,
+  "action_mode": "hybrid",
+  "video_name": "黄婷婷_表情细读_V5.mp4",
+  "slow_motion_rate": 4,
+  "bridge_audio": false,
+  "audio_note": "reuse the accepted V3 original+instrumental mix; new film uses the same 2867-frame cut"
+}
+

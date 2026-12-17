@@ -1,0 +1,374 @@
+{
+ "schema": "v5-huang-model-audit-1",
+ "target": "黄婷婷",
+ "generated_by": "scripts/v5_huang/model_audit.py",
+ "models": {
+  "fer": "OpenCV Zoo FER Progressive Teacher / MobileFaceNet 2022july",
+  "classes": [
+   "angry",
+   "disgust",
+   "fearful",
+   "happy",
+   "neutral",
+   "sad",
+   "surprised"
+  ],
+  "files": {
+   "fer_v3": {
+    "size": 4791892,
+    "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+    "expected": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+    "ok": true
+   },
+   "fer_onnx": {
+    "size": 4101977,
+    "sha256": "4162b2e08179251aaf10c7b9a40014bc6cf2acadecbbe904eb7daa33eae5944f",
+    "is_prefix_of_fer_v3": true,
+    "missing_bytes": 689915,
+    "used": false
+   },
+   "face_landmarker": {
+    "size": 3758596,
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+   }
+  },
+  "note": "same model as V5 Li audit; independent recompute on Huang frames; fer.onnx is a truncated prefix and unused"
+ },
+ "quality": {
+  "source_frames": 2122,
+  "valid": 1527,
+  "qok": 1195,
+  "lowq": 332,
+  "off_camera": 589,
+  "missing_in_target": 6,
+  "facePx_median_valid": 79.84,
+  "yaw_median_valid": -30.48,
+  "film_rows": {
+   "off_camera_or_no_target": 464,
+   "lowq": 418,
+   "missing_in_target": 6
+  },
+  "qok_rule": "facePx>=60 and |yaw|<=40"
+ },
+ "class_distribution_valid": {
+  "angry": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "disgust": {
+   "n": 25,
+   "pct": 1.6
+  },
+  "fearful": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "happy": {
+   "n": 110,
+   "pct": 7.2
+  },
+  "neutral": {
+   "n": 1341,
+   "pct": 87.8
+  },
+  "sad": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "surprised": {
+   "n": 51,
+   "pct": 3.3
+  }
+ },
+ "classifier_checks": {
+  "softmax_once": true,
+  "raw_logit_sums": [
+   0.548,
+   0.089,
+   0.596,
+   -0.853,
+   -1.034,
+   -0.863,
+   -0.873,
+   -0.487,
+   -0.978,
+   0.21,
+   0.641
+  ],
+  "max_raw_happy_diff_pp": 0.0,
+  "max_raw_disgust_diff_pp": 0.0
+ },
+ "tested_frames": [
+  {
+   "frame": 923,
+   "time_s": 30.7667,
+   "facePx": 101.9,
+   "yaw": 1.8,
+   "qok": true,
+   "raw_logit_sum": 0.548,
+   "independent_happy_pct": 99.91,
+   "cached_raw_happy_pct": 99.91,
+   "cached_display_happy_pct": 99.91811,
+   "independent_disgust_pct": 0.003,
+   "cached_raw_disgust_pct": 0.00302,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.9564,
+   "blink": 0.4895,
+   "jaw": 0.0547,
+   "press": 0.1317,
+   "browDown": 0.0179
+  },
+  {
+   "frame": 940,
+   "time_s": 31.3333,
+   "facePx": 98.4,
+   "yaw": -5.9,
+   "qok": true,
+   "raw_logit_sum": 0.089,
+   "independent_happy_pct": 99.934,
+   "cached_raw_happy_pct": 99.93399,
+   "cached_display_happy_pct": 99.94841,
+   "independent_disgust_pct": 0.014,
+   "cached_raw_disgust_pct": 0.01427,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.2901,
+   "blink": 0.2954,
+   "jaw": 0.0081,
+   "press": 0.0379,
+   "browDown": 0.0248
+  },
+  {
+   "frame": 946,
+   "time_s": 31.5333,
+   "facePx": 96.0,
+   "yaw": -9.1,
+   "qok": true,
+   "raw_logit_sum": 0.596,
+   "independent_happy_pct": 99.999,
+   "cached_raw_happy_pct": 99.99937,
+   "cached_display_happy_pct": 99.99784,
+   "independent_disgust_pct": 0.0,
+   "cached_raw_disgust_pct": 0.00012,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.9146,
+   "blink": 0.269,
+   "jaw": 0.2225,
+   "press": 0.04,
+   "browDown": 0.0738
+  },
+  {
+   "frame": 1204,
+   "time_s": 40.1333,
+   "facePx": 103.4,
+   "yaw": -14.6,
+   "qok": true,
+   "raw_logit_sum": -0.853,
+   "independent_happy_pct": 0.0,
+   "cached_raw_happy_pct": 0.00012,
+   "cached_display_happy_pct": 0.00367,
+   "independent_disgust_pct": 0.094,
+   "cached_raw_disgust_pct": 0.09379,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0,
+   "blink": 0.7933,
+   "jaw": 0.0016,
+   "press": 0.0053,
+   "browDown": 0.0097
+  },
+  {
+   "frame": 1206,
+   "time_s": 40.2,
+   "facePx": 97.4,
+   "yaw": -17.9,
+   "qok": true,
+   "raw_logit_sum": -1.034,
+   "independent_happy_pct": 0.0,
+   "cached_raw_happy_pct": 2e-05,
+   "cached_display_happy_pct": 0.00053,
+   "independent_disgust_pct": 0.057,
+   "cached_raw_disgust_pct": 0.05691,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0001,
+   "blink": 0.8209,
+   "jaw": 0.0007,
+   "press": 0.0096,
+   "browDown": 0.0026
+  },
+  {
+   "frame": 1212,
+   "time_s": 40.4,
+   "facePx": 96.7,
+   "yaw": -22.1,
+   "qok": true,
+   "raw_logit_sum": -0.863,
+   "independent_happy_pct": 0.0,
+   "cached_raw_happy_pct": 0.00034,
+   "cached_display_happy_pct": 0.12721,
+   "independent_disgust_pct": 0.137,
+   "cached_raw_disgust_pct": 0.13721,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0,
+   "blink": 0.6996,
+   "jaw": 0.0006,
+   "press": 0.0168,
+   "browDown": 0.0076
+  },
+  {
+   "frame": 1158,
+   "time_s": 38.6,
+   "facePx": 97.5,
+   "yaw": -17.8,
+   "qok": true,
+   "raw_logit_sum": -0.873,
+   "independent_happy_pct": 0.054,
+   "cached_raw_happy_pct": 0.05426,
+   "cached_display_happy_pct": 0.04968,
+   "independent_disgust_pct": 68.119,
+   "cached_raw_disgust_pct": 68.11856,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0003,
+   "blink": 0.039,
+   "jaw": 0.0381,
+   "press": 0.0126,
+   "browDown": 0.0638
+  },
+  {
+   "frame": 1454,
+   "time_s": 48.4667,
+   "facePx": 94.6,
+   "yaw": -3.7,
+   "qok": true,
+   "raw_logit_sum": -0.487,
+   "independent_happy_pct": 0.05,
+   "cached_raw_happy_pct": 0.04982,
+   "cached_display_happy_pct": 0.05596,
+   "independent_disgust_pct": 80.549,
+   "cached_raw_disgust_pct": 80.54898,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0002,
+   "blink": 0.0163,
+   "jaw": 0.0138,
+   "press": 0.0052,
+   "browDown": 0.0072
+  },
+  {
+   "frame": 1722,
+   "time_s": 57.4,
+   "facePx": 68.5,
+   "yaw": -39.7,
+   "qok": true,
+   "raw_logit_sum": -0.978,
+   "independent_happy_pct": 0.042,
+   "cached_raw_happy_pct": 0.04238,
+   "cached_display_happy_pct": 0.04377,
+   "independent_disgust_pct": 4.588,
+   "cached_raw_disgust_pct": 4.58755,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.0026,
+   "blink": 0.1287,
+   "jaw": 0.0003,
+   "press": 0.0426,
+   "browDown": 0.006
+  },
+  {
+   "frame": 697,
+   "time_s": 23.2333,
+   "facePx": 40.2,
+   "yaw": -53.3,
+   "qok": false,
+   "raw_logit_sum": 0.21,
+   "independent_happy_pct": 99.856,
+   "cached_raw_happy_pct": 99.85589,
+   "cached_display_happy_pct": 99.73293,
+   "independent_disgust_pct": 0.07,
+   "cached_raw_disgust_pct": 0.07025,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.6567,
+   "blink": 0.2104,
+   "jaw": 0.0018,
+   "press": 0.0277,
+   "browDown": 0.0177
+  },
+  {
+   "frame": 921,
+   "time_s": 30.7,
+   "facePx": 103.2,
+   "yaw": -1.4,
+   "qok": true,
+   "raw_logit_sum": 0.641,
+   "independent_happy_pct": 99.857,
+   "cached_raw_happy_pct": 99.85718,
+   "cached_display_happy_pct": 99.81045,
+   "independent_disgust_pct": 0.004,
+   "cached_raw_disgust_pct": 0.004,
+   "raw_happy_diff_pp": 0.0,
+   "raw_disgust_diff_pp": 0.0,
+   "smile": 0.9496,
+   "blink": 0.7166,
+   "jaw": 0.0436,
+   "press": 0.0867,
+   "browDown": 0.0064
+  }
+ ],
+ "mediapipe_channels": {
+  "cheek": {
+   "max": 7.3e-06,
+   "nonzero_gt_0.01": 0
+  },
+  "cheekSquintLeft": {
+   "max": 1.12e-05,
+   "nonzero_gt_0.01": 0
+  },
+  "cheekSquintRight": {
+   "max": 7.7e-06,
+   "nonzero_gt_0.01": 0
+  },
+  "noseSneerLeft": {
+   "max": 9.89e-05,
+   "nonzero_gt_0.01": 0
+  },
+  "noseSneerRight": {
+   "max": 1.35e-05,
+   "nonzero_gt_0.01": 0
+  },
+  "_neutral": {
+   "max": 2.76e-05,
+   "nonzero_gt_0.01": 0
+  }
+ },
+ "fer_action_conflicts": {
+  "dui_yeshi": "923/940/946 raw happy 99.9-100%; smile .956/.290/.915: FER flat while action shows a trough; FER cannot describe the '收口'",
+  "bulianxi": "1204/1206/1212 FER neutral ~99.6%; raw eyeBlink .70-.82, smile 0, EAR .016-.060, audio/hand context '不联系了'; neutral high does not rule out difficulty",
+  "disgust_1158": "FER disgust 61.44% display / 68.12% raw; smile .000, browDown .064, press .013; qok facePx 97.5 yaw -17.8",
+  "disgust_1454": "FER disgust 60.07% display / 80.55% raw; smile .000, browDown .007, press .005; qok facePx 94.6 yaw -3.7",
+  "lowq_697": "raw smile .657 but facePx<60 -> qok False; V3 hides values; V5 keeps it out of primary evidence"
+ },
+ "findings": {
+  "A_implementation": [
+   "fer_v3.onnx 完整 (SHA 匹配)；fer.onnx 是前 4,101,977 字节的前缀，缺 689,915 字节，解析失败且未被旧脚本使用。",
+   "对齐/模板/RGB/127.5 归一化/镜像平均/单次 softmax/同镜头平滑与旧 V5 Li 审计一致；独立重算 Huang 关键帧 raw happy 最大差见 classifier_checks（<0.1pp）。",
+   "低质量帧未被当成 0：valid=1527, lowq=332, off=589（源片）；FER CSV 无效为空。"
+  ],
+  "B_model_limits": [
+   "7 类整脸外观分类，饱和且未校准；FER 在 923/940/946 几乎不变但动作有 0.29 的谷。",
+   "FER 对 1158/1454 给厌恶 60%+，但动作没有强压唇/皱眉、语境是旧关系与决定；提示口型/嘴部外观偏移。",
+   "cheekSquint/noseSneer 等为地板值，不能确认 AU6/AU9。"
+  ],
+  "C_old_editing": [
+   "V3 把 FER 七类分布主位，且两张阅读卡以 FER 分差/中性为主语；V5 左侧改动作指标、FER 小字，并改写 923/1211 两张卡。",
+   "V3 '约 2 分贝' 在 V3 音轨重测约 1.2 dB；V5 已改为 1.2 dB。",
+   "V3 其他叙事/短句/长卡保留，仅作编辑读解，不是模型输出。"
+  ]
+ },
+ "new_models": "No new AU model installed/tested. OpenFace/Py-Feat/LibreFace/HSEmotion still not benchmarked; not claimed more accurate. V5 remains MediaPipe action/geometry primary + FER auxiliary."
+}

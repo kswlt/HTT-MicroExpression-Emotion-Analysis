@@ -1,0 +1,251 @@
+{
+ "schema": "v5-huang-audio-1",
+ "generated_by": "scripts/v5_huang/audio_analysis.py",
+ "target": "黄婷婷",
+ "source": {
+  "video": "output/20261216_094929_42985851554-1-192/source.mp4",
+  "duration_s": 70.733,
+  "frames": 2122,
+  "sample_rate": 48000,
+  "channels": "mono (ffmpeg downmix)"
+ },
+ "film_audio": {
+  "source": "publish/V3/黄婷婷_表情细读_V3.mp4",
+  "note": "成片沿用 V3 已验收的原声+慢放器乐混音；未重新混音；本文件分析的是原片音轨，不是带器乐的成片音轨。"
+ },
+ "methods": {
+  "frame_samples": 1600,
+  "rms": "20log10(RMS/1.0); PCM16 normalized",
+  "vad": "3-frame median RMS > -42 dBFS; tiny blips removed; activity gate not speaker/emotion",
+  "f0": "autocorrelation 70–400 Hz; only VAD+voiced frames; 70/400 boundaries may be missed; no jitter/shimmer",
+  "spectral": "Hann-window FFT centroid/flatness, ZCR"
+ },
+ "quick_facts": {
+  "active_frames": 2091,
+  "total_frames": 2122,
+  "active_ratio": 0.9854,
+  "speech_segments": 4,
+  "pause_segments_ge_0.133s": 2,
+  "complete_pauses_inside_speech": [
+   {
+    "start_frame": 988,
+    "end_frame": 1001,
+    "start_s": 32.933,
+    "end_s": 33.4,
+    "duration_s": 0.467,
+    "shot": 7
+   },
+   {
+    "start_frame": 1030,
+    "end_frame": 1044,
+    "start_s": 34.333,
+    "end_s": 34.833,
+    "duration_s": 0.5,
+    "shot": 7
+   }
+  ],
+  "rms_db_all": {
+   "median": -20.17,
+   "p10": -33.39,
+   "p90": -9.82,
+   "min": -48.11,
+   "max": -5.89
+  },
+  "rms_db_vad": {
+   "median": -20.0,
+   "p10": -32.58,
+   "p90": -9.76
+  },
+  "f0_voiced_frames": 1594,
+  "f0_median_hz": 200.0,
+  "f0_p10_p90_hz": [
+   88.44,
+   400.0
+  ]
+ },
+ "speech_segments": [
+  {
+   "start_frame": 0,
+   "end_frame": 958,
+   "start_s": 0.0,
+   "end_s": 31.967,
+   "shot": 0
+  },
+  {
+   "start_frame": 961,
+   "end_frame": 987,
+   "start_s": 32.033,
+   "end_s": 32.933,
+   "shot": 7
+  },
+  {
+   "start_frame": 1002,
+   "end_frame": 1029,
+   "start_s": 33.4,
+   "end_s": 34.333,
+   "shot": 7
+  },
+  {
+   "start_frame": 1045,
+   "end_frame": 2121,
+   "start_s": 34.833,
+   "end_s": 70.733,
+   "shot": 7
+  }
+ ],
+ "pauses": [
+  {
+   "start_frame": 988,
+   "end_frame": 1001,
+   "start_s": 32.933,
+   "end_s": 33.4,
+   "duration_s": 0.467,
+   "shot": 7
+  },
+  {
+   "start_frame": 1030,
+   "end_frame": 1044,
+   "start_s": 34.333,
+   "end_s": 34.833,
+   "duration_s": 0.5,
+   "shot": 7
+  }
+ ],
+ "window_checks": {
+  "dui_yeshi": {
+   "source_frames": [
+    888,
+    960
+   ],
+   "source_s": [
+    29.6,
+    32.0
+   ],
+   "active_frames": 71,
+   "active_ratio": 0.986,
+   "pause_segments": [],
+   "rms_db_median": -19.26,
+   "rms_db_active_median": -19.17,
+   "f0_voiced_frames": 51
+  },
+  "long_close_bulianxi": {
+   "source_frames": [
+    1180,
+    1230
+   ],
+   "source_s": [
+    39.33,
+    41.0
+   ],
+   "active_frames": 50,
+   "active_ratio": 1.0,
+   "pause_segments": [],
+   "rms_db_median": -18.1,
+   "rms_db_active_median": -18.1,
+   "f0_voiced_frames": 39
+  },
+  "wobizhi": {
+   "source_frames": [
+    960,
+    1056
+   ],
+   "source_s": [
+    32.0,
+    35.2
+   ],
+   "active_frames": 66,
+   "active_ratio": 0.688,
+   "pause_segments": [
+    {
+     "start_frame": 988,
+     "end_frame": 1001,
+     "start_s": 32.933,
+     "end_s": 33.4,
+     "duration_s": 0.467,
+     "shot": 7
+    },
+    {
+     "start_frame": 1030,
+     "end_frame": 1044,
+     "start_s": 34.333,
+     "end_s": 34.833,
+     "duration_s": 0.5,
+     "shot": 7
+    }
+   ],
+   "rms_db_median": -17.87,
+   "rms_db_active_median": -14.05,
+   "f0_voiced_frames": 54
+  },
+  "suanleba": {
+   "source_frames": [
+    1440,
+    1550
+   ],
+   "source_s": [
+    48.0,
+    51.67
+   ],
+   "active_frames": 110,
+   "active_ratio": 1.0,
+   "pause_segments": [],
+   "rms_db_median": -20.3,
+   "rms_db_active_median": -20.3,
+   "f0_voiced_frames": 91
+  },
+  "bieren": {
+   "source_frames": [
+    1800,
+    1890
+   ],
+   "source_s": [
+    60.0,
+    63.0
+   ],
+   "active_frames": 90,
+   "active_ratio": 1.0,
+   "pause_segments": [],
+   "rms_db_median": -18.8,
+   "rms_db_active_median": -18.8,
+   "f0_voiced_frames": 68
+  },
+  "disgust_1158": {
+   "source_frames": [
+    1140,
+    1180
+   ],
+   "source_s": [
+    38.0,
+    39.33
+   ],
+   "active_frames": 40,
+   "active_ratio": 1.0,
+   "pause_segments": [],
+   "rms_db_median": -17.87,
+   "rms_db_active_median": -17.87,
+   "f0_voiced_frames": 36
+  },
+  "disgust_1454": {
+   "source_frames": [
+    1440,
+    1470
+   ],
+   "source_s": [
+    48.0,
+    49.0
+   ],
+   "active_frames": 30,
+   "active_ratio": 1.0,
+   "pause_segments": [],
+   "rms_db_median": -15.99,
+   "rms_db_active_median": -15.99,
+   "f0_voiced_frames": 27
+  }
+ },
+ "limitations": [
+  "无 ASR、无声纹/自动说话人分离；VAD 是能量活动门，会把人声、音乐、笑声、现场音效一起标为活动；不能按活动判定谁在说话或情绪。",
+  "F0 为混合说话人（张泉灵/苏醒/黄婷婷/现场），不是黄婷婷个人音高基线；70–400Hz 外/弱音/气声可能缺失；未做 jitter/shimmer。",
+  "原片 70.74s 与 V3 成片 95.57s 不同；成片含 5 段慢放器乐，不能把成片音轨当作原声停顿或说话人证据。",
+  "台词语速、停顿与标点来自 V3 原字幕/前轮听校；词级边界为 approximate，未本轮逐词听审。"
+ ]
+}

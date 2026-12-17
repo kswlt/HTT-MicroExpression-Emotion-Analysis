@@ -1,10 +1,17 @@
-# 李艺彤恋综微表情 · V5 证据优先分析
+# 卡黄分析 · V5 证据优先读片（李艺彤 / 黄婷婷）
 
-> 仓库名沿用用户给定的 `HTT-MicroExpression-Emotion-Analysis`；本仓库当前主交付是对李艺彤 90 秒恋综素材的 **V5 测试研究**。旧黄婷婷 V1–V3、旧李艺彤 Li90Plus/Li4 成片与脚本均保留，不覆盖、不删除；**V5 测试片与 V5 分析数据不含黄婷婷内容**（仓库中旧归档仅作保留）。
+> 仓库名沿用用户给定的 `HTT-MicroExpression-Emotion-Analysis`。目前有两条 V5 交付：**李艺彤 20.63 秒测试片**与**黄婷婷 95.57 秒 V3 短片的 V5 重做**。旧黄婷婷 V1–V3、旧李艺彤 Li90Plus/Li4 成片与脚本均保留，不覆盖、不删除；新的 V5 黄婷婷片按用户要求重做同一 95.57 秒剪辑，旧 V3 仍在 `publish/V3/`。V5 李艺彤分析与成片不含黄婷婷内容。
 
 **在线仓库**：<https://github.com/kswlt/HTT-MicroExpression-Emotion-Analysis>
 
-## 先看 V5
+## 黄婷婷 95.57 秒短片 · V5 重做（最新）
+
+- **V5 成片**（2867 帧 / 95.5667 秒 / 1920×1080 / 30 fps / H.264 High + AAC 48k 立体声 / 32.9 MB）：[黄婷婷_表情细读_V5.mp4](publish/V5_Huang/黄婷婷_表情细读_V5.mp4)
+- **总览**：[HUANG_V5.md](HUANG_V5.md) · **方法**：[docs/v5_huang/METHODOLOGY_HUANG.md](docs/v5_huang/METHODOLOGY_HUANG.md) · **验收**：[docs/v5_huang/ACCEPTANCE_HUANG.md](docs/v5_huang/ACCEPTANCE_HUANG.md)
+- **审计/数据**：[model_audit_huang.md](model_audit_huang.md) · [output/V5_Huang/20261217_0805_huang/](output/V5_Huang/20261217_0805_huang/) · [validation_report.json](output/V5_Huang/20261217_0805_huang/validation_report.json)（36/36）· [consistency_checks.json](output/V5_Huang/20261217_0805_huang/consistency_checks.json)（21/21）
+- 沿用旧 V3 的同一 2867 帧剪辑、5 段回放、71 短句/28 长卡叙事与已验收原声+器乐混音；**左侧改 7 条动作指标、FER 降为小字参考**。两张 FER 主位卡改写：923 帧“嘴角收了，FER 参考几乎没动”（0.956→0.290→0.915，23 帧/0.77 秒）；1211 帧“FER 参考说中性，声音里却有分量”。旧“后一句低约 2 分贝”按 V3 音轨重测为约 **1.2 dB** 并已改。旧 V3 成片保留未覆盖。
+
+## 先看李艺彤 V5
 
 - **测试成片**（20.63 秒，1920×1080，30 fps，H.264/AAC，无解说、原声+回放轻器乐）：[李艺彤_微表情分析_V5测试版_排版修正.mp4](publish/V5/preview/李艺彤_微表情分析_V5测试版_排版修正.mp4)（动作条与标签列间距已修；旧排版文件因被本机播放器占用，未覆盖）
 - **运行数据与证据**：[output/V5/20261217_0450_li_core/](output/V5/20261217_0450_li_core/)

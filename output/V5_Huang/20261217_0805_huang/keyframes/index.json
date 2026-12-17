@@ -1,0 +1,409 @@
+{
+ "H03_two_smiles": [
+  {
+   "stage": "dui_peak",
+   "frame": 923,
+   "time_s": 30.7667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H03_two_smiles_dui_peak_0923.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "trough",
+   "frame": 940,
+   "time_s": 31.3333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H03_two_smiles_trough_0940.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "yeshi_peak",
+   "frame": 946,
+   "time_s": 31.5333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H03_two_smiles_yeshi_peak_0946.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H05_compare_closes": [
+  {
+   "stage": "dui_921",
+   "frame": 921,
+   "time_s": 30.7,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H05_compare_closes_dui_921_0921.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "bulianxi_1204",
+   "frame": 1204,
+   "time_s": 40.1333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H05_compare_closes_bulianxi_1204_1204.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "close_1212",
+   "frame": 1212,
+   "time_s": 40.4,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H05_compare_closes_close_1212_1212.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H04_long_close": [
+  {
+   "stage": "pre",
+   "frame": 1197,
+   "time_s": 39.9,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H04_long_close_pre_1197.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1204,
+   "time_s": 40.1333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H04_long_close_onset_1204.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1206,
+   "time_s": 40.2,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H04_long_close_apex_1206.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1212,
+   "time_s": 40.4,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H04_long_close_end_1212.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1219,
+   "time_s": 40.6333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H04_long_close_after_1219.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H01_dui_smile": [
+  {
+   "stage": "pre",
+   "frame": 909,
+   "time_s": 30.3,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H01_dui_smile_pre_0909.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 916,
+   "time_s": 30.5333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H01_dui_smile_onset_0916.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 923,
+   "time_s": 30.7667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H01_dui_smile_apex_0923.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 939,
+   "time_s": 31.3,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H01_dui_smile_end_0939.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 946,
+   "time_s": 31.5333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H01_dui_smile_after_0946.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H02_yeshi_smile": [
+  {
+   "stage": "pre",
+   "frame": 933,
+   "time_s": 31.1,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H02_yeshi_smile_pre_0933.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 940,
+   "time_s": 31.3333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H02_yeshi_smile_onset_0940.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 946,
+   "time_s": 31.5333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H02_yeshi_smile_apex_0946.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 957,
+   "time_s": 31.9,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H02_yeshi_smile_end_0957.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 964,
+   "time_s": 32.1333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H02_yeshi_smile_after_0964.jpg",
+   "shot": 7,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H09_fer_disgust": [
+  {
+   "stage": "fer_1158",
+   "frame": 1158,
+   "time_s": 38.6,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H09_fer_disgust_fer_1158_1158.jpg",
+   "shot": 8,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "fer_1454",
+   "frame": 1454,
+   "time_s": 48.4667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H09_fer_disgust_fer_1454_1454.jpg",
+   "shot": 9,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H06_wobizhi_pause": [
+  {
+   "stage": "pre",
+   "frame": 953,
+   "time_s": 31.7667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H06_wobizhi_pause_pre_0953.jpg",
+   "shot": 6,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 960,
+   "time_s": 32.0,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H06_wobizhi_pause_onset_0960.jpg",
+   "shot": 7,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1002,
+   "time_s": 33.4,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H06_wobizhi_pause_apex_1002.jpg",
+   "shot": 7,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1036,
+   "time_s": 34.5333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H06_wobizhi_pause_end_1036.jpg",
+   "shot": 7,
+   "valid": true,
+   "qok": false
+  },
+  {
+   "stage": "after",
+   "frame": 1043,
+   "time_s": 34.7667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H06_wobizhi_pause_after_1043.jpg",
+   "shot": 7,
+   "valid": true,
+   "qok": false
+  }
+ ],
+ "H07_suanleba": [
+  {
+   "stage": "pre",
+   "frame": 1477,
+   "time_s": 49.2333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H07_suanleba_pre_1477.jpg",
+   "shot": 9,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1484,
+   "time_s": 49.4667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H07_suanleba_onset_1484.jpg",
+   "shot": 9,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1491,
+   "time_s": 49.7,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H07_suanleba_apex_1491.jpg",
+   "shot": 9,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1542,
+   "time_s": 51.4,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H07_suanleba_end_1542.jpg",
+   "shot": -1,
+   "valid": false,
+   "qok": false
+  },
+  {
+   "stage": "after",
+   "frame": 1549,
+   "time_s": 51.6333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H07_suanleba_after_1549.jpg",
+   "shot": -1,
+   "valid": false,
+   "qok": false
+  }
+ ],
+ "H08_bieren": [
+  {
+   "stage": "pre",
+   "frame": 1805,
+   "time_s": 60.1667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H08_bieren_pre_1805.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "onset",
+   "frame": 1812,
+   "time_s": 60.4,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H08_bieren_onset_1812.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 1832,
+   "time_s": 61.0667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H08_bieren_apex_1832.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "end",
+   "frame": 1887,
+   "time_s": 62.9,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H08_bieren_end_1887.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "after",
+   "frame": 1894,
+   "time_s": 63.1333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H08_bieren_after_1894.jpg",
+   "shot": 10,
+   "valid": true,
+   "qok": true
+  }
+ ],
+ "H10_paper_smile_lowq": [
+  {
+   "stage": "pre",
+   "frame": 688,
+   "time_s": 22.9333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H10_paper_smile_lowq_pre_0688.jpg",
+   "shot": 4,
+   "valid": true,
+   "qok": false
+  },
+  {
+   "stage": "onset",
+   "frame": 695,
+   "time_s": 23.1667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H10_paper_smile_lowq_onset_0695.jpg",
+   "shot": 4,
+   "valid": true,
+   "qok": true
+  },
+  {
+   "stage": "apex",
+   "frame": 697,
+   "time_s": 23.2333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H10_paper_smile_lowq_apex_0697.jpg",
+   "shot": 4,
+   "valid": true,
+   "qok": false
+  },
+  {
+   "stage": "end",
+   "frame": 703,
+   "time_s": 23.4333,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H10_paper_smile_lowq_end_0703.jpg",
+   "shot": 4,
+   "valid": true,
+   "qok": false
+  },
+  {
+   "stage": "after",
+   "frame": 710,
+   "time_s": 23.6667,
+   "file": "output/V5_Huang/20261217_0805_huang/keyframes/H10_paper_smile_lowq_after_0710.jpg",
+   "shot": 4,
+   "valid": true,
+   "qok": false
+  }
+ ]
+}

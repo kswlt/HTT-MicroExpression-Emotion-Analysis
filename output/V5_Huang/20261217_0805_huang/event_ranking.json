@@ -1,0 +1,62 @@
+[
+ {
+  "rank": 1,
+  "event_id": "H03_two_smiles",
+  "importance_score": 0.94,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 2,
+  "event_id": "H05_compare_closes",
+  "importance_score": 0.92,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 3,
+  "event_id": "H04_long_close",
+  "importance_score": 0.9,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 4,
+  "event_id": "H01_dui_smile",
+  "importance_score": 0.88,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 5,
+  "event_id": "H02_yeshi_smile",
+  "importance_score": 0.86,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 6,
+  "event_id": "H09_fer_disgust",
+  "importance_score": 0.72,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 7,
+  "event_id": "H06_wobizhi_pause",
+  "importance_score": 0.66,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 8,
+  "event_id": "H07_suanleba",
+  "importance_score": 0.62,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 9,
+  "event_id": "H08_bieren",
+  "importance_score": 0.6,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ },
+ {
+  "rank": 10,
+  "event_id": "H10_paper_smile_lowq",
+  "importance_score": 0.35,
+  "note": "内部证据/叙事排序；不是情绪概率；H10 为低质量负例，H09 为 FER 负例。"
+ }
+]

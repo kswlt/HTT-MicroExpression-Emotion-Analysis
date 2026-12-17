@@ -1,0 +1,17 @@
+{
+  "quality": {"min_face_px": 60.0, "max_abs_yaw": 40.0, "min_ear_for_open": 0.22},
+  "smoothing": {"window": 9, "polyorder": 2},
+  "blink": {"onset": 0.35, "offset": 0.25, "min_frames": 3, "cut_limited": true},
+  "smile": {"onset": 0.08, "offset": 0.08, "min_frames": 3, "apex_min": 0.18, "merge_gap_frames": 3},
+  "press": {"before": 0.15, "strong": 0.25, "tail": 0.30},
+  "jaw": {"open": 0.06},
+  "brow": {"down_strong": 0.10, "up_high": 0.45},
+  "event_ranking": {
+    "amplitude": 0.24,
+    "duration": 0.14,
+    "multi_region": 0.20,
+    "timing": 0.16,
+    "contrast": 0.14,
+    "evidence_quality": 0.12
+  }
+}

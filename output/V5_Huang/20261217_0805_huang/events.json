@@ -1,0 +1,1324 @@
+[
+ {
+  "event_id": "H03_two_smiles",
+  "source_start": null,
+  "source_peak": null,
+  "source_end": null,
+  "source_start_s": null,
+  "source_peak_s": null,
+  "source_end_s": null,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U19",
+    "film_start_s": 35.0,
+    "film_end_s": 35.48,
+    "speaker": "黄婷婷",
+    "text": "对",
+    "film_start_frame": 1050,
+    "film_end_frame": 1063,
+    "source_start_frame": 918,
+    "source_end_frame": 931,
+    "source_start_s": 30.6,
+    "source_end_s": 31.067,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U20",
+    "film_start_s": 35.48,
+    "film_end_s": 36.19,
+    "speaker": "黄婷婷",
+    "text": "也不是",
+    "film_start_frame": 1064,
+    "film_end_frame": 1085,
+    "source_start_frame": 932,
+    "source_end_frame": 953,
+    "source_start_s": 31.067,
+    "source_end_s": 31.8,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "把“对”和“也不是”拆成两段慢放：同一次问答里，嘴角 0.956 → 0.290 → 0.915，两次峰相隔 23 帧；FER 参考却都近满分。",
+  "observations": [
+   "H01 与 H02 的嘴角峰 0.956 / 0.915，中间谷 0.290（原片 923 / 940 / 946 帧）。",
+   "间隔 23 帧 = 0.767 秒；FER 参考：99.92% → 99.95% → 100%，几乎不动。",
+   "动作上两次笑之间确实收了口；这不是“FER 分变了”才有的结论。"
+  ],
+  "measurements": {
+   "left_923": {
+    "smile": 0.9564,
+    "blink": 0.4895,
+    "jaw": 0.0547,
+    "press": 0.1317
+   },
+   "trough_940": {
+    "smile": 0.2901,
+    "fer_happy_pct": 99.95
+   },
+   "right_946": {
+    "smile": 0.9146,
+    "blink": 0.269,
+    "jaw": 0.2225,
+    "press": 0.04
+   },
+   "gap_frames": 23,
+   "gap_s": 0.7667,
+   "fer_left_pct": 99.92,
+   "fer_right_pct": 100.0
+  },
+  "temporal_sequence": [
+   {
+    "frame": 923,
+    "time_s": 30.7667,
+    "label": "dui_smile_peak",
+    "value": 0.9564,
+    "note": ""
+   },
+   {
+    "frame": 940,
+    "time_s": 31.3333,
+    "label": "trough",
+    "value": 0.2901,
+    "note": ""
+   },
+   {
+    "frame": 946,
+    "time_s": 31.5333,
+    "label": "yeshi_smile_peak",
+    "value": 0.9146,
+    "note": ""
+   }
+  ],
+  "candidate_label": "两次笑开，中间收口",
+  "subtype": "对 → 也不是",
+  "evidence_strength": "较强（同一人物、同一问答、同镜头）",
+  "interpretations": [
+   {
+    "label": "两次笑开，中间收口",
+    "role": "可见动作",
+    "support": [
+     "0.956 → 0.290 → 0.915",
+     "23 帧间隔 0.767 秒",
+     "FER 参考近满分、几乎不动"
+    ]
+   },
+   {
+    "label": "先接玩笑再改口",
+    "role": "语境候选",
+    "support": [
+     "“对”与“也不是”只隔 0.77 秒",
+     "后续话题转回“为什么没问”"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "第一次是接玩笑的笑，第二次是改口时的笑",
+   "句间换气/口型也会改变嘴角",
+   "FER 无法判断改口的真实动机",
+   "不能据此判断她是否真想去第二季"
+  ],
+  "limitations": [
+   "0.77 秒的间隔是嘴角峰间隔，不等于“思考时间”",
+   "“对/也不是”的具体含义以她后面的解释为准",
+   "回放为派生；慢放不提供新的心理信息"
+  ],
+  "evidence_quality": "高（动作对照）",
+  "fer_reference": [
+   {
+    "label": "happiness",
+    "zh": "喜悦",
+    "pct": 100.0
+   },
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 0.0
+   }
+  ],
+  "fer_conflict": false,
+  "baseline_comparison": {
+   "smile": {
+    "value": 0.9564,
+    "z_stable": 63.75,
+    "stable_median": 0.0001
+   },
+   "jaw": {
+    "value": 0.2225,
+    "z_stable": 13.96,
+    "stable_median": 0.0127
+   }
+  },
+  "derived_from": [
+   "H01_dui_smile",
+   "H02_yeshi_smile"
+  ],
+  "importance": 0.94,
+  "render_cues": [
+   923,
+   940,
+   946
+  ],
+  "rank": 1
+ },
+ {
+  "event_id": "H05_compare_closes",
+  "source_start": null,
+  "source_peak": null,
+  "source_end": null,
+  "source_start_s": null,
+  "source_peak_s": null,
+  "source_end_s": null,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U19",
+    "film_start_s": 35.0,
+    "film_end_s": 35.48,
+    "speaker": "黄婷婷",
+    "text": "对",
+    "film_start_frame": 1050,
+    "film_end_frame": 1063,
+    "source_start_frame": 918,
+    "source_end_frame": 931,
+    "source_start_s": 30.6,
+    "source_end_s": 31.067,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U28",
+    "film_start_s": 58.88,
+    "film_end_s": 60.07,
+    "speaker": "黄婷婷",
+    "text": "不、不、不、不联系了",
+    "film_start_frame": 1766,
+    "film_end_frame": 1801,
+    "source_start_frame": 1202,
+    "source_end_frame": 1237,
+    "source_start_s": 40.067,
+    "source_end_s": 41.267,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "两次都快闭眼：一次是接到“第二季”玩笑的“对”，嘴角 0.95；一次是说“不联系了”，嘴角 0.00。并排看同一个动作放在不同句子里。",
+  "observations": [
+   "左边原片 30.70 秒（921）：eyeBlink 0.717、EAR 0.041、嘴角 0.950；右边原片 40.13 秒（1204）：eyeBlink 0.793、EAR 0.027、嘴角 0.000。",
+   "两次 FER 参考：喜悦 99.81% vs 中性 99.64%；与“带笑闭眼/无笑闭眼”的动作差一致，但不能说明内心。",
+   "对照的是“闭眼时嘴角在做什么”，不是给两次闭眼排名谁更真。"
+  ],
+  "measurements": {
+   "left_921": {
+    "blink": 0.7166,
+    "ear": 0.0408,
+    "smile": 0.9496,
+    "fer_happy_pct": 99.81
+   },
+   "right_1204": {
+    "blink": 0.7933,
+    "ear": 0.0266,
+    "smile": 0.0,
+    "fer_neutral_pct": 99.64
+   }
+  },
+  "temporal_sequence": [],
+  "candidate_label": "同样闭眼，嘴角不同",
+  "subtype": "对 vs 不联系了",
+  "evidence_strength": "较强（同人物同动作系数的并排对照）",
+  "interpretations": [
+   {
+    "label": "同样闭眼，嘴角不同",
+    "role": "可见动作",
+    "support": [
+     "左：笑到闭眼，嘴角 0.95",
+     "右：嘴角平，eyeBlink 0.79 / EAR 0.027"
+    ]
+   },
+   {
+    "label": "闭眼本身不是情绪",
+    "role": "方法边界",
+    "support": [
+     "两次闭眼 FER 参考一个近喜悦、一个近中性",
+     "必须连嘴角、声音、手势和语境一起读"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "左：笑到眯眼/低头；右：眨眼、叹气、低头或为难",
+   "两次镜头距离和角度不同，EAR/eyeBlink 不完全可比",
+   "回放为派生，不是新事件"
+  ],
+  "limitations": [
+   "不是“哪一个闭眼更真实”的判决；只说明可见动作结构",
+   "左为源 921 帧；右为源 1204 帧；成片回放中右图会继续移动",
+   "FER 在两次都近满分/近中性，不能用来裁决“为难”"
+  ],
+  "evidence_quality": "高（对照展示）",
+  "fer_reference": [],
+  "fer_conflict": false,
+  "derived_from": [
+   "H01_dui_smile",
+   "H04_long_close"
+  ],
+  "importance": 0.92,
+  "render_cues": [
+   1191,
+   1211
+  ],
+  "rank": 2
+ },
+ {
+  "event_id": "H04_long_close",
+  "source_start": 1204,
+  "source_peak": 1206,
+  "source_end": 1212,
+  "source_start_s": 40.1333,
+  "source_peak_s": 40.2,
+  "source_end_s": 40.4,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U28",
+    "film_start_s": 58.88,
+    "film_end_s": 60.07,
+    "speaker": "黄婷婷",
+    "text": "不、不、不、不联系了",
+    "film_start_frame": 1766,
+    "film_end_frame": 1801,
+    "source_start_frame": 1202,
+    "source_end_frame": 1237,
+    "source_start_s": 40.067,
+    "source_end_s": 41.267,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "说到当时“已经不联系了”，她重复“不”、摊手，眼睛接近闭合；这段闭眼与前面接到“第二季”玩笑时带笑闭眼，放在一起对照。",
+  "observations": [
+   "原片 40.13–40.40 秒（1204–1212，共 9 帧）eyeBlink 0.70–0.82，EAR 0.016–0.060；嘴角全程 0.00。",
+   "峰值 0.821（1206）；此前 40.0 秒嘴角 0.00；手势摊开、重复“不”出现在这段声音里。",
+   "FER 参考在 1204 为中性 99.64%；与“紧绷/为难”的听感并不一致——FER 不能裁决。"
+  ],
+  "measurements": {
+   "close_frames": 9,
+   "close_duration": 0.3,
+   "blink_peak": 0.8209,
+   "ear_min": 0.0158,
+   "smile_max": 0.0003,
+   "fer_neutral_at_start_pct": 99.64
+  },
+  "temporal_sequence": [
+   {
+    "frame": 1204,
+    "time_s": 40.1333,
+    "label": "close_onset",
+    "value": 0.7933,
+    "note": ""
+   },
+   {
+    "frame": 1206,
+    "time_s": 40.2,
+    "label": "close_peak",
+    "value": 0.8209,
+    "note": ""
+   },
+   {
+    "frame": 1212,
+    "time_s": 40.4,
+    "label": "close_end",
+    "value": 0.6996,
+    "note": ""
+   }
+  ],
+  "candidate_label": "长闭眼（紧绷）",
+  "subtype": "说“不联系了”时",
+  "evidence_strength": "中等（闭眼明确；含义靠声音/手势/语境）",
+  "interpretations": [
+   {
+    "label": "长闭眼（紧绷）",
+    "role": "主要观感",
+    "support": [
+     "9 帧 eyeBlink 0.70–0.82",
+     "EAR 最低 0.016",
+     "嘴角全程 0"
+    ]
+   },
+   {
+    "label": "一句说得吃力",
+    "role": "语境候选",
+    "support": [
+     "重复“不”、摊手",
+     "后面接“算了吧”"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "自然眨眼",
+   "闭眼叹气/整理措辞",
+   "说到“不联系”时的为难或无奈",
+   "眼镜反光/低头造成 EAR 降低"
+  ],
+  "limitations": [
+   "FER 参考为中性 99.64%，与“为难”的读感不同；FER 只说明外观，不能证明她没有情绪",
+   "闭眼 9 帧按 raw eyeBlink≥0.70；平滑值到 1213 仍略高",
+   "没有语音情感/声纹；手势来自原片与前轮复核"
+  ],
+  "evidence_quality": "中（动作清楚，含义不唯一）",
+  "fer_reference": [
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 99.64
+   },
+   {
+    "label": "sadness",
+    "zh": "悲伤",
+    "pct": 0.18
+   }
+  ],
+  "fer_conflict": true,
+  "baseline_comparison": {
+   "smile": {
+    "value": 0.0,
+    "z_stable": -0.01,
+    "stable_median": 0.0001
+   },
+   "press": {
+    "value": 0.0096,
+    "z_stable": 0.06,
+    "stable_median": 0.0088
+   },
+   "blink": {
+    "value": 0.821,
+    "z_stable": 10.97,
+    "stable_median": 0.126
+   }
+  },
+  "importance": 0.9,
+  "render_cues": [
+   1204,
+   1206,
+   1212
+  ],
+  "rank": 3
+ },
+ {
+  "event_id": "H01_dui_smile",
+  "source_start": 916,
+  "source_peak": 923,
+  "source_end": 939,
+  "source_start_s": 30.5333,
+  "source_peak_s": 30.7667,
+  "source_end_s": 31.3,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U19",
+    "film_start_s": 35.0,
+    "film_end_s": 35.48,
+    "speaker": "黄婷婷",
+    "text": "对",
+    "film_start_frame": 1050,
+    "film_end_frame": 1063,
+    "source_start_frame": 918,
+    "source_end_frame": 931,
+    "source_start_s": 30.6,
+    "source_end_s": 31.067,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "苏醒打趣“是想留在第二季自己去是不是？”；她低头、眼睛笑到闭合，接了一声“对”。",
+  "observations": [
+   "嘴角上提峰 0.956（原片 30.77 秒），比“也不是”早 23 帧（0.77 秒）。",
+   "峰值时 eyeBlink 0.49、EAR 0.091，眼睛几乎闭合；下颌 0.05，双唇 0.13。",
+   "FER 参考：喜悦约 99.9%；与“笑”外观一致，但不能说明她是否真开心、是否答应去第二季。"
+  ],
+  "measurements": {
+   "smile_peak": 0.9564,
+   "smile_raw_peak": 0.9564,
+   "blink_at_apex": 0.48946,
+   "ear_at_apex": 0.09088,
+   "jaw_at_apex": 0.05467,
+   "press_at_apex": 0.13169,
+   "fer_happy_at_apex_pct": 99.81
+  },
+  "temporal_sequence": [
+   {
+    "frame": 916,
+    "time_s": 30.5333,
+    "label": "smile_onset",
+    "value": 0.0028,
+    "note": ""
+   },
+   {
+    "frame": 921,
+    "time_s": 30.7,
+    "label": "eye_close_peak",
+    "value": 0.7166,
+    "note": ""
+   },
+   {
+    "frame": 923,
+    "time_s": 30.7667,
+    "label": "smile_apex",
+    "value": 0.9564,
+    "note": ""
+   },
+   {
+    "frame": 939,
+    "time_s": 31.3,
+    "label": "smile_end",
+    "value": 0.3368,
+    "note": ""
+   }
+  ],
+  "candidate_label": "明显笑意（笑到闭眼）",
+  "subtype": "接住玩笑的“对”",
+  "evidence_strength": "较强（可见动作与语境一致，真实开心程度不确定）",
+  "interpretations": [
+   {
+    "label": "明显笑意（笑到闭眼）",
+    "role": "主要观感",
+    "support": [
+     "嘴角峰 0.956",
+     "下颌 0.06、双唇 0.13，不是先压唇再小笑",
+     "低头/闭眼与笑同时"
+    ]
+   },
+   {
+    "label": "顺着玩笑接话",
+    "role": "语境候选",
+    "support": [
+     "苏醒问是否留到第二季，她接“对”",
+     "下一句立刻“也不是”"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "被苏醒的玩笑逗笑",
+   "顺着玩笑接话的低头笑",
+   "开心程度无法由系数确定",
+   "节目笑声/现场气氛强化了“笑”的读感"
+  ],
+  "limitations": [
+   "嘴角 0.956、FER≈99.9% 只说明可见笑的外观；不能当“真开心”或“答应去第二季”的证明",
+   "低头/闭眼可能是笑到眯眼，不是独立情绪"
+  ],
+  "evidence_quality": "中高（动作清楚；原因与真实情绪未定）",
+  "fer_reference": [
+   {
+    "label": "happiness",
+    "zh": "喜悦",
+    "pct": 99.92
+   },
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 0.05
+   }
+  ],
+  "fer_conflict": false,
+  "baseline_comparison": {
+   "smile": {
+    "value": 0.9564,
+    "z_stable": 63.75,
+    "stable_median": 0.0001
+   },
+   "press": {
+    "value": 0.1317,
+    "z_stable": 8.2,
+    "stable_median": 0.0088
+   },
+   "blink": {
+    "value": 0.4895,
+    "z_stable": 5.74,
+    "stable_median": 0.126
+   },
+   "jaw": {
+    "value": 0.0547,
+    "z_stable": 2.79,
+    "stable_median": 0.0127
+   }
+  },
+  "importance": 0.88,
+  "render_cues": [
+   923
+  ],
+  "rank": 4
+ },
+ {
+  "event_id": "H02_yeshi_smile",
+  "source_start": 940,
+  "source_peak": 946,
+  "source_end": 957,
+  "source_start_s": 31.3333,
+  "source_peak_s": 31.5333,
+  "source_end_s": 31.9,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U20",
+    "film_start_s": 35.48,
+    "film_end_s": 36.19,
+    "speaker": "黄婷婷",
+    "text": "也不是",
+    "film_start_frame": 1064,
+    "film_end_frame": 1085,
+    "source_start_frame": 932,
+    "source_end_frame": 953,
+    "source_start_s": 31.067,
+    "source_end_s": 31.8,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "“对”之后紧接着改口“也不是”；嘴角先收到 0.29，再抬头笑开到 0.915，下颌明显张开。",
+  "observations": [
+   "嘴角峰 0.915，与 H01 峰相距 23 帧（0.767 秒）；中间最低 0.290（原片 31.33 秒）。",
+   "峰值时 eyeBlink 0.27、EAR 0.191，眼睛未完全闭合；下颌 0.22、双唇 0.04。",
+   "FER 参考：喜悦约 100%；两套高喜悦分之间，动作上是“收口→再笑开”。"
+  ],
+  "measurements": {
+   "smile_peak": 0.91458,
+   "smile_raw_peak": 0.91458,
+   "blink_at_apex": 0.26899,
+   "ear_at_apex": 0.19125,
+   "jaw_at_apex": 0.22252,
+   "press_at_apex": 0.03997,
+   "fer_happy_at_apex_pct": 99.995,
+   "trough_smile": 0.2901
+  },
+  "temporal_sequence": [
+   {
+    "frame": 940,
+    "time_s": 31.3333,
+    "label": "trough",
+    "value": 0.2901,
+    "note": ""
+   },
+   {
+    "frame": 946,
+    "time_s": 31.5333,
+    "label": "smile_apex",
+    "value": 0.9146,
+    "note": ""
+   },
+   {
+    "frame": 955,
+    "time_s": 31.8333,
+    "label": "smile_decay",
+    "value": 0.3533,
+    "note": ""
+   },
+   {
+    "frame": 957,
+    "time_s": 31.9,
+    "label": "smile_end",
+    "value": 0.0227,
+    "note": ""
+   }
+  ],
+  "candidate_label": "明显笑意（笑开）",
+  "subtype": "抬头说“也不是”",
+  "evidence_strength": "较强（可见动作；含义不唯一）",
+  "interpretations": [
+   {
+    "label": "明显笑意（笑开）",
+    "role": "主要观感",
+    "support": [
+     "嘴角峰 0.915",
+     "下颌 0.22、双唇 0.04，笑开时口部打开"
+    ]
+   },
+   {
+    "label": "笑着改口",
+    "role": "语境候选",
+    "support": [
+     "“对”后 0.77 秒又说“也不是”",
+     "下一句开始解释为什么没问"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "被现场逗笑",
+   "用笑缓和“改口”",
+   "先接玩笑再澄清",
+   "真实开心程度不能由系数确定"
+  ],
+  "limitations": [
+   "FER 两帧都近 100%，但无法区分“答应”与“改口”的心理含义",
+   "“也不是”具体否认什么，需要听她后面的解释，不能只看笑"
+  ],
+  "evidence_quality": "中高（动作清楚；含义靠语境）",
+  "fer_reference": [
+   {
+    "label": "happiness",
+    "zh": "喜悦",
+    "pct": 100.0
+   },
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 0.0
+   }
+  ],
+  "fer_conflict": false,
+  "baseline_comparison": {
+   "smile": {
+    "value": 0.9146,
+    "z_stable": 60.97,
+    "stable_median": 0.0001
+   },
+   "press": {
+    "value": 0.04,
+    "z_stable": 2.08,
+    "stable_median": 0.0088
+   },
+   "blink": {
+    "value": 0.269,
+    "z_stable": 2.26,
+    "stable_median": 0.126
+   },
+   "jaw": {
+    "value": 0.2225,
+    "z_stable": 13.96,
+    "stable_median": 0.0127
+   }
+  },
+  "importance": 0.86,
+  "render_cues": [
+   946
+  ],
+  "rank": 5
+ },
+ {
+  "event_id": "H09_fer_disgust",
+  "source_start": null,
+  "source_peak": 1158,
+  "source_end": null,
+  "source_start_s": null,
+  "source_peak_s": 38.6,
+  "source_end_s": null,
+  "speaker": "黄婷婷",
+  "dialogue": [],
+  "context": "FER 参考在 38.60 秒（1158）显示厌恶 61.44%、48.47 秒（1454）显示厌恶 60.07%；旧 V3 把大字写成“凝重/纠结”。V5 把这两帧当作 FER 与动作/语境不一致的负例。",
+  "observations": [
+   "1158：FER 参考 厌恶 61.44%（raw 68.12%）、中性 38.20%；动作 smile 0.000、blink 0.04、press 0.013、browDown 0.064。",
+   "1454：FER 参考 厌恶 60.07%（raw 80.55%）、中性 39.50%；动作 smile 0.000、blink 0.02、press 0.005、browDown 0.007。",
+   "两帧均 qok（facePx 97.5/94.6、yaw −17.8/−3.7°），不能用低质量解释；但动作上没有与“厌恶”一致的强压唇/皱眉，语境在讲旧关系与决定。FER 可能是口型/嘴部外观偏移。"
+  ],
+  "measurements": {
+   "frame_1158": {
+    "fer_disgust_pct": 61.44,
+    "fer_neutral_pct": 38.2,
+    "smile": 0.0003,
+    "press": 0.0126,
+    "browDown": 0.0638
+   },
+   "frame_1454": {
+    "fer_disgust_pct": 60.07,
+    "fer_neutral_pct": 39.5,
+    "smile": 0.0002,
+    "press": 0.0052,
+    "browDown": 0.0072
+   }
+  },
+  "temporal_sequence": [
+   {
+    "frame": 1158,
+    "time_s": 38.6,
+    "label": "fer_disgust_high",
+    "value": 0.0126,
+    "note": ""
+   },
+   {
+    "frame": 1454,
+    "time_s": 48.4667,
+    "label": "fer_disgust_high",
+    "value": 0.0052,
+    "note": ""
+   }
+  ],
+  "candidate_label": "FER 参考与动作/语境不一致",
+  "subtype": "厌恶高分负例",
+  "evidence_strength": "参考用；不支撑“厌恶”主标签",
+  "interpretations": [
+   {
+    "label": "FER 参考与动作/语境不一致",
+    "role": "审计负例",
+    "support": [
+     "两帧厌恶 60%+",
+     "但 smile/低 browDown/低 press，语境是旧关系与决定"
+    ]
+   },
+   {
+    "label": "不宜把厌恶当主结论",
+    "role": "方法边界",
+    "support": [
+     "口型/绷嘴/镜头/灯光可能影响 FER",
+     "旧 V3 已用“凝重/纠结”而非“厌恶”做编辑词"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "说话时嘴唇收紧/口型被 FER 读成厌恶",
+   "眼镜反光、角度、压缩",
+   "她确实有些复杂情绪，但“厌恶 60%”不是可校准读数"
+  ],
+  "limitations": [
+   "FER 输出是 7 类外观分类，不能当情绪概率",
+   "没有人工情绪金标；不能证明她“不厌恶”，只能说 FER 分数不能单独支撑",
+   "旧 V3 大字“凝重/纠结”仍属编辑解读"
+  ],
+  "evidence_quality": "中（质量可，但 FER-动作不一致）",
+  "fer_reference": [
+   {
+    "label": "disgust",
+    "zh": "厌恶",
+    "pct": 61.44
+   },
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 38.2
+   }
+  ],
+  "fer_conflict": true,
+  "importance": 0.72,
+  "render_cues": [
+   1158,
+   1454
+  ],
+  "rank": 6
+ },
+ {
+  "event_id": "H06_wobizhi_pause",
+  "source_start": 960,
+  "source_peak": 1002,
+  "source_end": 1036,
+  "source_start_s": 32.0,
+  "source_peak_s": 33.4,
+  "source_end_s": 34.5333,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U21",
+    "film_start_s": 46.03,
+    "film_end_s": 47.4,
+    "speaker": "黄婷婷",
+    "text": "就是这个答案……",
+    "film_start_frame": 1381,
+    "film_end_frame": 1421,
+    "source_start_frame": 961,
+    "source_end_frame": 1001,
+    "source_start_s": 32.033,
+    "source_end_s": 33.4,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U22",
+    "film_start_s": 47.4,
+    "film_end_s": 47.98,
+    "speaker": "黄婷婷",
+    "text": "我有了",
+    "film_start_frame": 1422,
+    "film_end_frame": 1438,
+    "source_start_frame": 1002,
+    "source_end_frame": 1018,
+    "source_start_s": 33.4,
+    "source_end_s": 33.967,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U23",
+    "film_start_s": 47.98,
+    "film_end_s": 48.84,
+    "speaker": "黄婷婷",
+    "text": "我有了，好像",
+    "film_start_frame": 1439,
+    "film_end_frame": 1464,
+    "source_start_frame": 1019,
+    "source_end_frame": 1044,
+    "source_start_s": 33.967,
+    "source_end_s": 34.833,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U24",
+    "film_start_s": 48.84,
+    "film_end_s": 49.467,
+    "speaker": "黄婷婷",
+    "text": "所以我没问",
+    "film_start_frame": 1465,
+    "film_end_frame": 1483,
+    "source_start_frame": 1045,
+    "source_end_frame": 1063,
+    "source_start_s": 34.833,
+    "source_end_s": 35.467,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "她解释“这个答案……我有了，好像”，随后补“所以我没问”。原片停顿/找词在声音里比脸上明显。",
+  "observations": [
+   "“答案”后音频活动出现约 0.47 秒停顿（原片 32.93–33.40 秒，源片音轨；含现场音乐，VAD 只是活动近似）。",
+   "表情：b06 998–1002（5 帧）眼色轻微闭合；嘴角接近 0；FER 参考以中性为主。",
+   "“好像”是句尾补上的词；它是话术上的留余地，不等于撒谎或真实想法。"
+  ],
+  "measurements": {
+   "blink_event": "B06",
+   "blink_frames": 5,
+   "blink_peak": 0.66927,
+   "pause_s": 0.467,
+   "pause_source_frames": [
+    988,
+    1001
+   ],
+   "fer_neutral_at_1002_pct": 98.08
+  },
+  "temporal_sequence": [
+   {
+    "frame": 985,
+    "time_s": 32.8333,
+    "label": "speech_pause_start",
+    "value": 0.0109,
+    "note": ""
+   },
+   {
+    "frame": 1002,
+    "time_s": 33.4,
+    "label": "blink_peak",
+    "value": 0.6693,
+    "note": ""
+   },
+   {
+    "frame": 1020,
+    "time_s": 34.0,
+    "label": "ruoxiang",
+    "value": 0.0029,
+    "note": ""
+   }
+  ],
+  "candidate_label": "停顿/找词",
+  "subtype": "“我有了，好像”",
+  "evidence_strength": "有限（脸上没有强表情；主要靠声音与语境）",
+  "interpretations": [
+   {
+    "label": "停顿/找词",
+    "role": "主要观感",
+    "support": [
+     "“答案”后约 0.47 秒活动间隙",
+     "句尾补“好像”",
+     "嘴角接近 0"
+    ]
+   },
+   {
+    "label": "给答案留余地",
+    "role": "语境候选",
+    "support": [
+     "“我有了”后加“好像”",
+     "后面解释“所以我没问”"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "正常换气/找词停顿",
+   "面对镜头在组织语言",
+   "节目剪辑/音乐影响 VAD 停顿测量",
+   "不能据此判断她在隐瞒或说谎"
+  ],
+  "limitations": [
+   "原片音轨含现场音乐；VAD 活动度高（全片约 98.5%），停顿检测不可靠；“约半秒”只是源音频近似",
+   "无 ASR/声纹；词界来自 V3 字幕",
+   "本段 replay 为 2× 慢放"
+  ],
+  "evidence_quality": "有限（音频/语境为主）",
+  "fer_reference": [
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 98.08
+   },
+   {
+    "label": "disgust",
+    "zh": "厌恶",
+    "pct": 1.32
+   }
+  ],
+  "fer_conflict": false,
+  "importance": 0.66,
+  "render_cues": [
+   985,
+   1012
+  ],
+  "rank": 7
+ },
+ {
+  "event_id": "H07_suanleba",
+  "source_start": 1484,
+  "source_peak": 1491,
+  "source_end": 1542,
+  "source_start_s": 49.4667,
+  "source_peak_s": 49.7,
+  "source_end_s": 51.4,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U34",
+    "film_start_s": 75.043,
+    "film_end_s": 75.713,
+    "speaker": "黄婷婷",
+    "text": "算了吧",
+    "film_start_frame": 2251,
+    "film_end_frame": 2270,
+    "source_start_frame": 1527,
+    "source_end_frame": 1546,
+    "source_start_s": 50.9,
+    "source_end_s": 51.567,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U35",
+    "film_start_s": 75.713,
+    "film_end_s": 76.283,
+    "speaker": "黄婷婷",
+    "text": "算了吧，算了吧",
+    "film_start_frame": 2271,
+    "film_end_frame": 2287,
+    "source_start_frame": 1547,
+    "source_end_frame": 1563,
+    "source_start_s": 51.567,
+    "source_end_s": 52.133,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U36",
+    "film_start_s": 76.283,
+    "film_end_s": 76.923,
+    "speaker": "黄婷婷",
+    "text": "嗯",
+    "film_start_frame": 2288,
+    "film_end_frame": 2307,
+    "source_start_frame": 1564,
+    "source_end_frame": 1583,
+    "source_start_s": 52.133,
+    "source_end_s": 52.8,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "她摆着手拖长“没法儿”，连说两遍“算了吧”；脸上没有强笑/强闭眼。V3 的反问文案保留，V5 把“后一句低约 2 分贝”按 V3 音轨重测改为约 1.2 dB。",
+  "observations": [
+   "V3 成片音轨分段 RMS：第一遍“算了吧” −15.37 dBFS，第二遍（含“算了吧，算了吧”）−16.59 dBFS，差约 1.2 dB。",
+   "脸上：嘴角 0.00–0.01、browUp 0.72；没有足以独立判“低落”的动作。",
+   "“算了吧”重复两遍是声音/手势/语境事件；不能把 FER 中性或眉部当作内心证据。"
+  ],
+  "measurements": {
+   "first_suanleba_rms_dbfs": -15.37,
+   "second_suanleba_rms_dbfs": -16.59,
+   "second_minus_first_db": -1.22,
+   "smile_max": 0.0139,
+   "browUp_max": 0.7173
+  },
+  "temporal_sequence": [
+   {
+    "frame": 1484,
+    "time_s": 49.4667,
+    "label": "wufa",
+    "value": 0.3903,
+    "note": ""
+   },
+   {
+    "frame": 1491,
+    "time_s": 49.7,
+    "label": "first_suanleba",
+    "value": 0.3761,
+    "note": ""
+   },
+   {
+    "frame": 1542,
+    "time_s": 51.4,
+    "label": "end",
+    "value": null,
+    "note": ""
+   }
+  ],
+  "candidate_label": "重复/收尾",
+  "subtype": "两遍“算了吧”",
+  "evidence_strength": "有限（以原声/语境为主；脸上无强动作）",
+  "interpretations": [
+   {
+    "label": "重复/收尾",
+    "role": "主要观感",
+    "support": [
+     "连说两遍“算了吧”",
+     "后一句 V3 音轨 RMS 低约 1.2 dB",
+     "脸上嘴角平、无明显压唇"
+    ]
+   },
+   {
+    "label": "第一遍收尾，第二遍自言自语",
+    "role": "编辑解读（V3 保留）",
+    "support": [
+     "重复与降低音量",
+     "摆手动作（原片，本轮未自动跟踪）"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "口播收尾的重复",
+   "说话时自然降低音量",
+   "摆手/镜头节奏影响听感",
+   "不能仅凭此判断“低落”程度"
+  ],
+  "limitations": [
+   "V3 原文“约 2 分贝”在 V3 音轨上重测为约 1.2 dB，已改文案",
+   "V3 成片音轨含慢放器乐/混音，不是纯人声；RMS 不是语音情感指标",
+   "花瓣/手势/镜头剪辑影响听感"
+  ],
+  "evidence_quality": "有限（音频/语境）",
+  "fer_reference": [
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 67.92
+   },
+   {
+    "label": "disgust",
+    "zh": "厌恶",
+    "pct": 28.95
+   }
+  ],
+  "fer_conflict": false,
+  "importance": 0.62,
+  "render_cues": [
+   1491
+  ],
+  "rank": 8
+ },
+ {
+  "event_id": "H08_bieren",
+  "source_start": 1812,
+  "source_peak": 1832,
+  "source_end": 1887,
+  "source_start_s": 60.4,
+  "source_peak_s": 61.0667,
+  "source_end_s": 62.9,
+  "speaker": "黄婷婷",
+  "dialogue": [
+   {
+    "id": "U42",
+    "film_start_s": 84.453,
+    "film_end_s": 85.783,
+    "speaker": "黄婷婷",
+    "text": "就也是从……",
+    "film_start_frame": 2534,
+    "film_end_frame": 2572,
+    "source_start_frame": 1810,
+    "source_end_frame": 1848,
+    "source_start_s": 60.333,
+    "source_end_s": 61.633,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U43",
+    "film_start_s": 85.783,
+    "film_end_s": 86.523,
+    "speaker": "黄婷婷",
+    "text": "嗯……",
+    "film_start_frame": 2573,
+    "film_end_frame": 2595,
+    "source_start_frame": 1849,
+    "source_end_frame": 1871,
+    "source_start_s": 61.633,
+    "source_end_s": 62.4,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   },
+   {
+    "id": "U44",
+    "film_start_s": 86.523,
+    "film_end_s": 88.843,
+    "speaker": "黄婷婷",
+    "text": "别人那儿看到的一些……",
+    "film_start_frame": 2596,
+    "film_end_frame": 2664,
+    "source_start_frame": 1872,
+    "source_end_frame": 1940,
+    "source_start_s": 62.4,
+    "source_end_s": 64.7,
+    "approximate": true,
+    "note": "film times from V3 原声字幕.srt (成片时间线); source mapping uses the V3 cut; SRT is original-audio dialogue only; replays have no subtitles."
+   }
+  ],
+  "context": "她说“从……别人那儿看到的一些……截图”，中间合眼、停顿、视线落下；0.5× 回看的是“别人那儿”，不是“截图”本身。",
+  "observations": [
+   "原片 61.07–61.27（B12，6 帧）eyeBlink 峰值 0.55；1872 年起嘴角约 0.00。",
+   "眼神下落/找词的读法来自原片画面与前轮复核；V5 无自动视线追踪，不把它写成量化眼动指标。",
+   "FER 参考在该段以中性为主（1722 帧中性 95.15%）；不能据此证明‘思索’或‘回避’。"
+  ],
+  "measurements": {
+   "blink_frames": 6,
+   "blink_peak": 0.5472,
+   "smile_at_1872": 0.0031,
+   "fer_neutral_at_1722_pct": 95.15
+  },
+  "temporal_sequence": [
+   {
+    "frame": 1812,
+    "time_s": 60.4,
+    "label": "start",
+    "value": 0.2641,
+    "note": ""
+   },
+   {
+    "frame": 1832,
+    "time_s": 61.0667,
+    "label": "blink_peak",
+    "value": 0.5472,
+    "note": ""
+   },
+   {
+    "frame": 1872,
+    "time_s": 62.4,
+    "label": "bieren",
+    "value": 0.0031,
+    "note": ""
+   }
+  ],
+  "candidate_label": "垂眼/思索",
+  "subtype": "“别人那儿”",
+  "evidence_strength": "有限（眼神/语境为主；只有眨眼是自动动作）",
+  "interpretations": [
+   {
+    "label": "垂眼/思索",
+    "role": "主要观感",
+    "support": [
+     "61.07s 合眼 6 帧",
+     "随后视线落向下方（原片/前轮复核）",
+     "连续停顿后接“别人那儿”"
+    ]
+   },
+   {
+    "label": "找词/组织语言",
+    "role": "替代解释",
+    "support": [
+     "“从”后停顿、“一些”后又停",
+     "句子较长、信息量大"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "正常眨眼",
+   "低头/找词",
+   "在回忆朋友转述的内容",
+   "镜头/字幕遮挡视线"
+  ],
+  "limitations": [
+   "V5 没有自动视线跟踪；“视线落下”是人工读片，不是量化凝视",
+   "0.5× 回放是派生；不能据此确认她在回避什么",
+   "无 ASR/声纹；词界来自 V3 字幕"
+  ],
+  "evidence_quality": "有限（语境/人工读片）",
+  "fer_reference": [
+   {
+    "label": "neutral",
+    "zh": "中性",
+    "pct": 95.15
+   },
+   {
+    "label": "disgust",
+    "zh": "厌恶",
+    "pct": 4.74
+   }
+  ],
+  "fer_conflict": false,
+  "importance": 0.6,
+  "render_cues": [
+   1832
+  ],
+  "rank": 9
+ },
+ {
+  "event_id": "H10_paper_smile_lowq",
+  "source_start": 695,
+  "source_peak": 697,
+  "source_end": 703,
+  "source_start_s": 23.1667,
+  "source_peak_s": 23.2333,
+  "source_end_s": 23.4333,
+  "speaker": "黄婷婷",
+  "dialogue": [],
+  "context": "V3 卡片写“纸笔一递，她才笑开”；但原片 697 帧（23.23 秒）facePx 小、处于低质量门控，FER/动作数值不应作为主证据。",
+  "observations": [
+   "697 帧 raw smile 0.657，但 facePx 40.2、yaw -53.3°、qok=False；按 V5 门控隐藏数值、仅保留语境。",
+   "V3 旧版同样对低质量帧不显示 FER 数值；V5 进一步不把它计入微笑事件/基线主证据。",
+   "这段“笑开”的读法来自原片动作+纸笔/玩笑语境，不是 FER 高喜悦分。"
+  ],
+  "measurements": {
+   "raw_smile": 0.6567,
+   "facePx": 40.2,
+   "yaw": -53.3,
+   "qok": false,
+   "fer_display": null
+  },
+  "temporal_sequence": [
+   {
+    "frame": 697,
+    "time_s": 23.2333,
+    "label": "raw_smile_peak_lowq",
+    "value": 0.6567,
+    "note": ""
+   }
+  ],
+  "candidate_label": "低质量帧的“纸笔笑”",
+  "subtype": "只作语境，不作主证据",
+  "evidence_strength": "低（facePx<60；数值不可作主证据）",
+  "interpretations": [
+   {
+    "label": "低质量帧的“纸笔笑”",
+    "role": "语境候选",
+    "support": [
+     "raw smile 0.657",
+     "纸笔/写下名字的玩笑",
+     "但 facePx 小于 60"
+    ]
+   },
+   {
+    "label": "不进入主证据",
+    "role": "质量门控",
+    "support": [
+     "V5 隐藏低质量数值",
+     "不把该帧计入 smile_events"
+    ]
+   }
+  ],
+  "alternative_explanations": [
+   "低质量小脸/角度造成的系数误读",
+   "画面外笑因（纸笔/玩笑）",
+   "镜头切换/遮挡"
+  ],
+  "limitations": [
+   "facePx<60；qok=False",
+   "无人工标注；纸笔语境来自旧 V3 文案/原片",
+   "不能把这一帧的 raw smile 当主结论"
+  ],
+  "evidence_quality": "低（门控）",
+  "fer_reference": [],
+  "fer_conflict": false,
+  "importance": 0.35,
+  "render_cues": [
+   697
+  ],
+  "rank": 10
+ }
+]

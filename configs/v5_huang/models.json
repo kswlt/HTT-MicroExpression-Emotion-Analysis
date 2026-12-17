@@ -1,0 +1,8 @@
+{
+  "fer": "models/fer_v3.onnx",
+  "fer_bad": "models/fer.onnx",
+  "landmarker": "models/face_landmarker.task",
+  "fer_source": "OpenCV Zoo facial_expression_recognition (Progressive Teacher / MobileFaceNet 2022july), Apache-2.0",
+  "fer_note": "7-class expression appearance classifier; auxiliary reference only; not calibrated emotion probability",
+  "cheek_note": "cheekSquint/noseSneer/cheek are near-floor channels; cannot confirm AU6/AU9"
+}
