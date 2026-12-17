@@ -64,6 +64,8 @@ class Renderer:
     def __init__(self, cfg=None):
         self.cfg = cfg or load_all()
         self.data = V5Data(self.cfg)
+        if "portrait" in self.cfg:
+            self.data.qok &= np.isfinite(self.data.xyz).all(axis=(1,2)) & (self.data.shot>=0)
         self.out = ROOT / self.cfg["analysis"]["output_dir"]
         self.timeline = json.loads((self.out / "timeline.json").read_text(encoding="utf-8"))
         self.events = json.loads((self.out / "events.json").read_text(encoding="utf-8"))
@@ -89,7 +91,7 @@ class Renderer:
                     m = b["source_map"]
                     self.i_at[n] = m["a"] + (n - b["out_start"]) // m["r"]
                 elif kind == "compare":
-                    self.i_at[n] = b["right"]
+                    self.i_at[n] = b["right_frames"][n-b["out_start"]] if "right_frames" in b else b["right"]
                 else:
                     self.i_at[n] = b["still"]
         # banner beats
@@ -110,16 +112,16 @@ class Renderer:
             for n in range(b["out_start"], b["out_end"]):
                 self.card_at[n] = k
         # mixed audio amplitude for the banner waveform
-        sr, wave = wavfile.read(ROOT / "tmp" / "v5_mix.wav")
+        sr, wave = wavfile.read(ROOT / self.cfg["analysis"].get("mix_path","tmp/v5_mix.wav"))
         if sr != 48000:
             raise ValueError("v5_mix.wav must be 48k")
         wave = wave.astype(float) / 32768.0
         if wave.ndim > 1:
             wave = wave.mean(axis=1)
         wave = np.pad(wave, (0, max(0, self.N * 1600 - len(wave))))[: self.N * 1600]
-        self.amp = np.minimum(1.0, np.sqrt(np.mean(wave.reshape(-1, 800) ** 2, axis=1)) / 0.35) ** 0.77
+        self.amp = np.minimum(1.0, np.sqrt(np.mean(wave.reshape(-1, 1600) ** 2, axis=1)) / 0.35) ** 0.77
         self._still = {}
-        self.V = cv.VideoCapture(str(self.out.parent.parent.parent / "output" / self.cfg["analysis"]["data_dir"].split("output/")[-1] / "source.mp4"))
+        self.V = cv.VideoCapture(str(ROOT / self.cfg["analysis"]["data_dir"] / "source.mp4"))
         if not self.V.isOpened():
             # data_dir is already an output path; keep the fallback explicit
             self.V = cv.VideoCapture(str(ROOT / "output" / "20261216_142907_li90c" / "source.mp4"))
@@ -218,7 +220,7 @@ class Renderer:
         p, d = plate(L["width"], L["height"], c["paper"])
         d.rounded_rectangle(tuple(L["left_panel"]), radius=26, fill=c["white"])
         if mode == "fer":
-            head, sub = "表情分布（FER）", "百分比为七类表情模型分类得分"
+            head, sub = "表情分布", "百分比是画面分类分，不代表开心程度"
             labels = ["中性", "喜悦", "惊讶", "悲伤", "愤怒", "恐惧", "厌恶"]
             keys = ["neutral", "happy", "surprise", "sad", "anger", "fear", "disgust"]
             cols = [c["lilac"], c["pink"], "#159282", "#497adc", "#de5151", "#9265c2", "#a56436"]
@@ -241,16 +243,16 @@ class Renderer:
             self.text(d, 54, 824, "FER 参考 · 七类外观分类", 22, c["muted"], 450)
             self.text(d, 54, 894, "仅作参考，不作为主标签", 20, c["muted"], 450)
         elif mode == "actions":
-            self.text(d, 54, 842, "动作模式", 24, c["muted"], 520)
-            self.text(d, 54, 884, "未显示 FER 分类分", 21, c["muted"], 450)
+            self.text(d, 54, 842, "观察眼睛和嘴角的先后", 24, c["muted"], 520)
+            self.text(d, 54, 884, "分数反映画面动作强度", 21, c["muted"], 450)
         else:
-            self.text(d, 54, 842, "此模式只显示 FER 分类参考", 22, c["muted"], 450)
-            self.text(d, 54, 884, "不显示动作条", 21, c["muted"], 450)
+            for j,label in enumerate(["嘴角","眼周","压唇","闭眼","下颌","压眉","左右差"]):
+                self.text(d,81+j*56,834,label,21,c["muted"],540,pos="mm",width=54)
         d.line((56, 908, 448, 908), c["line"], 2)
         self.text(d, 54, L["brow_y"], "抬眉", 27, c["lilac"], 710)
         d.line((141, L["brow_base"], 335, L["brow_base"]), c["line"], 2)
         if mode == "fer":
-            f1, f2 = "李艺彤｜百分比仅为表情分类得分", "情绪为解读，无法测量内心"
+            f1, f2 = "七项动作读数为系数 × 100", "观感结合对话和动作解读"
         else:
             f1, f2 = "李艺彤｜动作强度=系数×100", "观感为解读，非心理测量"
         self.text(d, 54, L["footer_y"][0], f1, 23, c["muted"], 450)
@@ -337,7 +339,7 @@ class Renderer:
         elif self.data.lowq[i]:
             badge = "慎读·侧脸" if abs(self.data.yaw[i]) > self.cfg["thresholds"]["quality"]["max_abs_yaw"] else "慎读·小脸"
         elif block["kind"] == "compare":
-            badge = "右图逐帧"
+            badge = "右图慢放" if block.get("speed") else "右图定格"
         elif block["kind"] == "slow":
             badge = "慢放逐帧"
         elif block["kind"] == "freeze":
@@ -388,10 +390,16 @@ class Renderer:
             p, d = plate(390, 34, c["white"])
             self.text(d, 0, 17, s, 25, c["ink"], 560)
             compose(base, arr(p), 54, 842)
+        if mode=="fer":
+            p,d=plate(414,51,c["white"])
+            for j,key in enumerate(("smile","squint","press","blink","jaw","browDown","asym")):
+                value=str(round(abs(float(self.a[key][i]))*100)) if qok else "—"
+                self.text(d,31+j*56,24,value,26,c["wine"] if j in (0,2) else c["ink"],650,"m","mm")
+            compose(base,arr(p),50,850)
         # brow curve
         compose(base, self._bt(round(float(self.a["browUp"][i]) * 100) if qok else -1), 344, L["brow_y"] - 20)
         ids = np.arange(max(0, i - 60), i + 1)
-        ids = ids[self.data.valid[ids]]
+        ids = ids[self.data.qok[ids]]
         ids = ids[self.data.shot[ids] == self.data.shot[i]]
         for blockids in np.split(ids, np.where((np.diff(ids) > 1) | (np.diff(self.data.shot[ids]) != 0))[0] + 1):
             if not len(blockids):
@@ -427,7 +435,7 @@ class Renderer:
             y = top + 98
             cv.line(base, (x, y), (1891, y), bgr("#d9d1de"), 2, cv.LINE_AA)
             ids = np.arange(max(0, i - 60), i + 1)
-            ids = ids[self.data.valid[ids]]
+            ids = ids[self.data.qok[ids]]
             ids = ids[self.data.shot[ids] == self.data.shot[i]]
             if not len(ids):
                 continue
@@ -437,12 +445,12 @@ class Renderer:
             cv.circle(base, points[-1], 5, col, -1, cv.LINE_AA)
 
     # ---------- main picture ----------
-    def compare_tile(self, block):
+    def compare_tile(self, block, i):
         c = self.colors
         tile = np.full((666, 1184, 3), bgr(c["panel"]), np.uint8)
         for k, (fr, title, labels) in enumerate([
-            (block["left"], "先闭眼 · 短笑", ("闭眼", "嘴角", "压唇", "下颌")),
-            (block["right"], "先笑开 · 睁眼", ("闭眼", "嘴角", "压唇", "下颌")),
+            (block["left"], "左侧定格", ("闭眼", "嘴角", "压唇", "下颌")),
+            (i, "右侧慢放" if block.get("speed") else "右侧定格", ("闭眼", "嘴角", "压唇", "下颌")),
         ]):
             x0 = k * 597
             im = self.still(fr)
@@ -456,7 +464,7 @@ class Renderer:
             crop = im[yy:yy + hh, xx:xx + ww]
             tile[:556, x0:x0 + 587] = cv.resize(crop, (587, 556), interpolation=cv.INTER_CUBIC)
             col = [c["pink"], c["lilac"]][k]
-            compose(tile, self.label(("定格  " if True else "") + clock(fr), 25, c["white"]), x0 + 16, 16)
+            compose(tile, self.label((f"1/{block['speed']} 速  " if k and block.get("speed") else "定格  ") + clock(fr), 25, c["white"]), x0 + 16, 16)
             p, d = plate(587, 110, c["panel"])
             self.text(d, 22, 28, title, 34, col, 720)
             vals = (self.a["blink"][fr], self.a["smile"][fr], self.a["press"][fr], self.a["jaw"][fr])
@@ -467,12 +475,22 @@ class Renderer:
     def view(self, im, block, i):
         c = self.colors
         if block["kind"] == "compare":
-            return self.compare_tile(block)
+            return self.compare_tile(block,i)
         if block["kind"] == "freeze":
             z = cv.resize(im, (1392, 783), interpolation=cv.INTER_AREA)
             compose(z, self.label("定格  " + clock(i), 25, c["white"]), 24, 22)
             return z
         z = cv.resize(im, (1392, 783), interpolation=cv.INTER_AREA)
+        if block["id"]=="replay" and self.data.qok[i]:
+            # One static crop per shot, to avoid amplifying landmark jitter.
+            first=block["source_map"]["a"]
+            if self.data.shot[first]==self.data.shot[i]:
+                cx,cy=self.data.xyz[first,1,:2]
+                h,w=im.shape[:2]
+                u=min(h//9,w//16,self.cfg["portrait"]["replay_crop_unit"])
+                x=int(np.clip(cx-8*u,0,w//2-16*u))
+                y=int(np.clip(cy-4.5*u,0,h-9*u))
+                z=cv.resize(im[y:y+9*u,x:x+16*u],(1392,783),interpolation=cv.INTER_CUBIC)
         tag = ("原声  " if block["kind"] == "live" else f"1/{block['repeat']} 速  ") + clock(i)
         compose(z, self.label(tag, 25, c["white"]), 24, 22)
         return z
@@ -514,14 +532,14 @@ class Renderer:
         args = [
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
             "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1920x1080", "-framerate", str(self.fps), "-i", "-",
-            "-i", str(ROOT / "tmp" / "v5_mix.wav"),
+            "-i", str(ROOT / self.cfg["analysis"].get("mix_path","tmp/v5_mix.wav")),
             "-map", "0:v:0", "-map", "1:a:0",
             "-vf", "scale=out_color_matrix=bt709,format=yuv420p",
             "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
             "-c:v", self.render_cfg["codec"], "-crf", str(self.render_cfg["crf"]), "-preset", self.render_cfg["preset"],
             "-pix_fmt", self.render_cfg["pix_fmt"], "-threads", "6",
             "-c:a", self.render_cfg["audio_codec"], "-b:a", self.render_cfg["audio_bitrate"], "-ar", "48000", "-ac", "2",
-            "-movflags", "+faststart", "-metadata", "title=李艺彤｜微表情分析 V5 测试版", str(dst),
+            "-movflags", "+faststart", "-metadata", "title=李艺彤｜闭眼之后", str(dst),
         ]
         proc = subprocess.Popen(args, stdin=subprocess.PIPE)
         for n in range(self.N):

@@ -4,7 +4,20 @@
 
 **在线仓库**：<https://github.com/kswlt/HTT-MicroExpression-Emotion-Analysis>
 
-## 黄婷婷 95.57 秒短片 · V5 重做（最新）
+## 李艺彤 · V5.2 表情分布与动作对照
+
+默认入口生成 31 秒本地测试片。左栏保留七类画面分类分数、七项动作读数和抬眉曲线。对照段左侧定格，右侧以四分之一速播放，百分比、眼嘴特写与曲线同步右侧帧。分类分数沿用该片的 FER 缓存，不参与苦笑判断。无奈、尴尬是结合动作和问答给出的可能读法，不提供心理概率。
+
+在已有工作区执行以下命令。仓库仅同步本次代码与说明。干净克隆还需在本地备齐 configs/v5/analysis.json 指定的 source.mp4、metrics.csv、meta.json、xyz.bin、音轨以及 publish/Li90Plus/逐帧表情分布.csv。素材与缓存须对应同一视频、相同帧序和分析对象。
+
+~~~powershell
+.venv/Scripts/python -m scripts.v5.pipeline all
+.venv/Scripts/python -m scripts.v5.pipeline validate
+~~~
+
+配置见 configs/v5/portrait.json，结果写入 output/V52/li 和 publish/V52。测试涵盖移除动作证据、切镜隔离、参数变化、右侧慢放帧映射、分数汇总及完整解码。算法依据见 [V5.1 验收说明](V51验收说明.md)。这套剪辑和对白仅适用于当前样片。下方旧版本说明保留作存档。
+
+## 黄婷婷 95.57 秒短片 · V5 重做
 
 - **V5 成片**（2867 帧 / 95.5667 秒 / 1920×1080 / 30 fps / H.264 High + AAC 48k 立体声 / 32.9 MB）：[黄婷婷_表情细读_V5.mp4](publish/V5_Huang/黄婷婷_表情细读_V5.mp4)
 - **总览**：[HUANG_V5.md](HUANG_V5.md) · **方法**：[docs/v5_huang/METHODOLOGY_HUANG.md](docs/v5_huang/METHODOLOGY_HUANG.md) · **验收**：[docs/v5_huang/ACCEPTANCE_HUANG.md](docs/v5_huang/ACCEPTANCE_HUANG.md)
@@ -76,14 +89,14 @@
 
 ```powershell
 # 仅分析（缺 audio_features/model_audit 时会先运行对应本地模块）
-.venv/Scripts/python -m scripts.v5.pipeline analyze
+.venv/Scripts/python -m scripts.v5.pipeline analyze --legacy
 
 # 一键：分析 → 混音/渲染 → 校验
-.venv/Scripts/python -m scripts.v5.pipeline all
+.venv/Scripts/python -m scripts.v5.pipeline all --legacy
 
 # 只重渲染 / 只校验 / 单测
-.venv/Scripts/python -m scripts.v5.pipeline render
-.venv/Scripts/python -m scripts.v5.pipeline validate
+.venv/Scripts/python -m scripts.v5.pipeline render --legacy
+.venv/Scripts/python -m scripts.v5.pipeline validate --legacy
 .venv/Scripts/python -m unittest tests.v5.test_core -v
 ```
 

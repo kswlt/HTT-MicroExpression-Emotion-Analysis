@@ -36,7 +36,7 @@ class V5Data:
 
     def _load_fer(self):
         # The Li90Plus CSV is the immutable cache generated from the existing FER run; keep raw and display.
-        path = ROOT / "publish" / "Li90Plus" / "逐帧表情分布.csv"
+        path = ROOT / self.cfg["analysis"].get("fer_csv","publish/Li90Plus/逐帧表情分布.csv")
         names = ["anger", "disgust", "fear", "happiness", "neutral", "sadness", "surprise"]
         raw = np.full((self.n, 7), np.nan)
         display = np.full((self.n, 7), np.nan)
@@ -79,4 +79,3 @@ class V5Data:
         if not ok:
             raise IOError(f"frame {i} could not be decoded")
         return im
-

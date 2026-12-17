@@ -59,7 +59,7 @@ def episodes(signal, data, threshold, min_frames=3, qmask=None, windows=None, me
     for e in eps:
         if merged:
             prev = merged[-1]
-            if data.shot[prev[0]] == data.shot[e[0]] and e[0] - prev[1] - 1 <= merge_gap:
+            if data.shot[prev[0]] == data.shot[e[0]] and qmask[prev[1]:e[0]+1].all() and np.isfinite(signal[prev[1]:e[0]+1]).all() and e[0] - prev[1] - 1 <= merge_gap:
                 prev[1] = e[1]
                 continue
         merged.append(e)
@@ -102,7 +102,7 @@ def detect_actions(data, baseline, cfg):
         o["smile_at_apex"] = round(float(a["smile"][o["apex"]]), 5)
         blinks.append(o)
     smiles = []
-    for k, e in enumerate(episodes(sig["smile"], data, th["smile"]["onset"], 4, windows=windows, merge_gap=th["smile"]["merge_gap_frames"])):
+    for k, e in enumerate(episodes(sig["smile"], data, th["smile"]["onset"], th["smile"]["min_frames"], windows=windows, merge_gap=th["smile"]["merge_gap_frames"])):
         o = _episode_obj(sig["smile"], a["smile"], data, e, "smile", baseline)
         if o["peak"] < th["smile"]["apex_min"]:
             continue
@@ -120,6 +120,8 @@ def detect_actions(data, baseline, cfg):
         o = _episode_obj(sig["press"], a["press"], data, e, "press", baseline)
         o["id"] = f"P{k + 1:02d}"
         press.append(o)
+    if not cfg.get("legacy_bridge", False):
+        return dict(smooth=sig,blinks=blinks,smiles=smiles,press=press,windows=dict(core=core,contrast=contrast))
     # Merge adjacent smile episodes that are separated only by a shot cut and have no time gap.
     merged_smiles = []
     for s in smiles:

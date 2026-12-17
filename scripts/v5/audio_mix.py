@@ -57,8 +57,7 @@ def mix_audio(timeline, cfg):
     out = np.concatenate(chunks)
     out = 0.94 * np.tanh(out * 1.08)
     stereo = np.stack([out, out], axis=1)
-    dst = ROOT / "tmp" / "v5_mix.wav"
+    dst = ROOT / cfg["analysis"].get("mix_path","tmp/v5_mix.wav")
     wavfile.write(dst, 48000, np.int16(np.clip(stereo, -1, 1) * 32767))
     return {"audio_mix_wav": str(dst), "samples": int(len(out)), "duration_s": round(len(out) / 48000, 4),
             "expected_frames": timeline["total_frames"], "sample_frames_equal": bool(len(out) == timeline["total_frames"] * 1600)}
-
