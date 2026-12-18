@@ -26,31 +26,35 @@ def infer(im):
  net.setInput(cv.dnn.blobFromImage(im,scalefactor=1/127.5,mean=(127.5,)*3,swapRB=True))
  pred=net.forward().ravel()
  return softmax(pred) if not (abs(pred.sum()-1)<1e-4 and pred.min()>=0) else pred
-video=cv.VideoCapture(str(D/'source.mp4'))
-raw=np.full((len(A),7),np.nan)
-samples=[]
-for i in range(len(A)):
- ok,frame=video.read();assert ok
- if not A['valid'][i]:continue
- tile=align(frame,landmarks[i])
- raw[i]=(infer(tile)+infer(cv.flip(tile,1)))/2
- if i in (670,892,1000,1130,1226,1288,1300,1327,1450,1510,1610,2000,2368,2433,2550,2650):
-  print(i,np.round(100*raw[i],1),flush=True);samples.append(tile)
-video.release()
-cv.imwrite('tmp/lifaces.jpg',np.vstack([np.hstack(samples[i:i+4]) for i in range(0,16,4)]))
-sm=raw.copy()
-indices=np.where(A['valid']==1)[0]
-for run in np.split(indices,np.where((np.diff(indices)>1)|(np.diff(A['shot'][indices])!=0))[0]+1):
- sm[run]=gaussian_filter1d(raw[run],1.65,axis=0,radius=4,mode='nearest')
-sm/=sm.sum(1,keepdims=True)
-assert np.allclose(sm[indices].sum(1),1)
-np.save('publish/Li90Plus/scores.npy',sm)
-with open('publish/Li90Plus/逐帧表情分布.csv','w',encoding='utf-8-sig',newline='') as f:
- w=csv.writer(f);w.writerow(['source_frame','time_s','valid','shot','yaw_deg']+['raw_'+k+'_%' for k in names]+['display_'+k+'_%' for k in names])
- for i,r in enumerate(A):
-  vals=np.r_[r['yaw'],raw[i]*100,sm[i]*100]
-  w.writerow([i,r['time'],int(r['valid']),int(r['shot'])]+[f'{v:.5f}' if np.isfinite(v) else '' for v in vals])
-print('top classes',np.bincount(sm[indices].argmax(axis=1),minlength=7))
-print('dominant',np.nanpercentile(np.max(sm,axis=1),[25,50,75,90]))
+def main():
+    video=cv.VideoCapture(str(D/'source.mp4'))
+    raw=np.full((len(A),7),np.nan)
+    samples=[]
+    for i in range(len(A)):
+     ok,frame=video.read();assert ok
+     if not A['valid'][i]:continue
+     tile=align(frame,landmarks[i])
+     raw[i]=(infer(tile)+infer(cv.flip(tile,1)))/2
+     if i in (670,892,1000,1130,1226,1288,1300,1327,1450,1510,1610,2000,2368,2433,2550,2650):
+      print(i,np.round(100*raw[i],1),flush=True);samples.append(tile)
+    video.release()
+    cv.imwrite('tmp/lifaces.jpg',np.vstack([np.hstack(samples[i:i+4]) for i in range(0,16,4)]))
+    sm=raw.copy()
+    indices=np.where(A['valid']==1)[0]
+    for run in np.split(indices,np.where((np.diff(indices)>1)|(np.diff(A['shot'][indices])!=0))[0]+1):
+     sm[run]=gaussian_filter1d(raw[run],1.65,axis=0,radius=4,mode='nearest')
+    sm/=sm.sum(1,keepdims=True)
+    assert np.allclose(sm[indices].sum(1),1)
+    np.save('publish/Li90Plus/scores.npy',sm)
+    with open('publish/Li90Plus/逐帧表情分布.csv','w',encoding='utf-8-sig',newline='') as f:
+     w=csv.writer(f);w.writerow(['source_frame','time_s','valid','shot','yaw_deg']+['raw_'+k+'_%' for k in names]+['display_'+k+'_%' for k in names])
+     for i,r in enumerate(A):
+      vals=np.r_[r['yaw'],raw[i]*100,sm[i]*100]
+      w.writerow([i,r['time'],int(r['valid']),int(r['shot'])]+[f'{v:.5f}' if np.isfinite(v) else '' for v in vals])
+    print('top classes',np.bincount(sm[indices].argmax(axis=1),minlength=7))
+    print('dominant',np.nanpercentile(np.max(sm,axis=1),[25,50,75,90]))
 
 
+
+if __name__=="__main__":
+    main()

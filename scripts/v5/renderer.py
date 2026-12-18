@@ -77,6 +77,9 @@ class Renderer:
         self.N = int(self.timeline["total_frames"])
         self.blocks = self.timeline["blocks"]
         self.mode = self.render_cfg.get("action_mode", "hybrid")
+        if self.mode=="dual":
+            from .dual import Dual
+            self.dual=Dual(self)
         self.scores = self.data.fer_display
         self.a = self.data.a
 
@@ -218,6 +221,9 @@ class Renderer:
         c = self.colors
         L = self.layout
         p, d = plate(L["width"], L["height"], c["paper"])
+        if mode=="dual":
+            d.line((1400,835,1400,1043),c["line"],2)
+            return arr(p)
         d.rounded_rectangle(tuple(L["left_panel"]), radius=26, fill=c["white"])
         if mode == "fer":
             head, sub = "表情分布", "百分比是画面分类分，不代表开心程度"
@@ -312,6 +318,9 @@ class Renderer:
         L = self.layout
         k_beat = max(0, bisect.bisect_right(self.beat_ns, n) - 1)
         qok = bool(self.data.qok[i])
+        if self.mode=="dual":
+            self.dual.draw(base,k_beat,block,i)
+            return
         valid = bool(self.data.valid[i])
         off = bool(self.data.off_camera[i])
         if block["kind"] == "compare":

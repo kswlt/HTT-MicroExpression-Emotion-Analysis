@@ -41,7 +41,7 @@ def verify():
         else:
             assert not x.get("reading") and not any(word in str(card) for word in ("苦笑","尴尬","无奈")),(k,x,card["beats"])
         if k=="press":
-            assert x["label"]!=orig["label"] and "收紧" not in card["copy"]["headline"]
+            assert x["label"]!=orig["label"] and "先降后升" not in card["copy"]["headline"]
         if k=="missing":
             assert not any(y["start"]<=1311<=y["end"] for y in rr["smiles"])
         report["ablation"][k]=[x.get("label"),x.get("reading")]

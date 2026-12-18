@@ -10,7 +10,7 @@ def config():
     c=load_all()
     p=c["portrait"]=json.loads((ROOT/"configs/v5/portrait.json").read_text(encoding="utf8"))
     c["analysis"].update(output_dir=p["output"],publish_dir=p["publish"],mix_path=p["output"]+"/mix.wav")
-    c["rendering"].update(action_mode=p["panel"],preset="fast",video_name="李艺彤_闭眼之后_V52.mp4")
+    c["rendering"].update(action_mode=p["panel"],preset="fast",video_name="李艺彤_闭眼之后_V53.mp4")
     c["thresholds"]["quality"]["max_abs_yaw"]=p["max_yaw"]
     return c
 
@@ -107,13 +107,17 @@ def measure(d,b,c):
         change=None
         if s-start>=12:
             change=[float(np.median(a["press"][ix])) for ix in (first,last)]
-        results.append(dict(press_windows=change,id=x["id"],shot=x["shot"],start=s,apex=h,end=e,
+        prior=None
+        ask=round(q[-1]["start"]*fps) if q else None
+        if eye and ask is not None and 0<=ask<=start-6 and d.qok[ask:start].all() and np.all(d.shot[ask:start]==x["shot"]):
+            prior=float(np.median(a["press"][ask:ask+6]))
+        results.append(dict(press_prior=prior,press_windows=change,id=x["id"],shot=x["shot"],start=s,apex=h,end=e,
             left_limited=s==lo,right_limited=e==hi,eye_start=eye["start"] if eye else None,
             lag_frames=s-eye["start"] if eye else None,press_start=onset,
             gap=gap,curve=curve_peak,press_max=float(np.max(a["press"][post])),
             brow_max=float(np.max(a["browDown"][span])),support={k:bool(y) if k!="lift" else y for k,y in v.items()},
             label=label,reading=reading,context=[u["id"] for u in ctx+q],
-            alternative="接话或自然闭唇，无法确定动机" if reading else None))
+            interpretation_source="editorial_candidate" if reading else None,alternative="接话或自然闭唇，无法确定动机" if reading else None))
     return dict(smiles=results,eyes=blinks,thresholds=c["thresholds"])
 
 if __name__=="__main__":

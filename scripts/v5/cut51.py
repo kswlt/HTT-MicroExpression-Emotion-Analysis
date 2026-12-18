@@ -49,15 +49,18 @@ def compile_edit(c,d,r):
             card("从“多小白”到“谈过吗”","“到底有多么小白？”","留意第二个问题出现前，她已经有过一次合眼。")
         elif name=="question":
             beat(a,"听原话","“嗯……就是……”")
-            card("两次合眼，发生在同一句话里吗？","先听她接话，再听那句追问。","看两次合眼之间，她有没有重新睁眼。")
+            card("追问前后，她合了两次眼","先听她接话，再听那句追问。","看两次合眼之间，她有没有重新睁眼。")
             eyes=[u for u in r["eyes"] if a<=u["start"]<e]
             if len(eyes)>=2 and eyes[0]["end"]+1<eyes[1]["start"]:
                 beat(eyes[0]["start"],"短暂合眼",f'可见 {eyes[0]["frames"]} 帧',2)
-                beat(eyes[0]["end"]+1,"听追问","“你谈过恋爱吗？”")
+                beat(eyes[0]["end"]+1,"睁眼","她还在接话")
+                ask=round(c["analysis"]["known_questions"][-1]["start"]*fps)
+                if eyes[0]["end"]<ask<eyes[1]["start"]:
+                    beat(ask,"听追问","“你谈过恋爱吗？”")
                 beat(eyes[1]["start"],"再次合眼",f'切镜前可见 {eyes[1]["frames"]} 帧',2)
         elif name=="compare":
             beat(a,"看唇缝","对比两次上提高点",3)
-            card("嘴角都在抬，双唇分开了吗？",
+            card("两次笑，差别藏在唇缝里",
                  f'峰值附近，左侧唇缝占嘴宽 {left["gap"]*100:.1f}%，右图约 {right["gap"]*100:.1f}%。',
                  "左边双唇几乎合拢，右边逐渐露出牙齿。")
         elif name=="end":
@@ -67,31 +70,35 @@ def compile_edit(c,d,r):
             beat(a,"听原话","“面露难色”")
             if x:beat(x["start"],x["label"],"她在形容自己",1)
             beat(round(c["analysis"]["known_dialogue"][5]["start"]*fps),"解释顾虑","“不想总是提”")
-            card("“面露难色”，是她自己的用词","这句话让前面的停顿多了一层语境。","她接着说的是，为什么不想总提这件事。")
+            card("“面露难色”，是她自己的用词","她先形容自己的表情，没直接答有或没有。","她接着说的是，为什么不想总提这件事。")
         elif not x:
             beat(a,"看原片","动作证据有限")
             card("这一段先保留原画面","没有足够的连续证据。","暂不判断笑容类型。")
         elif name=="replay":
             beat(a,"慢看","先看眼睛，再看嘴角")
             beat(x["start"],"苦笑？" if x["reading"] else x["label"],
-                 "几分无奈，也有点尴尬" if x["reading"] else "看嘴角的形状",1)
+                 "闭眼之后，嘴角才抬起" if x["reading"] else "看嘴角的形状",1)
             lag=x["lag_frames"];change=x["press_windows"]
             if lag and change:
                 line=f'先合眼，约 {lag/fps:.1f} 秒后嘴角才明显上提。'
                 if change[1]-change[0]>.04:
-                    card("嘴角抬起前，双唇已在收紧",line,
-                         f'首尾各看 6 帧，压唇中位数从 {change[0]:.2f} 到 {change[1]:.2f}。')
+                    prior=x["press_prior"]
+                    if prior is not None and prior>change[0]+.04 and x["support"]["rise"]:
+                        card("从追问到微笑，压唇先降后升",line,
+                             f'提问时 {prior:.2f}　合眼时 {change[0]:.2f}　上提前 {change[1]:.2f}')
+                    else:
+                        card("合眼之后，嘴角才明显上提",line,"留意嘴角上提之前的唇部变化。")
                 else:card("先看清动作的顺序",line,"切镜后另算，不延长这次动作。")
             else:card("看嘴角开始变化的那一刻",x["label"],"镜头边界限制了判断。")
         elif name=="closeup":
             mixed = bool(left and left["reading"] and x["support"]["decay"])
-            beat(a,"苦笑？" if mixed else "换了镜头","无奈和尴尬交织" if mixed else "从近景重新观察",2)
+            beat(a,"苦笑？" if mixed else "换了镜头","像无奈，也像尴尬" if mixed else "从近景重新观察",2)
             v=x["support"]
             if v["decay"]:
                 beat(x["apex"]+1,x["label"],"嘴角回落，双唇压紧",2)
-                card("为什么这抹笑有点勉强？" if mixed else "近景里，两个动作走向相反",
+                card("笑意是怎么收回去的？" if mixed else "近景里，两个动作走向相反",
                      "切到近景，嘴角落下来，双唇却越抿越紧。",
-                     "无奈、尴尬都说得通，也可能只是在接话。" if mixed else "切镜前后的闭眼时长分开计算。")
+                     "看着像苦笑，也可能只是接话前的停顿。" if mixed else "切镜前后的闭眼时长分开计算。")
             else:card("换了镜头，重新观察",x["label"],"近景不能补全切镜前的动作。")
         elif name=="contrast":
             beat(a,"换个片段","这次先看唇缝")
