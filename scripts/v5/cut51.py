@@ -70,7 +70,11 @@ def compile_edit(c,d,r):
             beat(a,"听原话","“面露难色”")
             if x:beat(x["start"],x["label"],"她在形容自己",1)
             beat(round(c["analysis"]["known_dialogue"][5]["start"]*fps),"解释顾虑","“不想总是提”")
-            card("“面露难色”，是她自己的用词","她先形容自己的表情，没直接答有或没有。","她接着说的是，为什么不想总提这件事。")
+            social={item["label"] for item in left["readings"]} if left else set()
+            if "无奈" in social:
+                card("尴尬和无奈，分别从哪儿来？","被追问时，她用“面露难色”形容自己。","无奈的感觉，来自那句“不想总是提”。")
+            else:
+                card("她先说的是自己的反应","她没有直接回答有或没有。","听听她接下来怎么说。")
         elif not x:
             beat(a,"看原片","动作证据有限")
             card("这一段先保留原画面","没有足够的连续证据。","暂不判断笑容类型。")
@@ -92,13 +96,15 @@ def compile_edit(c,d,r):
             else:card("看嘴角开始变化的那一刻",x["label"],"镜头边界限制了判断。")
         elif name=="closeup":
             mixed = bool(left and left["reading"] and x["support"]["decay"])
-            beat(a,"苦笑？" if mixed else "换了镜头","像无奈，也像尴尬" if mixed else "从近景重新观察",2)
+            options=[item["label"] for item in left["readings"][1:]] if mixed else []
+            detail="也像".join(["像"+options[0]+"，",*options[1:]]) if len(options)>1 else ("像"+options[0] if options else "从近景重新观察")
+            beat(a,"苦笑？" if mixed else "换了镜头",detail,2)
             v=x["support"]
             if v["decay"]:
                 beat(x["apex"]+1,x["label"],"嘴角回落，双唇压紧",2)
                 card("笑意是怎么收回去的？" if mixed else "近景里，两个动作走向相反",
                      "切到近景，嘴角落下来，双唇却越抿越紧。",
-                     "看着像苦笑，也可能只是接话前的停顿。" if mixed else "切镜前后的闭眼时长分开计算。")
+                     "这抹笑有些勉强，也可能是在等人接话。" if mixed else "切镜前后的闭眼时长分开计算。")
             else:card("换了镜头，重新观察",x["label"],"近景不能补全切镜前的动作。")
         elif name=="contrast":
             beat(a,"换个片段","这次先看唇缝")

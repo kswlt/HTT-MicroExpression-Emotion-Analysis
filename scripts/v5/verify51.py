@@ -11,6 +11,24 @@ def verify_edit(require_video=True):
         path=out_dir(c)/(name+'.json')
         if json.loads(path.read_text(encoding="utf8"))!=obj:
             raise ValueError(f"stale output {name}")
+    from .hse54 import BLOB
+    import numpy as np
+    import hashlib
+    from .config import ROOT
+    model=(ROOT/"models/enet_b2_7.onnx").read_bytes()
+    comparison=json.loads((out_dir(c)/"comparison.json").read_text(encoding="utf8"))
+    assert hashlib.sha1(f"blob {len(model)}\0".encode()+model).hexdigest()==BLOB
+    assert comparison["sha256"]==hashlib.sha256(model).hexdigest()
+    assert c["analysis"]["fer_csv"]==c["portrait"]["output"]+"/hse.csv"
+    for block in t["blocks"]:
+        if block["kind"]=="compare": frames=block["right_frames"]+[block["left"]]
+        elif block["kind"]=="freeze": frames=[block["still"]]
+        else: frames=list(range(*block["source"][:2]))
+        ix=[i for i in frames if d.qok[i]]
+        for values in (d.fer_raw,d.fer_display):
+            assert np.isfinite(values[ix]).all() and np.allclose(values[ix].sum(axis=1),1,atol=.00001)
+    for frame,row in comparison["samples"].items():
+        assert abs(100*d.fer_display[int(frame),3]-row[1])<=.0051
     if not require_video:return
     video=pub_dir(c)/c['rendering']['video_name']
     streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(video)]))['streams']

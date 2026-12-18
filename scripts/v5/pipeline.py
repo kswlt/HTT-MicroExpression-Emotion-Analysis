@@ -66,7 +66,10 @@ def main(argv=None):
         from .cut51 import run
         from .portrait import config
         from .check51 import verify
-        if a.step in ("analyze","all"): run(False)
+        if a.step in ("analyze","all"):
+            from .hse54 import run as infer_hse
+            infer_hse()
+            run(False)
         if a.step in ("validate","all"): verify()
         if a.step in ("render","all") and not a.no_video: render(config())
         if a.step in ("validate","all"):

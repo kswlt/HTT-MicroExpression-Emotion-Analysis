@@ -26,6 +26,10 @@ def verify():
     assert all(len(set(d.shot[x["start"]:x["end"]+1]))==1 for x in result["smiles"]+result["eyes"])
     later=next(x for x in result["smiles"] if x["start"]==1316)
     assert later["lag_frames"] is None and later["left_limited"]
+    assert [v["label"] for v in orig["readings"]]==["苦笑感","尴尬","无奈"]
+    isolated=deepcopy(c)
+    isolated["analysis"]["known_dialogue"]=[u for u in isolated["analysis"]["known_dialogue"] if u["kind"]!="self_description"]
+    assert len(target(measure(d,b,isolated))["readings"])==1
     report={"ablation":{}}
     for k in ["press","browDown","blink","smile","fer","context","missing","postcut"]:
         alt=deepcopy(d);cc=deepcopy(c)

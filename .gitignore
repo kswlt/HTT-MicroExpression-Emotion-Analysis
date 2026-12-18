@@ -18,6 +18,8 @@ tmp/**
 output/V51/
 output/V52/
 output/V53/
+output/V54/
+models/enet_b2_7.onnx
 output/20261216_*/
 output/20261217_*/
 output/*/source.mp4

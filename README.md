@@ -4,21 +4,21 @@
 
 **在线仓库**：<https://github.com/kswlt/HTT-MicroExpression-Emotion-Analysis>
 
-## 李艺彤 · V5.3 微表情动作与情绪分布双栏
+## 李艺彤 · V5.4 双栏与 HSEmotion 本地模型
 
-默认入口生成 31 秒本地测试片。左栏同时显示两组动态条。紫色为七个动作系数，各自独立。玫红色为七类画面分类得分，四舍五入前合计 100%。图表缺测时留空。对照段左侧定格，右侧以四分之一速播放，百分比、眼嘴特写与曲线同步右侧帧。分类分数沿用该片的 FER 缓存，不参与苦笑判断。无奈、尴尬是结合动作和问答给出的可能读法，不提供心理概率。
+默认入口生成 31 秒本地测试片。左栏同时显示两组动态条。紫色为七个动作系数，各自独立。玫红色为七类画面分类得分，四舍五入前合计 100%。图表缺测时留空。对照段左侧定格，右侧以四分之一速播放，百分比、眼嘴特写与曲线同步右侧帧。下方七分类改用 HSEmotion enet_b2_7 本地重新推理。旧版 FER 缓存仅用于同帧对照。无奈、尴尬是结合动作和问答给出的可能读法，不提供心理概率。
 
-在已有工作区执行以下命令。仓库仅同步本次代码与说明。干净克隆还需在本地备齐 configs/v5/analysis.json 指定的 source.mp4、metrics.csv、meta.json、xyz.bin、音轨以及 publish/Li90Plus/逐帧表情分布.csv。素材与缓存须对应同一视频、相同帧序和分析对象。
+安装和验证见 [V5.4 说明](V54.md)。在已备齐模型与素材的工作区执行以下命令。仓库仅同步本次代码与说明。干净克隆还需在本地备齐 configs/v5/analysis.json 指定的 source.mp4、metrics.csv、meta.json、xyz.bin、音轨以及 publish/Li90Plus/逐帧表情分布.csv。素材与缓存须对应同一视频、相同帧序和分析对象。
 
 ~~~powershell
 .venv/Scripts/python -m scripts.v5.pipeline all
 .venv/Scripts/python -m scripts.v5.pipeline validate
-.venv/Scripts/python -m scripts.v5.audit53
+.venv/Scripts/python -m scripts.v5.probe54
 ~~~
 
-audit53 重新运行本片 FER 并对照缓存。它检查数据一致性，不能证明模型能判别苦笑。追问时、合眼时和上提前分别取提问起点后、闭眼起点后和嘴角上提起点前的连续六帧压唇中位数。对白时间是人工校对的近似值。
+audit53 复核旧模型缓存。probe54 检查新模型在不同取景范围下的表现。它检查数据一致性，不能证明模型能判别苦笑。追问时、合眼时和上提前分别取提问起点后、闭眼起点后和嘴角上提起点前的连续六帧压唇中位数。对白时间是人工校对的近似值。
 
-配置见 configs/v5/portrait.json，结果写入 output/V53/li 和 publish/V53。测试涵盖移除动作证据、切镜隔离、参数变化、右侧慢放帧映射、分数汇总及完整解码。算法依据见 [V5.1 验收说明](V51验收说明.md)。这套剪辑和对白仅适用于当前样片。下方旧版本说明保留作存档。
+配置见 configs/v5/portrait.json，结果写入 output/V54/li 和 publish/V54。测试涵盖移除动作证据、切镜隔离、参数变化、右侧慢放帧映射、分数汇总及完整解码。算法依据见 [V5.1 验收说明](V51验收说明.md)。这套剪辑和对白仅适用于当前样片。下方旧版本说明保留作存档。
 
 ## 黄婷婷 95.57 秒短片 · V5 重做
 

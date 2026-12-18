@@ -5,7 +5,7 @@ from scipy.ndimage import gaussian_filter1d
 import numpy as np,cv2 as cv,json
 
 def run():
-    c=config();d,b=prepare(c)
+    c=config();c["analysis"].pop("fer_csv",None);d,b=prepare(c)
     mask=np.zeros(d.n,bool)
     for row in c['portrait']['edit']:
         if len(row)==4:mask[row[1]:row[2]]=True

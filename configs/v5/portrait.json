@@ -1,6 +1,6 @@
 {
- "output":"output/V53/li","publish":"publish/V53",
- "panel":"dual","comparison_rate":4,"replay_crop_unit":58,"max_yaw":30,"min_samples":20,"press_z":1.0,"brow_z":1.3,"min_lag":0.15,
+ "output":"output/V54/li","publish":"publish/V54",
+ "model":"enet_b2_7","panel":"dual","comparison_rate":4,"replay_crop_unit":58,"max_yaw":30,"min_samples":20,"press_z":1.0,"brow_z":1.3,"min_lag":0.15,
  "gap_closed":0.035,"gap_open":0.10,"strong_lift":0.62,"min_curve":0.055,
  "edit":[["opening",985,1028,1],["setup",1028,1132,1],["question",1204,1316,1],["replay",1280,1316,4],["closeup",1316,1365,2],["reply",1439,1548,1],["contrast",2356,2412,2],["compare",120,0],["end",1519,88]]
 }

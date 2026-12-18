@@ -10,7 +10,8 @@ def config():
     c=load_all()
     p=c["portrait"]=json.loads((ROOT/"configs/v5/portrait.json").read_text(encoding="utf8"))
     c["analysis"].update(output_dir=p["output"],publish_dir=p["publish"],mix_path=p["output"]+"/mix.wav")
-    c["rendering"].update(action_mode=p["panel"],preset="fast",video_name="李艺彤_闭眼之后_V53.mp4")
+    c["analysis"]["fer_csv"]=p["output"]+"/hse.csv"
+    c["rendering"].update(action_mode=p["panel"],preset="fast",video_name="李艺彤_闭眼之后_V54.mp4")
     c["thresholds"]["quality"]["max_abs_yaw"]=p["max_yaw"]
     return c
 
@@ -111,7 +112,18 @@ def measure(d,b,c):
         ask=round(q[-1]["start"]*fps) if q else None
         if eye and ask is not None and 0<=ask<=start-6 and d.qok[ask:start].all() and np.all(d.shot[ask:start]==x["shot"]):
             prior=float(np.median(a["press"][ask:ask+6]))
-        results.append(dict(press_prior=prior,press_windows=change,id=x["id"],shot=x["shot"],start=s,apex=h,end=e,
+        # An observed smile pattern alone cannot select a social interpretation.
+        replies=[u for u in c["analysis"]["known_dialogue"] if u["speaker"]==c["analysis"]["target"]
+                 and u["kind"]=="self_description" and 0<=u["start"]-h/fps<=6]
+        readings=[]
+        if reading:
+            readings.append(dict(label="苦笑感",basis="闭唇上提、先合眼、压唇与眉部变化",level="外观候选"))
+            if q and replies and "面露难色" in replies[0]["text"]:
+                readings.append(dict(label="尴尬",basis=[q[-1]["id"],replies[0]["id"]],level="语境候选"))
+                follow=next((u for u in c["analysis"]["known_dialogue"] if u["speaker"]==c["analysis"]["target"]
+                             and 0<=u["start"]-replies[0]["end"]<2 and "不想总是提" in u["text"]),None)
+                if follow:readings.append(dict(label="无奈",basis=[replies[0]["id"],follow["id"]],level="语境候选"))
+        results.append(dict(readings=readings,press_prior=prior,press_windows=change,id=x["id"],shot=x["shot"],start=s,apex=h,end=e,
             left_limited=s==lo,right_limited=e==hi,eye_start=eye["start"] if eye else None,
             lag_frames=s-eye["start"] if eye else None,press_start=onset,
             gap=gap,curve=curve_peak,press_max=float(np.max(a["press"][post])),

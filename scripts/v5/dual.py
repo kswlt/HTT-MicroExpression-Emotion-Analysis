@@ -22,7 +22,7 @@ class Dual:
         d=ImageDraw.Draw(p)
         for top,bottom,title,tag,color,soft,rows in [
             (200,606,"微表情动作","动作系数",PLUM,"#F0ECFB",ACTIONS),
-            (618,1031,"情绪分布","模型分类",PINK,"#FCECF2",FER)]:
+            (618,1031,"情绪分布","HSE · B2" if self.r.cfg.get("portrait",{}).get("model")=="enet_b2_7" else "模型分类",PINK,"#FCECF2",FER)]:
             d.rounded_rectangle((0,top,455,bottom),22,fill="white")
             d.rounded_rectangle((22,top+21,28,top+49),3,fill=color)
             self.text(d,42,top+34,title,31,INK,790)
@@ -37,7 +37,7 @@ class Dual:
         self.text(d,23,585,"抬眉",23,PLUM,660)
         d.line((107,596,352,596),fill="#E7DFF4",width=2)
         d.line((22,990,434,990),fill="#EFEAF5",width=2)
-        self.text(d,228,1010,"模型按外观分类，不能读出内心",22,MUTED,530,pos="mm")
+        self.text(d,228,1010,"画面分类分数，不代表真实情绪",22,MUTED,530,pos="mm")
         return array(p)
 
     @lru_cache(maxsize=48)
@@ -66,6 +66,12 @@ class Dual:
         self.text(ImageDraw.Draw(p),122,18,value,size,color,610,"m","rm")
         return array(p)
 
+    @lru_cache(maxsize=1)
+    def caution(self):
+        p=Image.new("RGB",(432,36),"white")
+        self.text(ImageDraw.Draw(p),216,18,"闭眼可能影响“悲伤”分类",22,MUTED,540,pos="mm")
+        return array(p)
+
     def draw(self,base,k,block,i):
         r=self.r
         ok=r.data.qok[i]
@@ -90,6 +96,8 @@ class Dual:
                         cv.rectangle(dst,(start,y-6),(start+w-1,y+6),bgr(color),-1)
                 width=84 if action else 121
                 dst[y-19:y+19,438-width:438]=self.number(value,fill,29)[:,-width:]
+        if ok and r.a["blink"][i]>=.45 and r.a["ear"][i]<.2 and r.scores[i,5]>.35:
+            dst[992:1028,12:444]=self.caution()
         v=f"{r.a['browUp'][i]:.2f}" if ok else "—"
         dst[569:607,359:438]=self.number(v,PLUM,24)[:,-79:]
         if ok:
