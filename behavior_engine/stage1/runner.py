@@ -139,6 +139,9 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         min_shot_frames = int(shots_cfg.get("min_shot_frames", 6))
         shot_threshold = float(shots_cfg.get("threshold", 0.34))
         shots_enabled = bool(shots_cfg.get("enabled", True))
+        macro_stride = max(1, int(cfg.get("macro_expression", {}).get("frame_stride", 1)))
+        pose_stride = max(1, int(cfg.get("pose", {}).get("frame_stride", 1)))
+        hands_stride = max(1, int(cfg.get("hands", {}).get("frame_stride", 1)))
         while True:
             ok, frame = cap.read()
             if not ok:
@@ -191,20 +194,25 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
             except Exception as exc:
                 record_modality_error("optical_flow", exc, frame_idx)
                 flow_obs = []
-            try:
-                pose_obs = pose.process(frame, frame_idx, pts, tracks, shot_id)
-            except Exception as exc:
-                record_modality_error("pose", exc, frame_idx)
-                pose_obs = []
-            try:
-                hand_obs = hands.process(frame, frame_idx, pts, tracks, faces, shot_id)
-            except Exception as exc:
-                record_modality_error("hands", exc, frame_idx)
-                hand_obs = []
+            pose_obs = []
+            if pose_stride == 1 or frame_idx % pose_stride == 0:
+                try:
+                    pose_obs = pose.process(frame, frame_idx, pts, tracks, shot_id)
+                except Exception as exc:
+                    record_modality_error("pose", exc, frame_idx)
+                    pose_obs = []
+            hand_obs = []
+            if hands_stride == 1 or frame_idx % hands_stride == 0:
+                try:
+                    hand_obs = hands.process(frame, frame_idx, pts, tracks, faces, shot_id)
+                except Exception as exc:
+                    record_modality_error("hands", exc, frame_idx)
+                    hand_obs = []
             pose_obs_list.extend(pose_obs)
             hand_obs_list.extend(hand_obs)
             macro_by_person: dict[str, MacroExpression] = {}
-            if macro.available and face_perceiver.backend is not None:
+            if (macro.available and face_perceiver.backend is not None
+                    and (macro_stride == 1 or frame_idx % macro_stride == 0)):
                 buffer = getattr(face_perceiver.backend, "landmark_buffer", {})
                 for fo in faces:
                     if not fo.valid:

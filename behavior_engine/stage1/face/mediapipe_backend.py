@@ -154,6 +154,9 @@ class MediaPipeFaceBackend:
         self.detector = None
         self.mp = None
         self.landmark_buffer: dict[str, np.ndarray] = {}
+        self.max_faces = max(1, int(cfg.get("face", {}).get("max_faces", 3)))
+        self.face_tracker = SimpleIouTracker(iou_threshold=0.25, max_missed=8)
+        self.current_shot = -1
         try:
             import mediapipe as mp
             from mediapipe.tasks import python as mp_python
@@ -166,7 +169,7 @@ class MediaPipeFaceBackend:
                 return
             opt = vision.FaceLandmarkerOptions(
                 base_options=mp_python.BaseOptions(model_asset_buffer=model_path.read_bytes()),
-                num_faces=1,
+                num_faces=self.max_faces,
                 min_face_detection_confidence=float(self.cfg.get("face", {}).get("min_detection_confidence", 0.35)),
                 min_face_presence_confidence=0.4,
                 output_face_blendshapes=True,
@@ -186,15 +189,96 @@ class MediaPipeFaceBackend:
                 pass
             self.detector = None
 
+    def _face_obs(self, res: Any, idx: int, frame: np.ndarray, frame_idx: int,
+                  pts_sec: float, pid: str, shot_id: int,
+                  offset: tuple[int, int], crop_w: int, crop_h: int) -> FaceObservation | None:
+        if idx >= len(res.face_landmarks):
+            return None
+        lm = res.face_landmarks[idx]
+        ox, oy = offset
+        arr = np.array([(ox + v.x * crop_w, oy + v.y * crop_h, v.z * crop_w) for v in lm], dtype=np.float32)
+        key = f"{pid}__{frame_idx}"
+        self.landmark_buffer[key] = arr
+        bs = {}
+        try:
+            bs = {k.category_name: float(k.score) for k in res.face_blendshapes[idx]}
+        except Exception:
+            pass
+        yaw = pitch = roll = None
+        try:
+            R = np.asarray(res.facial_transformation_matrixes[idx])[:3, :3].astype(float)
+            pitch, yaw, roll = [float(x) for x in Rotation.from_matrix(R).as_euler("xyz", degrees=True)]
+        except Exception:
+            pass
+        h, w = frame.shape[:2]
+        fx0, fy0 = float(arr[:, 0].min()), float(arr[:, 1].min())
+        fx1, fy1 = float(arr[:, 0].max()), float(arr[:, 1].max())
+        face_crop = frame[int(max(0, fy0)):int(min(h, fy1)), int(max(0, fx0)):int(min(w, fx1))]
+        blur = float(cv.Laplacian(cv.cvtColor(face_crop, cv.COLOR_BGR2GRAY), cv.CV_64F).var()) if face_crop.size else 0.0
+        face_px = max(fx1 - fx0, fy1 - fy0)
+        valid, score, reasons = _quality(yaw, face_px, blur, self.cfg)
+        return FaceObservation(
+            frame_index=frame_idx, pts_sec=pts_sec, person_id=pid,
+            shot_id=shot_id, valid=valid, quality_score=round(score, 4),
+            occluded=bool(not valid and ("blur" in reasons or abs(yaw or 0) > 65)),
+            blur_laplacian=round(blur, 3), yaw=None if yaw is None else round(yaw, 3),
+            pitch=None if pitch is None else round(pitch, 3),
+            roll=None if roll is None else round(roll, 3),
+            landmarks_ref=f"stage1/face_landmarks.npz#{key}",
+            blendshapes=bs, quality_reasons=reasons, blendshapes_are_facs=False,
+            metadata={"bbox": [fx0, fy0, fx1, fy1], "face_backend": self.name,
+                      "face_px": face_px},
+        ).validate()
+
     def analyze(self, frame: np.ndarray, frame_idx: int, pts_sec: float,
                 tracks: list[dict[str, Any]], shot_id: int) -> tuple[list[FaceObservation], list[dict[str, Any]]]:
         if not self.available or self.detector is None:
             return [], []
+        if self.current_shot != shot_id:
+            self.face_tracker.reset_for_shot(shot_id)
+            self.current_shot = shot_id
         h, w = frame.shape[:2]
+        observations: list[FaceObservation] = []
+        synthetic: list[dict[str, Any]] = []
+
+        # Auto multi-face mode when no person tracks were supplied: one full-frame detect gives all faces.
         if not tracks:
-            tracks = [{"person_id": "p_s%03d_auto" % shot_id, "track_id": 0, "shot_id": shot_id,
-                       "bbox": (0.0, 0.0, float(w), float(h)), "source": self.name}]
-        observations = []
+            res = self.detector.detect(self.mp.Image(image_format=self.mp.ImageFormat.SRGB,
+                                                     data=cv.cvtColor(frame, cv.COLOR_BGR2RGB)))
+            if not res.face_landmarks:
+                return [], []
+            dets: list[Detection] = []
+            face_bboxes: list[tuple[float, float, float, float]] = []
+            for lm in res.face_landmarks:
+                pts = np.array([(v.x * w, v.y * h) for v in lm], dtype=np.float32)
+                bbox = (float(pts[:, 0].min()), float(pts[:, 1].min()),
+                        float(pts[:, 0].max()), float(pts[:, 1].max()))
+                face_bboxes.append(bbox)
+                dets.append(Detection(bbox, None, None))
+            ftracks = self.face_tracker.update(dets, frame_idx)
+            for k, bbox in enumerate(face_bboxes):
+                best_tid = None
+                best_iou = -1.0
+                for ft in ftracks:
+                    sc = iou(bbox, tuple(ft["bbox"]))
+                    if sc > best_iou:
+                        best_iou = sc
+                        best_tid = int(ft["track_id"])
+                if best_tid is None:
+                    continue
+                pid = f"p_s{shot_id:03d}_mp{best_tid:03d}"
+                syn = {
+                    "person_id": pid, "track_id": -best_tid, "shot_id": shot_id,
+                    "frame_index": frame_idx, "pts_sec": pts_sec, "bbox": bbox,
+                    "tracking_confidence": None, "source": self.name,
+                }
+                synthetic.append(syn)
+                obs = self._face_obs(res, k, frame, frame_idx, pts_sec, pid, shot_id, (0, 0), w, h)
+                if obs is not None:
+                    observations.append(obs)
+            return observations, synthetic
+
+        # Per-track crop mode when person tracking is enabled.
         for tr in tracks:
             x0, y0, x1, y1 = [float(x) for x in tr["bbox"]]
             pad = 0.25 * max(x1 - x0, y1 - y0, 1.0)
@@ -210,38 +294,12 @@ class MediaPipeFaceBackend:
                     frame_index=frame_idx, pts_sec=pts_sec, person_id=tr["person_id"],
                     shot_id=shot_id, valid=False, quality_score=0.0,
                     quality_reasons=["no_face"],
-                    metadata={"bbox": [x0, y0, x1, y1], "face_backend": self.name})).validate()
+                    metadata={"bbox": [x0, y0, x1, y1], "face_backend": self.name}).validate())
                 continue
-            lm = res.face_landmarks[0]
-            arr = np.array([(xa + v.x * (xb - xa), ya + v.y * (yb - ya), v.z * (xb - xa)) for v in lm], dtype=np.float32)
-            key = f"{tr['person_id']}__{frame_idx}"
-            self.landmark_buffer[key] = arr
-            bs = {k.category_name: float(k.score) for k in res.face_blendshapes[0]}
-            yaw = pitch = roll = None
-            try:
-                R = np.asarray(res.facial_transformation_matrixes[0])[:3, :3].astype(float)
-                pitch, yaw, roll = [float(x) for x in Rotation.from_matrix(R).as_euler("xyz", degrees=True)]
-            except Exception:
-                pass
-            fx0, fy0 = float(arr[:, 0].min()), float(arr[:, 1].min())
-            fx1, fy1 = float(arr[:, 0].max()), float(arr[:, 1].max())
-            face_crop = frame[int(max(0, fy0)):int(min(h, fy1)), int(max(0, fx0)):int(min(w, fx1))]
-            blur = float(cv.Laplacian(cv.cvtColor(face_crop, cv.COLOR_BGR2GRAY), cv.CV_64F).var()) if face_crop.size else 0.0
-            face_px = max(fx1 - fx0, fy1 - fy0)
-            valid, score, reasons = _quality(yaw, face_px, blur, self.cfg)
-            obs = FaceObservation(
-                frame_index=frame_idx, pts_sec=pts_sec, person_id=tr["person_id"],
-                shot_id=shot_id, valid=valid, quality_score=round(score, 4),
-                occluded=bool(not valid and ("blur" in reasons or abs(yaw or 0) > 65)),
-                blur_laplacian=round(blur, 3), yaw=None if yaw is None else round(yaw, 3),
-                pitch=None if pitch is None else round(pitch, 3),
-                roll=None if roll is None else round(roll, 3),
-                landmarks_ref=f"stage1/face_landmarks.npz#{key}",
-                blendshapes=bs, quality_reasons=reasons, blendshapes_are_facs=False,
-                metadata={"bbox": [fx0, fy0, fx1, fy1], "face_backend": self.name,
-                          "face_px": face_px},
-            ).validate()
-            observations.append(obs)
+            obs = self._face_obs(res, 0, frame, frame_idx, pts_sec, tr["person_id"],
+                                 shot_id, (xa, ya), xb - xa, yb - ya)
+            if obs is not None:
+                observations.append(obs)
         return observations, []
 
 

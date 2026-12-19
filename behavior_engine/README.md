@@ -18,13 +18,13 @@
 - `video/probe.py`: ffprobe 真实逐帧 PTS、time_base、VFR 检测、分辨率、音轨、旋转；Stage1 输出全局视频质量摘要（亮度/模糊/暗帧/模糊帧比例）。
 - `video/shots.py`: PTS 自动切镜 + 手动 shots 覆盖。
 - `tracking/tracker.py`: YOLO+ByteTrack 适配（本地权重存在时）；OpenCV HOG + IoU 追踪回退；跨镜头保守保留独立 `person_id`。
-- `face/mediapipe_backend.py`: MediaPipe 478 点/52 blendshape/头姿（安装时）；`opencv_haar` 回退；质量门控（缺脸/大侧脸/模糊/小脸）、遮挡标记、landmarks 落盘；显式 `blendshapes_are_facs=false`。
+- `face/mediapipe_backend.py`: MediaPipe 478 点/52 blendshape/头姿（安装时）；支持 `max_faces` 多人脸自动检测与跨帧 IoU 追踪；`opencv_haar` 回退；质量门控（缺脸/大侧脸/模糊/小脸）、遮挡标记、landmarks 落盘；显式 `blendshapes_are_facs=false`。
 - `face/openface_adapter.py`: 可选 OpenFace FACS AU 通道（读取本地 CSV 或本地 `FeatureExtraction` 二进制），独立存储为 `facs_au`/`raw_au_*`，不混入 MediaPipe blendshape。
 - `optical_flow/local_flow.py`: 128×128 对齐人脸裁切 + 平移刚性头动补偿，DIS 全量扫描（可配 TV-L1；Farneback 回退），12 个局部区域（眉/眉间/眼睑/鼻/脸颊/嘴角/唇/下巴）幅度、方向、速度、对称性、有效性；RAFT-Small 本地权重加载与候选帧对 `refine_bgr` 复核（未配置权重时显式记录不可用，不自动下载、不伪造证据）。
 - `pose/pose_backend.py`: RTMPose（rtmlib 本地 ONNX 存在时）+ MediaPipe Pose 回退；躯干前倾、肩部抬升代理、头部转动代理、手臂展开/收拢、手部到躯干距离、折臂提示、关节角。
 - `hands/hands_backend.py`: MediaPipe Hands；手部关键点、运动速度、是否接触面部。
 - `audio/perceiver.py` + `audio/active_speaker.py`: ffmpeg 解码；Silero VAD（安装且配置本地模型时）或能量 VAD 回退；RMS、Parselmouth F0（安装时，失败回退自相关 F0）、speech_prob；全局 `speech_mask_global` 与 person 级 `person_speech_mask` 严格区分，后者仅在嘴部动作与语音活动存在充分时间相关且多人物无歧义时由启发式赋值（confidence 与 selected_person_id 落盘），否则保持 `unknown`/`null`；faster-whisper 本地模型存在时可选转录；openSMILE eGeMAPS 可选 Functionals 摘要；pyannote 本地模型可选 diarization（没有可靠人脸-声纹映射时 person 级仍保持 unknown）。
-- `macro/hsemotion_b2.py`: HSEmotion B2 仅输出窗口级宏表情概率 `role=macro_context_only`。
+- `macro/hsemotion_b2.py`: HSEmotion B2 仅输出窗口级宏表情概率 `role=macro_context_only`；`pose/hands/macro_expression` 支持 `frame_stride` 抽帧推理以适应长视频（原视频帧与 PTS 时间轴不改变）。
 - `features/store.py`: 持久化 `raw_*` / `detect_*`（轻去噪）/ `smooth_*`（可视化）三轨；优先 Parquet，无 pyarrow 自动 JSONL 并记录原因；显式 null。
 
 ### Stage2 事件引擎 (`behavior_engine/stage2/`)

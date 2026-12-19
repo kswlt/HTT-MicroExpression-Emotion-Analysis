@@ -64,6 +64,7 @@ face:
   fallback_backend: opencv_haar
   model_path: models/face_landmarker.task
   min_detection_confidence: 0.35
+  max_faces: 3
   # Optional OpenFace FACS AU channel (separate from MediaPipe blendshapes).
   openface_enabled: false
   openface_binary: ""
@@ -91,11 +92,13 @@ pose:
   enabled: true
   backend: rtmpose
   fallback_backend: mediapipe_pose
+  frame_stride: 1
 
 hands:
   enabled: true
   backend: mediapipe_hands
   face_contact_distance_ratio: 0.35
+  frame_stride: 1
 
 audio:
   enabled: true
@@ -120,6 +123,9 @@ macro_expression:
   backend: hsemotion_b2
   role: window_context_only
   model_path: ../Kahuang-V54/models/enet_b2_7.onnx
+  frame_stride: 1
+  mirror_tta: true
+  input_size: 260
 
 reasoning:
   rules_enabled: true

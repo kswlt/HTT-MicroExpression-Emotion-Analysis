@@ -278,6 +278,7 @@ class HandObservation:
     touching_face: bool | None = None
     motion_speed: float | None = None
     quality_score: float | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> "HandObservation":
         _finite("pts_sec", self.pts_sec)
@@ -293,7 +294,8 @@ class HandObservation:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "HandObservation":
-        return cls(**{**d, "bbox": BBox.from_dict(d["bbox"]) if d.get("bbox") else None}).validate()
+        return cls(**{**d, "bbox": BBox.from_dict(d["bbox"]) if d.get("bbox") else None,
+                      "metadata": dict(d.get("metadata") or {})}).validate()
 
 
 @dataclass
