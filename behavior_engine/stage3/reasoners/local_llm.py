@@ -85,5 +85,14 @@ class LocalLLMReasoner(Reasoner):
         payload.validate()
         prompt = LOCAL_OUTPUT_INSTRUCTIONS + "\n输入事件与证据：\n" + json.dumps(
             input_to_json(payload), ensure_ascii=False, indent=1)
-        text = self._generate(prompt)
+        try:
+            text = self._generate(prompt)
+        finally:
+            # Never keep large local models resident between events/stages (8GB VRAM constraint).
+            if getattr(self, "_model", None) is not None:
+                try:
+                    self._model.close()
+                except Exception:
+                    pass
+                self._model = None
         return parse_local_output(text, payload, self.name, ReviewStatus.LOCAL_LLM_REVIEWED)

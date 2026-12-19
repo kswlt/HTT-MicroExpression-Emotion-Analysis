@@ -72,6 +72,9 @@ python -m behavior_engine.cli stage 2 path/to/video.mp4 --output-root outputs
 python -m behavior_engine.cli stage 3 path/to/video.mp4 --output-root outputs
 python -m behavior_engine.cli stage 4 path/to/video.mp4 --output-root outputs
 
+# 手动把任意事件簇导出到 Codex 待复核队列
+python -m behavior_engine.cli export-review path/to/video.mp4 cluster_0001 --output-root outputs
+
 # Codex 复核文件导入后重新运行 stage3 即可合并结果
 python -m behavior_engine.cli import-review path/to/video.mp4 --output-root outputs
 python -m behavior_engine.cli stage 3 path/to/video.mp4 --output-root outputs
