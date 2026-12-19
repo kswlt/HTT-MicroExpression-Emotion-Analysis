@@ -6,13 +6,14 @@
 
 - V3.2 四阶段数据：[`outputs/huang_v32`](../outputs/huang_v32)
 - V3.1 对照数据：[`outputs/huang_v31`](../outputs/huang_v31)
-- 短样片（目前仍是 V3.1 预计算特征）：[横屏](../publish/huang_v31_samples/review_landscape.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait.mp4)。这两条不是 V3.2 版；当前要求的 V3.2 短样片更新尚未完成。
+- V3.2 短样片（本轮由现有渲染入口读取 V3.2 数据生成）：[横屏](../publish/huang_v31_samples/review_landscape_v32.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait_v32.mp4)；旧 V3.1 短片仍保留：[横屏](../publish/huang_v31_samples/review_landscape.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait.mp4)。
 - V3.2 专项完整横屏：[MP4](../publish/huang_v31_samples/full_landscape_v32.mp4)
 - V3.2 专项完整竖屏：[MP4](../publish/huang_v31_samples/full_portrait_v32.mp4)
 - V2/V3.2 三个同时码代表帧：[对照图](huang_v2_v32_contact.jpg)
+- V3.2 横竖短样片三时码检查：[代表帧](huang_v32_sample_contact.jpg)
 - 机器可读对比：[benchmark JSON](v31_v32_benchmark.json)
 
-全片文件逐条 `ffmpeg -v error -i FILE -f null -` 解码无报错。两条均 H.264/AAC、25 fps、108.68 秒、2717 帧；横屏 1920×1080 / 27,945,464 字节，竖屏 1080×1920 / 22,187,932 字节。对应源片音频及导出音频分别解码为 869,440 个 8 kHz 单声道样本，零延迟相关系数约 0.999992。未完成实体手机试播及全片逐帧人工观看。
+全片文件逐条 `ffmpeg -v error -i FILE -f null -` 解码无报错。两条均 H.264/AAC、25 fps、108.68 秒、2717 帧；横屏 1920×1080 / 27,945,464 字节，竖屏 1080×1920 / 22,187,932 字节。对应源片音频及导出音频分别解码为 869,440 个 8 kHz 单声道样本，零延迟相关系数约 0.999992。短样片同样为 H.264/AAC、25 fps、18 秒、450 帧；横屏 5,877,408 字节、竖屏 4,612,461 字节，完整解码通过。原片 790–808 秒和两版短片音频各含 144,000 个 8 kHz 单声道样本，零延迟相关系数 0.999992。抽查原片 13:10、13:18、13:27.96 三处；三人均在画内，横屏侧栏、竖屏下方数据区不遮主体。未完成实体手机试播及全片逐帧人工观看。
 
 UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数，不是 FACS AU，也不是内在情绪。身体栏来自姿态/手部观测；缺测显示“不可用”。字幕为全局自动转录，speaker=unknown，不归属于黄婷婷。宏表情没有校准依据，因此未展示概率。
 
@@ -28,7 +29,7 @@ UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数�
 
 ## 未完成项
 
-尚未完成：V3.2 新特征驱动的横竖短样片、至少一个独立于重点窗口的人工标注留出评估、手/脸身份人工真值、AU 模型部署与验证、人工 ASR 审听、手机实机播放、整流水线 GPU 峰值/耗时、全片人工逐帧检查。因此“分析准确率”“AU有效率”“人物身份准确率”均未验证。完整专项片已导出且技术解码通过，但不能宣称实现最终全量目标。
+尚未完成：至少一个独立于重点窗口的人工标注留出评估、手/脸身份人工真值、AU 模型部署与验证、人工 ASR 审听、手机实机播放、整流水线 GPU 峰值/耗时、全片人工逐帧检查。因此“分析准确率”“AU有效率”“人物身份准确率”均未验证。完整专项片已导出且技术解码通过，但不能宣称实现最终全量目标。
 
 ## 复现及提交
 
