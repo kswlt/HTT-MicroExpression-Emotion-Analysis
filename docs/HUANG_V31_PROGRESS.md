@@ -49,3 +49,9 @@ src=$(find ~/Downloads -maxdepth 1 -name '*御三家*.mp4' -print -quit)
 新建 `outputs/huang_v32`，保留 V3.1 作为对照。复用哈希相同的 face、macro、motion、peers、audio 阶段，只重跑改过的 body 及 features、events、stage3、stage4。身体运行耗时 39.336 秒，Stage4 46.02 秒，V3.2 完整重点窗口 Stage1–4 完成。实际同侧真实手部观测对应速度值从 V3.1 的 28 增至 V3.2 的 31，手部观测帧两版均为 42；差异正是 3 个跨 0.4 秒的真实观察间隔。没有人工真值，不能据此声称精度提升。
 
 重新导出 `full_landscape_v32.mp4` 与 `full_portrait_v32.mp4`，两支分别 1920×1080/1080×1920，25 fps、2717 帧、108.68 秒，大小 27,945,464 / 22,187,932 字节。FFmpeg 全片解码成功。对应音轨各解码为 869,440 个 8 kHz 单声道样本，和源片零延迟相关系数均为 0.999992。50 项行为测试通过。没有完成手机实机测试、人工动作标注或全片逐帧观看。
+
+## 本机 ASR 与显存抽样
+
+V3.2 `audio/attempts.json` 显示完整 108.68 秒音频转录子进程 CUDA 返回码 0，产出 ASR 与 Silero 时间戳；所有 speaker 均为 unknown，review=pending。ASR 为中文 large-v3-turbo，faster-whisper/ctranslate2 版本记录为 1.2.1/4.8.1。该结果证明转录执行成功，不代表词准确率或说话人正确。
+
+另用原片 790–808 秒音频按既有 worker 重跑 18 秒 CUDA 窗口。首次因未带 CUDA 库路径失败（libcublas.so.12 未找到）；使用 audio.py 相同的环境库路径后成功，输出 19 行（含 VAD/ASR）。nvidia-smi 每秒采样从空闲 23 MiB 上升至约 2,287 MiB，利用率峰样本 76%。这是 ASR 子进程单独的资源抽样，不包含视觉模型并行或显示占用，也不是整流程峰值。
