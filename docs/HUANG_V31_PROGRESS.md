@@ -29,3 +29,9 @@ Stage1 2717 帧，2702 有效观测，13 帧大侧脸无效，2 帧手部投影�
 src=$(find ~/Downloads -maxdepth 1 -name '*御三家*.mp4' -print -quit)
 .venv/bin/python scripts/render_review_samples.py "$src" outputs/huang_v31 publish/huang_v31_samples/replay.mp4 --orientation landscape --start 790 --end 808
 ```
+
+## 完整横竖视频补充验收
+
+使用 `scripts/render_review_samples.py` 复用 `outputs/huang_v31`，将窗口扩展到 770–878.68 秒。输出 `publish/huang_v31_samples/full_landscape.mp4` 与 `full_portrait.mp4`。横屏 1920×1080、竖屏 1080×1920；两者均 25 fps、2717 帧、108.68 秒，分别 27,943,668 与 22,186,552 字节。`ffmpeg -v error -i <file> -f null -` 全片解码无错误。音轨为 AAC，视频 H.264。播放器空设备解码曾完整播到短片片尾；全片播放器因耗时手动中止，故完整可播放性以全片 FFmpeg 解码为证。
+
+全片原声分段解码 8 kHz 单声道比较，对应源区间与成片分别有 869,440 个样本，零延迟相关系数 0.999992。抽查横屏原片 13:16.00 帧，三人均在画内，左侧表情和肢体读数对应黄婷婷专项特征；字幕栏明确标为全局转录且说话人未确认。完整版当前显示六个 MediaPipe 面部动作系数和三项姿态/手部数据。宏表情因尚未校准没有显示。无 OpenFace/LibreFace AU 结果。该 UI 不具备完整交接目标里要求的全部面部/肢体解释与全部模型能力。
