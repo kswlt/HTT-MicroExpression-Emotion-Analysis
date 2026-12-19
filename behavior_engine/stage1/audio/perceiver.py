@@ -9,14 +9,17 @@ import importlib.util
 import math
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.io import wavfile
 from scipy.ndimage import median_filter, percentile_filter
 
 from ...core.schemas import AudioFrameFeature, TranscriptSegment
+from .speaker_match import SpeakerAssigner
 
 
 @dataclass
@@ -65,6 +68,70 @@ def _f0_autocorr(seg: np.ndarray, sr: int, fmin: float = 70.0, fmax: float = 400
     if corr[lag] < 0.45:
         return None
     return float(sr / lag)
+
+
+def _f0_parselmouth(seg: np.ndarray, sr: int) -> float | None:
+    try:
+        import parselmouth
+        sound = parselmouth.Sound(seg.astype(np.float64), sampling_frequency=sr)
+        pitch = sound.to_pitch_ac(pitch_floor=70.0, pitch_ceiling=400.0,
+                                  time_step=max(seg.size / sr, 1e-3))
+        vals = pitch.selected_array["frequency"]
+        vals = vals[np.isfinite(vals) & (vals > 0)]
+        if vals.size == 0:
+            return None
+        return float(np.median(vals))
+    except Exception:
+        return None
+
+
+def _silero_mask(x: np.ndarray, sr: int, n_frames: int, fps: float, cfg: dict[str, Any]) -> tuple[np.ndarray | None, str | None]:
+    if importlib.util.find_spec("silero_vad") is None:
+        return None, "silero_vad_not_installed"
+    model_path = cfg.get("audio", {}).get("silero_model_path")
+    if not model_path or not Path(model_path).exists():
+        return None, "silero_local_model_path_not_configured"
+    try:
+        import torch
+        import silero_vad
+        model = silero_vad.load_silero_vad(onnx=bool(str(model_path).endswith(".onnx")),
+                                           model_path=str(model_path))
+        chunk = 512 if sr == 16000 else 1536
+        probs = []
+        with torch.no_grad():
+            for a in range(0, len(x), chunk):
+                seg = x[a:a + chunk]
+                if len(seg) < chunk:
+                    seg = np.pad(seg, (0, chunk - len(seg)))
+                probs.append(float(model(torch.from_numpy(seg.astype(np.float32)), sr).item()))
+        # Map sample windows to frames using max probability over overlapping frames.
+        mask = np.zeros(n_frames, dtype=bool)
+        p_arr = np.asarray(probs)
+        win_sec = chunk / sr
+        for i in range(n_frames):
+            t = i / fps
+            k = min(len(p_arr) - 1, max(0, int(t / win_sec)))
+            mask[i] = p_arr[k] >= 0.5
+        return mask, None
+    except Exception as exc:
+        return None, f"silero_error:{type(exc).__name__}:{exc}"
+
+
+def _opensmile_summary(x: np.ndarray, sr: int, cfg: dict[str, Any]) -> dict[str, Any]:
+    if importlib.util.find_spec("opensmile") is None:
+        return {"available": False, "reason": "opensmile_not_installed"}
+    try:
+        import opensmile
+        smile = opensmile.Smile(feature_set=opensmile.FeatureSet.eGeMAPSv02,
+                                feature_level=opensmile.FeatureLevel.Functionals)
+        df = smile.process_signal(x.astype(np.float32), sr)
+        if df is None or len(df) == 0:
+            return {"available": False, "reason": "empty_feature_frame"}
+        row = df.iloc[0].to_dict()
+        return {"available": True, "backend": "openSMILE_eGeMAPSv02_functionals",
+                "features": {str(k): round(float(v), 5) for k, v in row.items() if isinstance(v, (int, float, np.floating))}}
+    except Exception as exc:
+        return {"available": False, "reason": f"opensmile_error:{type(exc).__name__}:{exc}"}
 
 
 def _bridge_gaps(mask: np.ndarray, max_gap: int, shot_ids: np.ndarray | None) -> np.ndarray:
@@ -134,8 +201,11 @@ class AudioPerceiver:
             meta.update({"available": False, "reason": "ffmpeg_decode_failed"})
             return AudioResult([], [], meta)
         sp = self.cfg.get("speech", {})
+        a_cfg = self.cfg.get("audio", {})
         db = np.full(n, -100.0)
         f0s = [None] * n
+        parsel_ok = importlib.util.find_spec("parselmouth") is not None and a_cfg.get("f0_backend", "parselmouth") == "parselmouth"
+        f0_backend_used = "parselmouth" if parsel_ok else "autocorrelation_70_400hz"
         p0 = float(pts_list[0])
         for i in range(n):
             t0 = float(pts_list[i]) - p0
@@ -146,7 +216,12 @@ class AudioPerceiver:
             if seg.size:
                 rms = float(np.sqrt(np.mean(seg * seg)))
                 db[i] = max(-100.0, 20.0 * math.log10(max(rms, 1e-9)))
-                f0s[i] = _f0_autocorr(seg, self.sr)
+                val = _f0_parselmouth(seg, self.sr) if parsel_ok else None
+                if val is None:
+                    val = _f0_autocorr(seg, self.sr)
+                    if parsel_ok and f0s and f0s[-1] is not None:
+                        f0_backend_used = "parselmouth_with_autocorr_fallback"
+                f0s[i] = val
         k = max(1, int(sp.get("rms_smoothing_frames", 3)))
         db_s = median_filter(db, size=k, mode="nearest")
         win = int(round(float(sp.get("noise_floor_window_sec", 10.0)) * fps))
@@ -157,10 +232,19 @@ class AudioPerceiver:
                                   size=win, mode="nearest")
         thr = noise + float(sp.get("speech_margin_db", 10.0))
         mask = db_s > thr
+        vad_backend_used = "energy_vad"
+        if a_cfg.get("vad_backend") == "silero_vad":
+            smask, sreason = _silero_mask(x, self.sr, n, fps, self.cfg)
+            if smask is not None:
+                mask = smask
+                vad_backend_used = "silero_vad"
+            else:
+                meta["silero_fallback_reason"] = sreason
         if sp.get("bridge_short_gaps", True):
             mask = _bridge_gaps(mask, max(1, int(round(float(sp.get("min_pause_sec", 0.167)) * fps))), np.asarray(shot_ids))
         mask = _remove_short(mask, max(1, int(round(float(sp.get("min_speech_sec", 0.10)) * fps))))
         speech_prob = np.clip((db_s - thr) / 12.0 + 0.5, 0.0, 1.0) * mask
+        opensmile = _opensmile_summary(x, self.sr, self.cfg)
         feats = []
         for i in range(n):
             t0 = float(pts_list[i])
@@ -171,16 +255,21 @@ class AudioPerceiver:
                 f0_hz=None if f0s[i] is None else round(float(f0s[i]), 2),
                 speech_prob=round(float(speech_prob[i]), 4),
                 speech_mask_global=bool(mask[i]),
-                voice_activity_source="energy_vad",
-                metadata={"threshold_db": round(float(thr[i]), 3), "silero_used": False},
+                voice_activity_source=vad_backend_used,
+                metadata={"threshold_db": round(float(thr[i]), 3),
+                          "silero_used": vad_backend_used == "silero_vad"},
             ).validate()
             feats.append(af.to_dict())
+        speaker = SpeakerAssigner(self.cfg)
+        diarization = speaker.diarize(video_path)
         meta.update({
-            "available": True, "vad_backend_used": "energy_vad",
+            "available": True, "vad_backend_used": vad_backend_used,
             "active_frames": int(mask.sum()), "active_ratio": round(float(mask.mean()), 4),
             "duration_sec": round(duration, 4), "sample_rate": self.sr,
-            "f0_method": "autocorrelation_70_400hz",
+            "f0_method": f0_backend_used,
             "speech_mask_scope": "global_audio_track_not_person_specific",
+            "opensmile": opensmile,
+            "speaker_diarization": diarization,
         })
         transcript = self._transcribe_optional(video_path, meta)
         return AudioResult(feats, transcript, meta)

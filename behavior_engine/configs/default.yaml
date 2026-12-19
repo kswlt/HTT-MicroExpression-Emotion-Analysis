@@ -74,6 +74,10 @@ optical_flow:
   enabled: true
   primary: dis
   refinement: raft_small
+  align_size: 128
+  raft_weights: ""
+  raft_gpu: false
+  use_raft_in_scan: false
   regions: [brow_left, brow_right, glabella, eyelid_left, eyelid_right,
             nose, cheek_left, cheek_right, mouth_corner_left, mouth_corner_right,
             lips, chin]
@@ -91,8 +95,11 @@ hands:
 audio:
   enabled: true
   vad_backend: silero_vad
+  silero_model_path: ""
   asr_backend: faster_whisper
+  whisper_model_path: ""
   speaker_diarization: true
+  diarization_model_path: ""
   acoustic_backend: opensmile_egemaps
   f0_backend: parselmouth
   person_speech_assignment: uncertain_unknown
@@ -196,7 +203,10 @@ triggers:
     min_duration_ms: 60
     metrics:
       raw_pose_torso_lean_deg: {delta: 6.0, vel: 18.0}
-      raw_pose_shoulder_raise: {delta: 0.05, vel: 0.15}
+      raw_pose_head_turn_deg: {delta: 8.0, vel: 25.0}
+      raw_pose_shoulder_raise: {delta: 0.04, vel: 0.12}
+      raw_pose_arm_span_ratio: {delta: 0.15, vel: 0.45}
+      raw_pose_hands_to_torso_ratio: {delta: 0.12, vel: 0.35}
   gesture:
     enabled: true
     motion_speed_delta: 3.0

@@ -240,6 +240,8 @@ class PoseObservation:
     torso_lean_deg: float | None = None
     shoulder_raise: float | None = None
     head_turn_deg: float | None = None
+    arm_span_ratio: float | None = None
+    hands_to_torso_ratio: float | None = None
     quality_score: float | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 

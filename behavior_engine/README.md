@@ -15,20 +15,20 @@
 
 ### Stage1 多模态感知 (`behavior_engine/stage1/`)
 
-- `video/probe.py`: ffprobe 真实逐帧 PTS、time_base、VFR 检测、分辨率、音轨、旋转。
+- `video/probe.py`: ffprobe 真实逐帧 PTS、time_base、VFR 检测、分辨率、音轨、旋转；Stage1 输出全局视频质量摘要（亮度/模糊/暗帧/模糊帧比例）。
 - `video/shots.py`: PTS 自动切镜 + 手动 shots 覆盖。
 - `tracking/tracker.py`: YOLO+ByteTrack 适配（本地权重存在时）；OpenCV HOG + IoU 追踪回退；跨镜头保守保留独立 `person_id`。
 - `face/mediapipe_backend.py`: MediaPipe 478 点/52 blendshape/头姿（安装时）；`opencv_haar` 回退；质量门控（缺脸/大侧脸/模糊/小脸）、遮挡标记、landmarks 落盘；显式 `blendshapes_are_facs=false`。
-- `optical_flow/local_flow.py`: 128×128 对齐人脸裁切 + 平移刚性头动补偿，DIS 全量扫描（Farneback 回退），12 个局部区域（眉/眉间/眼睑/鼻/脸颊/嘴角/唇/下巴）幅度、方向、速度、对称性、有效性；RAFT-Small 复核接口（需本地权重，未配置时显式记录不可用，不伪造证据）。
-- `pose/pose_backend.py`: RTMPose（rtmlib 本地 ONNX 存在时）+ MediaPipe Pose 回退；躯干前倾、关节角等。
+- `optical_flow/local_flow.py`: 128×128 对齐人脸裁切 + 平移刚性头动补偿，DIS 全量扫描（可配 TV-L1；Farneback 回退），12 个局部区域（眉/眉间/眼睑/鼻/脸颊/嘴角/唇/下巴）幅度、方向、速度、对称性、有效性；RAFT-Small 本地权重加载与候选帧对 `refine_bgr` 复核（未配置权重时显式记录不可用，不自动下载、不伪造证据）。
+- `pose/pose_backend.py`: RTMPose（rtmlib 本地 ONNX 存在时）+ MediaPipe Pose 回退；躯干前倾、肩部抬升代理、头部转动代理、手臂展开/收拢、手部到躯干距离、折臂提示、关节角。
 - `hands/hands_backend.py`: MediaPipe Hands；手部关键点、运动速度、是否接触面部。
-- `audio/perceiver.py`: ffmpeg 解码；能量 VAD 回退；RMS、自相关 F0、speech_prob；全局 `speech_mask_global` 与 person 级说话严格区分，无法可靠匹配输出 `unknown`/`null`；faster-whisper 本地模型存在时可选转录；Silero/Pyannote/openSMILE/Parselmouth 安装状态审计。
+- `audio/perceiver.py`: ffmpeg 解码；Silero VAD（安装且配置本地模型时）或能量 VAD 回退；RMS、Parselmouth F0（安装时，失败回退自相关 F0）、speech_prob；全局 `speech_mask_global` 与 person 级说话严格区分，无法可靠匹配输出 `unknown`/`null`；faster-whisper 本地模型存在时可选转录；openSMILE eGeMAPS 可选 Functionals 摘要；pyannote 本地模型可选 diarization（没有可靠人脸-声纹映射时 person 级仍保持 unknown）。
 - `macro/hsemotion_b2.py`: HSEmotion B2 仅输出窗口级宏表情概率 `role=macro_context_only`。
 - `features/store.py`: 持久化 `raw_*` / `detect_*`（轻去噪）/ `smooth_*`（可视化）三轨；优先 Parquet，无 pyarrow 自动 JSONL 并记录原因；显式 null。
 
 ### Stage2 事件引擎 (`behavior_engine/stage2/`)
 
-- `baseline/multilevel.py`: Person / Shot / Rolling / Speech / Non-speech 鲁棒基线（median/MAD/p10/p90，reliability=min(1,n/min_samples)，样本不足不强行可信）。
+- `baseline/multilevel.py`: Person / Shot / Rolling / Speech / Non-speech 鲁棒基线（median/MAD/p10/p90，reliability=min(1,n/min_samples)，样本不足不强行可信）；Rolling 基线基于真实 PTS 分箱滚动中位数并输出摘要统计。
 - `triggers/channels.py`: 9 个统一 `Trigger`：FaceMotion、OpticalFlow、HeadMotion、BodyPose、Gesture、AudioChange、SpeechPause、Dialogue、Interaction；单通道可独立产生事件。
 - 微表情候选支持完整/不完整 OAO、多峰、遮挡截断、说话期间局部动作；按幅度、速度、持续时间、质量排序 (`candidate_score`)。
 - `clustering/clusterer.py`: AtomicEvent / EventCluster 两级结构；证据+时序关系聚类，保留原子事件边界；不依赖固定 3 秒合并；计算 HSEmotion 宏微反差 `mismatch_flag`。
@@ -55,7 +55,7 @@
 
 - 统一数据协议 v2.0、YAML 配置、组件注册表、缓存/断点续跑 manifest、JSONL 日志、显式缺失持久化。
 - `model_manager.py`: 8GB 显存约束下 GPU 串行加载/按需卸载/CPU 回退/峰值显存与运行审计。
-- `benchmarks/`: 检测召回/精确率/每分钟假阳性/OAO 时间误差、追踪/说话人/关联/证据引用/无依据推断/耗时/显存/Codex 队列指标；7 档消融配置。
+- `benchmarks/`: 检测召回/精确率/每分钟假阳性/OAO 时间误差、追踪/说话人/关联/证据引用/无依据推断/耗时/显存/Codex 队列指标；7 档消融配置；未触发窗口抽样（negative sampling）；`scripts/run_ablation.py` 可按消融档位逐级运行并保存摘要。
 
 ## 快速验证
 
@@ -87,6 +87,7 @@ python -m unittest discover -s tests/behavior_engine -p 'test_*.py' -v
 python -m unittest tests.v6.test_pipeline_v6 -q
 python scripts/run_benchmark.py --ablation
 python scripts/run_benchmark.py --pred pred.json --gt gt.json
+python scripts/run_ablation.py path/to/video.mp4 --output-root outputs --levels face_only,face_optical_flow
 ```
 
 V2 输出目录：

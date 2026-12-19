@@ -17,6 +17,72 @@ _MP_POSE_NAMES = {
 }
 
 
+def compute_pose_features(keypoints: dict[str, list[float]]) -> dict[str, Any]:
+    """Observable geometric body cues (no psychological interpretation)."""
+    kps = keypoints
+
+    def pt(name: str):
+        return np.array(kps[name][:2], dtype=float) if name in kps else None
+
+    def angle(a: str, b: str, c: str) -> float | None:
+        pa, pb, pc = pt(a), pt(b), pt(c)
+        if pa is None or pb is None or pc is None:
+            return None
+        va, vc = pa - pb, pc - pb
+        denom = float(np.linalg.norm(va) * np.linalg.norm(vc))
+        if denom < 1e-6:
+            return None
+        cosv = float(np.clip(np.dot(va, vc) / denom, -1.0, 1.0))
+        return round(math.degrees(math.acos(cosv)), 2)
+
+    features: dict[str, Any] = {
+        "left_elbow": angle("left_shoulder", "left_elbow", "left_wrist"),
+        "right_elbow": angle("right_shoulder", "right_elbow", "right_wrist"),
+        "torso_lean_deg": None,
+        "shoulder_raise": None,
+        "head_turn_deg": None,
+        "arm_span_ratio": None,
+        "hands_to_torso_ratio": None,
+        "arms_folded_hint": None,
+    }
+    ls, rs = pt("left_shoulder"), pt("right_shoulder")
+    lh, rh = pt("left_hip"), pt("right_hip")
+    if ls is not None and rs is not None:
+        shoulder_width = float(np.linalg.norm(ls - rs))
+        if shoulder_width > 1e-6:
+            sh = (ls + rs) / 2.0
+            if lh is not None and rh is not None:
+                hip = (lh + rh) / 2.0
+                vec = sh - hip
+                if np.linalg.norm(vec) > 1e-6:
+                    features["torso_lean_deg"] = round(float(math.degrees(math.atan2(vec[0], -vec[1]))), 2)
+            # Shoulder elevation proxy: vertical ear/nose-to-shoulder distance / shoulder width.
+            ear_ys = [pt("left_ear")[1] for _ in [0] if pt("left_ear") is not None] + \
+                     [pt("right_ear")[1] for _ in [0] if pt("right_ear") is not None]
+            ref_y = float(np.mean(ear_ys)) if ear_ys else (pt("nose")[1] if pt("nose") is not None else None)
+            if ref_y is not None:
+                features["shoulder_raise"] = round(float((ref_y - sh[1]) / shoulder_width), 4)
+            # Head turn proxy: nose horizontal offset from shoulder center normalized by shoulder width.
+            nose = pt("nose")
+            if nose is not None:
+                features["head_turn_deg"] = round(float(np.clip((nose[0] - sh[0]) / shoulder_width, -1.5, 1.5) * 45.0), 2)
+            lw, rw = pt("left_wrist"), pt("right_wrist")
+            if lw is not None and rw is not None:
+                features["arm_span_ratio"] = round(float(np.linalg.norm(lw - rw) / shoulder_width), 4)
+                torso_center = sh if lh is None or rh is None else (sh + (lh + rh) / 2.0) / 2.0
+                features["hands_to_torso_ratio"] = round(
+                    float((np.linalg.norm(lw - torso_center) + np.linalg.norm(rw - torso_center)) / (2.0 * shoulder_width)), 4)
+                # Folded-arms hint: wrists close to chest or opposite elbow.
+                le, re = pt("left_elbow"), pt("right_elbow")
+                close_chest = (np.linalg.norm(lw - torso_center) / shoulder_width < 0.65 and
+                               np.linalg.norm(rw - torso_center) / shoulder_width < 0.65)
+                cross_elbow = (le is not None and re is not None and
+                               np.linalg.norm(lw - re) / shoulder_width < 0.55 and
+                               np.linalg.norm(rw - le) / shoulder_width < 0.55)
+                features["arms_folded_hint"] = bool(close_chest or cross_elbow)
+    return features
+
+
 class MediaPipePoseBackend:
     name = "mediapipe_pose"
 
@@ -60,32 +126,18 @@ class MediaPipePoseBackend:
             lm = res.pose_landmarks.landmark[idx]
             kps[name] = [round(ox + lm.x * w, 2), round(oy + lm.y * h, 2),
                          round(lm.z * w, 4), round(float(lm.visibility), 4)]
-        angles: dict[str, float | None] = {}
-        def angle(a: str, b: str, c: str) -> float | None:
-            if not all(k in kps for k in (a, b, c)):
-                return None
-            va = np.array(kps[a][:2]) - np.array(kps[b][:2])
-            vc = np.array(kps[c][:2]) - np.array(kps[b][:2])
-            denom = float(np.linalg.norm(va) * np.linalg.norm(vc))
-            if denom < 1e-6:
-                return None
-            cosv = float(np.clip(np.dot(va, vc) / denom, -1.0, 1.0))
-            return round(math.degrees(math.acos(cosv)), 2)
-        angles["left_elbow"] = angle("left_shoulder", "left_elbow", "left_wrist")
-        angles["right_elbow"] = angle("right_shoulder", "right_elbow", "right_wrist")
-        torso_lean = None
-        if all(k in kps for k in ("left_shoulder", "right_shoulder", "left_hip", "right_hip")):
-            sh = (np.array(kps["left_shoulder"][:2]) + np.array(kps["right_shoulder"][:2])) / 2
-            hip = (np.array(kps["left_hip"][:2]) + np.array(kps["right_hip"][:2])) / 2
-            vec = sh - hip
-            torso_lean = round(float(math.degrees(math.atan2(vec[0], -vec[1]))), 2) if np.linalg.norm(vec) > 1e-6 else None
+        feats = compute_pose_features(kps)
         vis = [v[3] for v in kps.values()]
         quality = round(float(np.clip(np.mean(vis), 0, 1)), 4)
         return PoseObservation(
             frame_index=frame_idx, pts_sec=pts_sec, person_id=person_id, shot_id=shot_id,
-            keypoints=kps, joint_angles=angles, torso_lean_deg=torso_lean,
-            shoulder_raise=None, head_turn_deg=None, quality_score=quality,
-            metadata={"backend": self.name, "crop_offset": list(offset)},
+            keypoints=kps, joint_angles={k: feats[k] for k in ("left_elbow", "right_elbow")},
+            torso_lean_deg=feats["torso_lean_deg"], shoulder_raise=feats["shoulder_raise"],
+            head_turn_deg=feats["head_turn_deg"], arm_span_ratio=feats["arm_span_ratio"],
+            hands_to_torso_ratio=feats["hands_to_torso_ratio"], quality_score=quality,
+            metadata={"backend": self.name, "crop_offset": list(offset),
+                      "arms_folded_hint": feats["arms_folded_hint"],
+                      "observable_only": True},
         ).validate()
 
     def process(self, frame: np.ndarray, frame_idx: int, pts_sec: float,
@@ -180,4 +232,6 @@ class PosePerceiver:
 
     def info(self) -> dict[str, Any]:
         return {"enabled": self.enabled, "backend": self.backend.name if self.backend else "unavailable",
-                "reason": self.backend_reason}
+                "reason": self.backend_reason,
+                "features": ["torso_lean_deg", "shoulder_raise", "head_turn_deg",
+                             "arm_span_ratio", "hands_to_torso_ratio", "arms_folded_hint"]}

@@ -145,6 +145,8 @@
 
 **未随仓库提供（需本地配置模型路径/权重）**：MediaPipe、YOLO/ByteTrack、RAFT-Small、RTMPose、Silero VAD、faster-whisper、pyannote/TalkNet、openSMILE/Parselmouth、本地 LLM/VLM 权重。所有缺失项均通过配置开关控制并写入 manifest 审计，不影响协议、回退路径、规则推理和基础报告。
 
+**补充已接入的可选/增强项**：Stage1 全局视频质量摘要；Pose 可观察特征（肩抬、头转、手臂展开/收拢、手到躯干距离、折臂提示）；光流 TV-L1 选项与 RAFT-Small 本地权重 `refine_bgr` 候选复核；音频 Parselmouth F0、Silero VAD（本地模型）、openSMILE eGeMAPS 摘要、pyannote 本地 diarization（person 级映射保持 unknown）；Rolling Baseline 持久化摘要；negative-window 抽样与 `scripts/run_ablation.py` 消融执行器。
+
 ## 5. 当前过渡期运行方式
 
 ```bash

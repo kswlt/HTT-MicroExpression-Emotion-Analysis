@@ -33,12 +33,11 @@ _SYMMETRY_PAIRS = [
 ]
 
 
-def _aligned_crop(frame: np.ndarray, bbox: list[float] | tuple[float, float, float, float],
-                  size: int = 128) -> np.ndarray:
+def _crop_bbox(frame: np.ndarray, bbox: list[float] | tuple[float, float, float, float]):
     h, w = frame.shape[:2]
     x0, y0, x1, y1 = [float(v) for v in bbox]
     if x1 <= x0 or y1 <= y0:
-        return np.zeros((size, size), dtype=np.uint8)
+        return None
     # Square crop around face center to preserve aspect and approximate alignment.
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     side = max(x1 - x0, y1 - y0) * 1.15
@@ -47,39 +46,85 @@ def _aligned_crop(frame: np.ndarray, bbox: list[float] | tuple[float, float, flo
     xb = int(min(w, round(cx + side / 2)))
     yb = int(min(h, round(cy + side / 2)))
     if xb <= xa or yb <= ya:
+        return None
+    return frame[ya:yb, xa:xb]
+
+
+def _aligned_crop(frame: np.ndarray, bbox: list[float] | tuple[float, float, float, float],
+                  size: int = 128) -> np.ndarray:
+    crop = _crop_bbox(frame, bbox)
+    if crop is None:
         return np.zeros((size, size), dtype=np.uint8)
-    crop = frame[ya:yb, xa:xb]
     gray = cv.cvtColor(crop, cv.COLOR_BGR2GRAY)
     return cv.resize(gray, (size, size), interpolation=cv.INTER_AREA)
 
 
+def _aligned_crop_bgr(frame: np.ndarray, bbox: list[float] | tuple[float, float, float, float],
+                      size: int = 128) -> np.ndarray:
+    crop = _crop_bbox(frame, bbox)
+    if crop is None:
+        return np.zeros((size, size, 3), dtype=np.uint8)
+    return cv.resize(crop, (size, size), interpolation=cv.INTER_AREA)
+
+
 class RAFTRefiner:
-    """Optional RAFT-Small refinement; never required and never fabricates evidence."""
+    """Optional RAFT-Small refinement with locally supplied weights; never auto-downloads."""
     def __init__(self, cfg: dict[str, Any]):
         self.available = False
         self.reason = None
+        self.torch = None
+        self.model = None
+        self.device = "cpu"
         try:
             import torch
-            import torchvision  # noqa: F401
-            # Actual RAFT weights must be supplied locally; do not auto-download.
+            from torchvision.models.optical_flow import raft_small
             weights = cfg.get("optical_flow", {}).get("raft_weights")
-            if weights:
-                from pathlib import Path
-                if not Path(weights).is_file():
-                    self.reason = f"raft_weights_missing:{weights}"
-                    return
-            else:
+            if not weights:
                 self.reason = "raft_weights_not_configured"
                 return
+            from pathlib import Path
+            if not Path(weights).is_file():
+                self.reason = f"raft_weights_missing:{weights}"
+                return
+            model = raft_small(weights=None, progress=False)
+            state = torch.load(weights, map_location="cpu")
+            if isinstance(state, dict) and "state_dict" in state:
+                state = state["state_dict"]
+            # Allow both plain state_dict and {'model': ...} checkpoints.
+            cleaned = {k.replace("module.", ""): v for k, v in state.items()}
+            model.load_state_dict(cleaned, strict=True)
+            self.device = "cuda" if torch.cuda.is_available() and cfg.get("optical_flow", {}).get("raft_gpu", False) else "cpu"
+            model.to(self.device).eval()
+            self.model = model
             self.torch = torch
             self.available = True
         except Exception as exc:
-            self.reason = f"raft_unavailable:{type(exc).__name__}"
+            self.reason = f"raft_unavailable:{type(exc).__name__}:{exc}"
+
+    def refine_bgr(self, prev_bgr: np.ndarray, cur_bgr: np.ndarray) -> np.ndarray | None:
+        """Return optical flow (H,W,2) in pixels for BGR crops, or None when unavailable."""
+        if not self.available or self.model is None or self.torch is None:
+            return None
+        try:
+            torch = self.torch
+            def prep(img):
+                rgb = cv.cvtColor(img, cv.COLOR_BGR2RGB).astype(np.float32) / 127.5 - 1.0
+                h, w = rgb.shape[:2]
+                h8, w8 = (h + 7) // 8 * 8, (w + 7) // 8 * 8
+                pad = np.zeros((h8, w8, 3), np.float32)
+                pad[:h, :w] = rgb
+                return torch.from_numpy(pad.transpose(2, 0, 1)[None]).to(self.device)
+            with torch.no_grad():
+                out = self.model(prep(prev_bgr), prep(cur_bgr), num_flow_updates=4)[-1][0]
+                flow = out.permute(1, 2, 0).detach().cpu().numpy()
+            return flow[:prev_bgr.shape[0], :prev_bgr.shape[1]]
+        except Exception:
+            return None
 
     def refine(self, prev_gray: np.ndarray, gray: np.ndarray) -> np.ndarray | None:
-        if not self.available:
-            return None
-        return None
+        p = cv.cvtColor(prev_gray, cv.COLOR_GRAY2BGR)
+        c = cv.cvtColor(gray, cv.COLOR_GRAY2BGR)
+        return self.refine_bgr(p, c)
 
 
 class LocalOpticalFlow:
@@ -89,25 +134,56 @@ class LocalOpticalFlow:
         self.enabled = bool(of.get("enabled", True))
         self.size = int(of.get("align_size", 128))
         self.fps = float(fps or cfg.get("media", {}).get("fps_fallback", 30.0))
-        primary = of.get("primary", "dis")
-        self.method = "dis" if primary == "dis" else "farneback"
-        self.available = hasattr(cv, "DISOpticalFlow_create") or hasattr(cv, "calcOpticalFlowFarneback")
-        if primary == "dis" and not hasattr(cv, "DISOpticalFlow_create"):
-            self.method = "farneback"
-        self.dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM) if self.method == "dis" and self.available else None
+        primary = str(of.get("primary", "dis")).lower()
+        self.method = "farneback"
+        self.dis = None
+        self.tvl1 = None
+        self.available = bool(hasattr(cv, "DISOpticalFlow_create") or hasattr(cv, "calcOpticalFlowFarneback"))
+        if primary in ("dis", "tv_l1"):
+            if primary == "dis" and hasattr(cv, "DISOpticalFlow_create"):
+                self.method = "dis"
+                self.dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
+            elif primary == "tv_l1" and hasattr(cv, "optflow") and hasattr(cv.optflow, "DualTVL1OpticalFlow_create"):
+                try:
+                    self.method = "tv_l1"
+                    self.tvl1 = cv.optflow.DualTVL1OpticalFlow_create()
+                except Exception:
+                    self.method = "farneback"
+            elif hasattr(cv, "DISOpticalFlow_create"):
+                # Requested tv_l1 missing -> use DIS, never silently degrade to fake data.
+                self.method = "dis"
+                self.dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
+                self.primary_fallback_reason = "requested_tv_l1_unavailable_using_dis"
+            else:
+                self.method = "farneback"
         self.raft = RAFTRefiner(cfg)
+        self.use_raft_in_scan = bool(of.get("use_raft_in_scan", False))
         self.prev: dict[str, tuple[int, np.ndarray]] = {}
+        self.prev_bgr: dict[str, np.ndarray] = {}
         self.current_shot = -1
 
     def reset_shot(self, shot_id: int) -> None:
         if shot_id != self.current_shot:
             self.prev.clear()
+            self.prev_bgr.clear()
             self.current_shot = shot_id
 
     def _flow(self, prev_gray: np.ndarray, gray: np.ndarray) -> np.ndarray:
         if self.method == "dis" and self.dis is not None:
             return self.dis.calc(prev_gray, gray, None)
+        if self.method == "tv_l1" and self.tvl1 is not None:
+            return self.tvl1.calc(prev_gray, gray, None)
         return cv.calcOpticalFlowFarneback(prev_gray, gray, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+
+    def refine_candidate_pair(self, prev_bgr: np.ndarray, cur_bgr: np.ndarray,
+                              size: int | None = None) -> np.ndarray | None:
+        """RAFTSmall refinement helper for suspicious candidate events (returns HxWx2 or None)."""
+        if not self.raft.available:
+            return None
+        s = size or self.size
+        a = cv.resize(prev_bgr, (s, s), interpolation=cv.INTER_AREA)
+        b = cv.resize(cur_bgr, (s, s), interpolation=cv.INTER_AREA)
+        return self.raft.refine_bgr(a, b)
 
     def process(self, frame: np.ndarray, frame_idx: int, pts_sec: float,
                 faces: list[Any], shot_id: int) -> list[FlowObservation]:
@@ -131,6 +207,17 @@ class LocalOpticalFlow:
             prev_idx, prev_gray = prev
             gray = _aligned_crop(frame, bbox, self.size)
             flow = self._flow(prev_gray, gray)
+            flow_method_used = self.method
+            if self.use_raft_in_scan and self.raft.available:
+                # Crop aligned BGR for optional RAFT review; fallback to DIS if model fails.
+                prev_bgr = self.prev_bgr.get(pid)
+                cur_bgr = _aligned_crop_bgr(frame, bbox, self.size)
+                if prev_bgr is not None:
+                    rflow = self.raft.refine_bgr(prev_bgr, cur_bgr)
+                    if rflow is not None and rflow.shape[:2] == flow.shape[:2]:
+                        flow = rflow
+                        flow_method_used = "raft_small"
+                self.prev_bgr[pid] = cur_bgr
             # Translational rigid compensation: subtract global median displacement.
             med = np.median(flow.reshape(-1, 2), axis=0)
             comp = flow - med
@@ -163,7 +250,7 @@ class LocalOpticalFlow:
             overall = float(mag.mean())
             out.append(FlowObservation(
                 frame_index=frame_idx, pts_sec=pts_sec, person_id=pid,
-                method=self.method, rigid_compensated=True, regions=regions,
+                method=flow_method_used, rigid_compensated=True, regions=regions,
                 validity_score=1.0 if np.isfinite(overall) else 0.0,
                 metadata={"face_bbox": list(bbox), "flow_scale": "aligned_128px",
                           "rigid_median_dx": round(float(med[0]), 5),
@@ -179,5 +266,8 @@ class LocalOpticalFlow:
     def info(self) -> dict[str, Any]:
         return {"enabled": self.enabled, "available": self.available,
                 "method": self.method, "regions": list(FLOW_REGIONS),
+                "primary_fallback_reason": getattr(self, "primary_fallback_reason", None),
                 "rigid_compensation": "translational_median_on_aligned_crop",
-                "raft_available": self.raft.available, "raft_reason": self.raft.reason}
+                "raft_available": self.raft.available, "raft_reason": self.raft.reason,
+                "use_raft_in_scan": self.use_raft_in_scan,
+                "raft_refine_scope": "optional_candidate_pair_via_refine_candidate_pair"}

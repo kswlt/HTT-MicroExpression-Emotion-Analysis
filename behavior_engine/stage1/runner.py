@@ -43,6 +43,9 @@ def _default_row(frame_idx: int, pts_sec: float, person_id: str, shot_id: int) -
         "raw_flow_validity": None, "raw_flow_motion_mean": None, "raw_flow_motion_max": None,
         "raw_flow_symmetry_abs": None,
         "raw_pose_quality": None, "raw_pose_torso_lean_deg": None,
+        "raw_pose_shoulder_raise": None, "raw_pose_head_turn_deg": None,
+        "raw_pose_arm_span_ratio": None, "raw_pose_hands_to_torso_ratio": None,
+        "raw_pose_arms_folded_hint": None,
         "raw_pose_left_elbow": None, "raw_pose_right_elbow": None,
         "raw_hand_count": 0, "raw_hand_touching_face": 0, "raw_hand_motion_speed_max": None,
         "raw_speech_mask_global": None, "raw_person_speech_mask": None,
@@ -114,6 +117,8 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         shot_id = 0
         cut_scores: dict[int, float] = {}
         frame_idx = 0
+        q_brightness: list[float] = []
+        q_blur: list[float] = []
         shots_cfg = cfg.get("shots") or cfg.get("video", {}).get("shots", {})
         min_shot_frames = int(shots_cfg.get("min_shot_frames", 6))
         shot_threshold = float(shots_cfg.get("threshold", 0.34))
@@ -126,6 +131,12 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                 dt = 1.0 / fps
                 pts_list.append((pts_list[-1] + dt) if pts_list else 0.0)
             pts = pts_list[frame_idx]
+            # Lightweight global frame quality summary on downscaled grayscale.
+            gh, gw = frame.shape[:2]
+            sc = min(1.0, 320.0 / max(gw, 1))
+            small_gray = cv.cvtColor(cv.resize(frame, (max(1, int(gw * sc)), max(1, int(gh * sc)))) if sc < 1 else frame, cv.COLOR_BGR2GRAY)
+            q_brightness.append(float(small_gray.mean()))
+            q_blur.append(float(cv.Laplacian(small_gray, cv.CV_64F).var()))
             if shots_enabled and manual_shots is None:
                 score = shot_detector.score(frame)
                 if frame_idx > 0 and score >= shot_threshold and frame_idx - shot_first >= min_shot_frames:
@@ -226,6 +237,12 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                 pose_by_pid.setdefault(po.person_id, []).append({
                     "raw_pose_quality": po.quality_score,
                     "raw_pose_torso_lean_deg": po.torso_lean_deg,
+                    "raw_pose_shoulder_raise": po.shoulder_raise,
+                    "raw_pose_head_turn_deg": po.head_turn_deg,
+                    "raw_pose_arm_span_ratio": po.arm_span_ratio,
+                    "raw_pose_hands_to_torso_ratio": po.hands_to_torso_ratio,
+                    "raw_pose_arms_folded_hint": (1 if (po.metadata or {}).get("arms_folded_hint") else 0)
+                    if (po.metadata or {}).get("arms_folded_hint") is not None else None,
                     "raw_pose_left_elbow": po.joint_angles.get("left_elbow"),
                     "raw_pose_right_elbow": po.joint_angles.get("right_elbow"),
                 })
@@ -259,6 +276,19 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         pose.close()
         hands.close()
         n = frame_idx
+        if n > 0 and q_blur:
+            import numpy as _np
+            bmean = float(_np.mean(q_brightness))
+            blmean = float(_np.mean(q_blur))
+            meta.metadata["quality_summary"] = {
+                "sampled_frames": len(q_blur),
+                "brightness_mean": round(bmean, 3),
+                "blur_laplacian_mean": round(blmean, 3),
+                "dark_frame_ratio": round(float(sum(1 for x in q_brightness if x < 16.0) / n), 4),
+                "blurry_frame_ratio": round(float(sum(1 for x in q_blur if x < float(cfg.get("face", {}).get("quality", {}).get("min_laplacian_var", 35.0))) / n), 4),
+                "resolution": [meta.width, meta.height],
+            }
+            write_json(s1 / "video_meta.json", meta.to_dict())
         if manual_shots is not None:
             shot_ids, shots = load_manual_shots(manual_shots, meta, n)
             for row in rows:
@@ -350,6 +380,7 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
             "elapsed_sec": round(time.time() - t0, 3),
             "preserve_original_video": True,
             "no_frame_interpolation": True,
+            "video_quality_summary": meta.metadata.get("quality_summary"),
         })
         cache.complete(manifest, outputs)
         logger.info("stage1 completed", frames=n, rows=len(rows), elapsed=round(time.time() - t0, 3))

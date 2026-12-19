@@ -5,6 +5,7 @@ import math
 from typing import Any
 
 import numpy as np
+from scipy.ndimage import median_filter
 
 
 def _finite(vals: list[Any]) -> list[float]:
@@ -69,6 +70,63 @@ def _group_stats(rows: list[dict[str, Any]], keys: list[str], min_samples: int) 
     return {k: robust_stats([r.get(k) for r in rows], min_samples) for k in keys}
 
 
+def rolling_baseline_summary(rows: list[dict[str, Any]], keys: list[str], window_sec: float = 30.0,
+                             resolution_sec: float = 1.0) -> dict[str, Any]:
+    """Efficient PTS-aware rolling baseline via 1s median bins + centered median filter.
+
+    Stored as robust summary statistics; full per-frame rolling curves can be recomputed
+    from frame_features using the same PTS window when a trigger needs them.
+    """
+    if not rows:
+        return {}
+    pts = np.array([float(r.get("pts_sec", 0.0)) for r in rows], dtype=float)
+    t0 = float(pts.min())
+    t1 = float(pts.max())
+    n_bins = max(1, int(math.floor((t1 - t0) / resolution_sec)) + 1)
+    bins = np.clip(((pts - t0) / resolution_sec).astype(int), 0, n_bins - 1)
+    # Pre-group row indices by time bin once (O(n log n)) so all keys are O(n + bins).
+    order = np.argsort(bins, kind="stable")
+    sorted_bins = bins[order]
+    starts = np.searchsorted(sorted_bins, np.arange(n_bins), side="left")
+    ends = np.searchsorted(sorted_bins, np.arange(n_bins), side="right")
+    bin_indices = [order[starts[b]:ends[b]] for b in range(n_bins)]
+    size = max(1, int(round(window_sec / resolution_sec)))
+    if size % 2 == 0:
+        size += 1
+    out: dict[str, Any] = {}
+    for k in keys:
+        vals = np.array([np.nan if r.get(k) is None else float(r.get(k)) for r in rows], dtype=float)
+        if not np.isfinite(vals).any():
+            continue
+        bin_med = np.full(n_bins, np.nan)
+        for b in range(n_bins):
+            idxs = bin_indices[b]
+            if idxs.size:
+                seg = vals[idxs]
+                seg = seg[np.isfinite(seg)]
+                if seg.size:
+                    bin_med[b] = float(np.median(seg))
+        finite_bins = np.isfinite(bin_med)
+        if not finite_bins.any():
+            continue
+        # Fill gaps only for filter execution using nearest finite bin; track original defined count.
+        idx = np.arange(n_bins)
+        filled = np.interp(idx, idx[finite_bins], bin_med[finite_bins])
+        smooth = median_filter(filled, size=size, mode="nearest")
+        defined = smooth[finite_bins]
+        out[k] = {
+            "window_sec": window_sec,
+            "resolution_sec": resolution_sec,
+            "n_bins": int(n_bins),
+            "n_defined_bins": int(finite_bins.sum()),
+            "defined_ratio": round(float(finite_bins.mean()), 4),
+            "median": round(float(np.median(defined)), 6),
+            "p10": round(float(np.percentile(defined, 10)), 6),
+            "p90": round(float(np.percentile(defined, 90)), 6),
+        }
+    return out
+
+
 def build_multilevel_baselines(rows: list[dict[str, Any]], cfg: dict[str, Any]) -> dict[str, Any]:
     s2 = cfg.get("stage2", {})
     min_samples = int(s2.get("baseline_min_samples", 8))
@@ -90,18 +148,22 @@ def build_multilevel_baselines(rows: list[dict[str, Any]], cfg: dict[str, Any]) 
         "min_samples": min_samples,
         "quality_min": quality_min,
         "rolling": {"window_sec": rolling_sec, "method": "centered_median_pts_window",
-                    "scope": "per person and feature; computed on demand"},
+                    "resolution_sec": 1.0,
+                    "scope": "per person and feature; PTS-binned 1s median then centered median filter",
+                    "summary_key": "rolling_baseline"},
         "features": raw_keys,
         "person_baseline": {},
         "shot_baseline": {},
         "speech_baseline": {},
         "non_speech_baseline": {},
+        "rolling_baseline": {},
         "global_baseline": _group_stats(rows, raw_keys, min_samples),
     }
     for pid in persons:
         pr = [r for r in rows if str(r.get("person_id")) == pid]
         valid_pr = [r for r in pr if face_ok(r) or not any(k.startswith("raw_bs_") for k in raw_keys)]
         out["person_baseline"][pid] = _group_stats(valid_pr, raw_keys, min_samples)
+        out["rolling_baseline"][pid] = rolling_baseline_summary(valid_pr, raw_keys, rolling_sec)
         speech_rows = [r for r in pr if r.get("raw_person_speech_mask") is True or
                        (r.get("raw_person_speech_mask") is None and r.get("raw_speech_mask_global") == 1)]
         nonspeech_rows = [r for r in pr if r.get("raw_person_speech_mask") is False or
