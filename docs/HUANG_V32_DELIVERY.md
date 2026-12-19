@@ -9,7 +9,7 @@
 - 短样片（目前仍是 V3.1 预计算特征）：[横屏](../publish/huang_v31_samples/review_landscape.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait.mp4)。这两条不是 V3.2 版；当前要求的 V3.2 短样片更新尚未完成。
 - V3.2 专项完整横屏：[MP4](../publish/huang_v31_samples/full_landscape_v32.mp4)
 - V3.2 专项完整竖屏：[MP4](../publish/huang_v31_samples/full_portrait_v32.mp4)
-- V2/V3.2 三个同时码代表帧：[对照图](../publish/huang_v31_samples/v2_v32_contact.jpg)
+- V2/V3.2 三个同时码代表帧：[对照图](huang_v2_v32_contact.jpg)
 - 机器可读对比：[benchmark JSON](v31_v32_benchmark.json)
 
 全片文件逐条 `ffmpeg -v error -i FILE -f null -` 解码无报错。两条均 H.264/AAC、25 fps、108.68 秒、2717 帧；横屏 1920×1080 / 27,945,464 字节，竖屏 1080×1920 / 22,187,932 字节。对应源片音频及导出音频分别解码为 869,440 个 8 kHz 单声道样本，零延迟相关系数约 0.999992。未完成实体手机试播及全片逐帧人工观看。
