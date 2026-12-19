@@ -8,7 +8,8 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 
-from behavior_engine.benchmarks import ablation_configs, evaluate_predictions
+from behavior_engine.benchmarks import (ablation_configs, evaluate_predictions,
+                                        sample_negative_windows, summarize_negative_sampling)
 from behavior_engine.core.config import load_config
 from behavior_engine.core.io import read_json, read_jsonl, write_json, write_jsonl
 from behavior_engine.core.interfaces.trigger import TriggerContext
@@ -17,6 +18,7 @@ from behavior_engine.core.schemas import (AtomicEvent, ContextBundle, DataVersio
                                           EvidencePack, EvidenceRef, TimeRange)
 from behavior_engine.stage1.audio import AudioPerceiver
 from behavior_engine.stage1.optical_flow import FLOW_REGIONS, LocalOpticalFlow
+from behavior_engine.stage1.pose.pose_backend import compute_pose_features
 from behavior_engine.stage1.tracking import Detection, SimpleIouTracker, aggregate_tracks
 from behavior_engine.stage1.video.probe import probe_video
 from behavior_engine.stage1.video.shots import build_shots
@@ -157,8 +159,32 @@ class Stage1Tests(unittest.TestCase):
         self.assertEqual(len(res.features), len(pts))
         self.assertIn("raw_voice", json.dumps({}) + "raw_voice")  # no-op sanity
         self.assertIn("vad_backend_used", res.metadata)
+        self.assertIn("opensmile", res.metadata)
+        self.assertIn("speaker_diarization", res.metadata)
+        self.assertEqual(res.metadata["speaker_diarization"]["person_speech_assignments"], "unknown")
         # person-level speech assignment must stay explicitly unknown
         self.assertEqual(res.metadata["person_speech_assignment"], "unknown_unless_reliable_speaker_match")
+
+    def test_pose_observable_features(self):
+        kps = {
+            "nose": [160.0, 80.0, 0.0, 0.9], "left_ear": [120.0, 80.0, 0.0, 0.9],
+            "right_ear": [200.0, 80.0, 0.0, 0.9],
+            "left_shoulder": [100.0, 130.0, 0.0, 0.9], "right_shoulder": [220.0, 130.0, 0.0, 0.9],
+            "left_elbow": [80.0, 180.0, 0.0, 0.9], "right_elbow": [240.0, 180.0, 0.0, 0.9],
+            "left_wrist": [130.0, 160.0, 0.0, 0.9], "right_wrist": [190.0, 160.0, 0.0, 0.9],
+            "left_hip": [120.0, 230.0, 0.0, 0.9], "right_hip": [200.0, 230.0, 0.0, 0.9],
+        }
+        f = compute_pose_features(kps)
+        self.assertIsNotNone(f["torso_lean_deg"])
+        self.assertIsNotNone(f["shoulder_raise"])
+        self.assertIsNotNone(f["head_turn_deg"])
+        self.assertIsNotNone(f["arm_span_ratio"])
+        self.assertIsNotNone(f["hands_to_torso_ratio"])
+        self.assertIsNotNone(f["arms_folded_hint"])
+        f2 = LocalOpticalFlow(self.cfg).info()
+        self.assertEqual(f2["method"], "dis")
+        self.assertIn("raft_available", f2)
+        self.assertIn("raft_reason", f2)
 
 
 class Stage2Tests(unittest.TestCase):
@@ -175,6 +201,11 @@ class Stage2Tests(unittest.TestCase):
         self.assertTrue(st["sufficient"])
         self.assertGreater(st["reliability"], 0)
         self.assertIn("speech_baseline", b)
+        self.assertIn("rolling_baseline", b)
+        rb = b["rolling_baseline"]["p_s000_f001"]
+        self.assertIn("raw_bs_browDownLeft", rb)
+        self.assertIn("median", rb["raw_bs_browDownLeft"])
+        self.assertGreater(rb["raw_bs_browDownLeft"]["n_defined_bins"], 0)
 
     def test_triggers_emit_independent_atomic_events(self):
         b = build_multilevel_baselines(self.rows, self.cfg)
@@ -219,6 +250,173 @@ class Stage2Tests(unittest.TestCase):
         self.assertTrue(g.nodes and g.edges)
         self.assertTrue(all(e.time_justification or e.evidence_refs for e in g.edges))
         self.assertTrue(g.metadata["no_causal_claims"])
+
+
+class OpenFaceAndBatchTests(unittest.TestCase):
+    def test_openface_adapter_csv_and_schema_separation(self):
+        from behavior_engine.stage1.face.openface_adapter import OpenFaceAdapter
+        from behavior_engine.core.schemas import FaceObservation
+        from behavior_engine.core.schemas import SchemaError
+        with tempfile.TemporaryDirectory() as td:
+            csvp = Path(td) / "aus.csv"
+            csvp.write_text("frame,face_id,timestamp,confidence,success,AU01_r,AU12_r\n1,0,0.0,0.9,1,0.4,0.2\n2,0,0.033,0.9,1,0.5,0.3\n",
+                            encoding="utf-8")
+            cfg = load_config()
+            cfg["face"]["openface_enabled"] = True
+            cfg["face"]["openface_csv"] = str(csvp)
+            ad = OpenFaceAdapter(cfg)
+            info = ad.prepare("dummy.mp4", td)
+            self.assertTrue(info["available"])
+            self.assertEqual(info["frames_with_au"], 2)
+            self.assertEqual(ad.for_frame(1)["AU01_r"], 0.4)
+            obs = FaceObservation(frame_index=1, pts_sec=0.033, person_id="p1", shot_id=0,
+                                  valid=True, quality_score=0.9, facs_au=ad.for_frame(1),
+                                  facs_au_backend="openface")
+            self.assertEqual(obs.validate().facs_au["AU12_r"], 0.2)
+            obs.blendshapes_are_facs = True
+            with self.assertRaises(SchemaError):
+                obs.validate()
+            bad = FaceObservation(frame_index=1, pts_sec=0.033, person_id="p1", shot_id=0,
+                                  valid=True, facs_au={"AU01_r": 0.4}, facs_au_backend="mediapipe")
+            with self.assertRaises(SchemaError):
+                bad.validate()
+
+    def test_model_manager_adaptive_batch_and_cpu_fallback(self):
+        from behavior_engine.core.model_manager import ModelManager
+        cfg = load_config()
+        cfg["model_manager"]["initial_batch_size"] = 8
+        mm = ModelManager(cfg)
+        live = {"n": 0, "max": 0}
+        class Fake:
+            def __init__(self, device="cpu"):
+                self.device = device
+                live["n"] += 1
+                live["max"] = max(live["max"], live["n"])
+            def close(self):
+                live["n"] -= 1
+        def loader(device="cpu", dtype="fp16"):
+            return Fake(device)
+        def fn(backend, batch):
+            # Simulate GPU OOM for batch sizes > 2; triggers adaptive batch reduction.
+            if backend.device != "cpu" and len(batch) > 2:
+                raise RuntimeError("CUDA out of memory")
+            return [f"ok:{x}" for x in batch]
+        out = mm.run_batched("batch_model", loader, fn, list(range(10)), requires_gpu=True)
+        self.assertEqual(out, [f"ok:{i}" for i in range(10)])
+        self.assertTrue(any(r["event"] == "batch_reduced" for r in mm.audit))
+        self.assertEqual(live["n"], 0)
+        self.assertEqual(live["max"], 1)
+
+
+class LocalAdapterTests(unittest.TestCase):
+    def _server(self, handler_cls):
+        import threading
+        from http.server import HTTPServer
+        srv = HTTPServer(("127.0.0.1", 0), handler_cls)
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        return srv, srv.server_address[1]
+
+    def test_local_llm_ollama_adapter_and_nonlocal_reject(self):
+        import json as _json
+        from http.server import BaseHTTPRequestHandler
+        from behavior_engine.core.schemas import (AtomicEvent, ContextBundle, EventCluster,
+                                                  EvidencePack, ReasonerInput)
+        from behavior_engine.stage3.reasoners import LocalLLMReasoner
+        result_json = _json.dumps({
+            "observations": [{"text": "visible brow movement", "evidence_refs": [], "timestamps_sec": [1.0]}],
+            "assessments": [{"label": "candidate", "explanation": "short brow action",
+                             "status": "uncertain", "evidence_refs": [],
+                             "alternative_explanations": ["lighting"]}],
+            "counter_evidence": [], "evidence_limitations": ["single channel"]})
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length", 0))
+                _ = self.rfile.read(n)
+                body = _json.dumps({"response": result_json}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def log_message(self, *args):
+                pass
+        srv, port = self._server(Handler)
+        try:
+            cfg = load_config()
+            cfg["reasoning"]["local_llm_enabled"] = True
+            cfg["reasoning"]["local_llm"].update({"backend": "ollama", "model_name": "local-test",
+                                                  "api_base": f"http://127.0.0.1:{port}"})
+            llm = LocalLLMReasoner(cfg)
+            self.assertTrue(llm.available)
+            ev = AtomicEvent("at_1", "p1", 0, "face_motion", "face_browDown", 1.0,
+                             apex_sec=1.1, offset_sec=1.2, detector_id="test")
+            cluster = EventCluster("cluster_1", ["at_1"], TimeRange(1.0, 1.2))
+            pack = EvidencePack("pack_1", "cluster_1")
+            payload = ReasonerInput(cluster, [ev], pack, ContextBundle("ctx", TimeRange(0.0, 10.0)))
+            out = llm.reason(payload)
+            self.assertEqual(out.review_status, "local_llm_reviewed")
+            self.assertEqual(out.assessments[0].status, "uncertain")
+            cfg["reasoning"]["local_llm"]["api_base"] = "https://api.example.com"
+            bad = LocalLLMReasoner(cfg)
+            self.assertFalse(bad.available)
+            self.assertIn("non_local_api_base_rejected", bad.availability_reason)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_local_vlm_localhost_adapter(self):
+        import base64
+        import json as _json
+        from http.server import BaseHTTPRequestHandler
+        from behavior_engine.core.schemas import (AtomicEvent, EventCluster, EvidencePack,
+                                                  EvidenceRef, ReasonerInput)
+        from behavior_engine.stage3.reasoners import LocalVLMReasoner
+        with tempfile.TemporaryDirectory() as td:
+            img = Path(td) / "key.jpg"
+            img.write_bytes(b"fakejpeg")
+            result_json = _json.dumps({
+                "observations": [{"text": "image shows closed lips", "evidence_refs": ["r1"], "timestamps_sec": [1.1]}],
+                "assessments": [{"label": "uncertain_visual", "explanation": "static image cannot confirm motion",
+                                 "status": "uncertain", "evidence_refs": ["r1"],
+                                 "alternative_explanations": ["single frame"]}],
+                "counter_evidence": [], "evidence_limitations": ["keyframe only"]})
+            class Handler(BaseHTTPRequestHandler):
+                def do_POST(self):
+                    n = int(self.headers.get("Content-Length", 0))
+                    req = _json.loads(self.rfile.read(n).decode("utf-8"))
+                    self.server.last_req = req
+                    body = _json.dumps({"choices": [{"message": {"content": result_json}}]}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                def log_message(self, *args):
+                    pass
+            srv, port = self._server(Handler)
+            try:
+                cfg = load_config()
+                cfg["reasoning"]["local_vlm_enabled"] = True
+                cfg["reasoning"]["local_vlm"].update({"backend": "openai_compatible_local",
+                                                      "model_name": "local-vlm-test",
+                                                      "api_base": f"http://127.0.0.1:{port}"})
+                vlm = LocalVLMReasoner(cfg, v2_root=td)
+                self.assertTrue(vlm.available)
+                ev = AtomicEvent("at_1", "p1", 0, "face_motion", "face_press", 1.0, apex_sec=1.1,
+                                 offset_sec=1.2, detector_id="test")
+                cluster = EventCluster("cluster_1", ["at_1"], TimeRange(1.0, 1.2))
+                pack = EvidencePack("pack_1", "cluster_1",
+                                    l0_micro=[EvidenceRef("r1", "image", "key.jpg", TimeRange(1.0, 1.2))])
+                payload = ReasonerInput(cluster, [ev], pack)
+                out = vlm.reason(payload)
+                self.assertEqual(out.review_status, "local_vlm_reviewed")
+                self.assertEqual(out.observations[0].evidence_refs, ["r1"])
+                content = srv.last_req["messages"][0]["content"]
+                self.assertTrue(any(part.get("type") == "image_url" for part in content))
+            finally:
+                srv.shutdown()
+                srv.server_close()
 
 
 class Stage3Tests(unittest.TestCase):
@@ -364,6 +562,13 @@ class ModelManagerAndBenchmarkTests(unittest.TestCase):
         self.assertEqual(m["recall"], 1.0)
         self.assertLess(m["precision"], 1.0)
         self.assertEqual(m["unsupported_inference_ratio"], 0.0)
+        wins = sample_negative_windows([(10.0, 11.0)], 60.0, window_sec=5.0, n=4, seed=1)
+        self.assertTrue(wins)
+        for w in wins:
+            self.assertTrue(w["end_sec"] + 1.0 <= 10.0 or w["start_sec"] - 1.0 >= 11.0)
+        summary = summarize_negative_sampling({"video_meta": {"duration_sec": 60.0},
+                                               "event_clusters": [{"time_range": {"start_sec": 10.0, "end_sec": 11.0}}]})
+        self.assertGreaterEqual(summary["n_negative_windows"], 1)
 
 
 class EndToEndTests(unittest.TestCase):
