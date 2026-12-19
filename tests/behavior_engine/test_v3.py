@@ -124,3 +124,16 @@ def test_no_positive_contact_from_projection():
     msg=reasons(dict(complete=True,role="candidate",modality="hand",metric="left_proximity",
                      interaction_cue=False),dict(voice=False),[])
     assert "不能证明" in msg[0]
+
+
+def test_ui_exact_clock_and_scope():
+    from behavior_engine.v3.render import choose,clock
+    assert clock(785)=="13:05.00"
+    e=dict(role="candidate",metric="yaw",person_id=PID,onset=20,offset=30,onset_sec=.8,offset_sec=1.2)
+    assert choose([e],30)==e and choose([e],31) is None
+    assert choose([dict(e,person_id="peer"),dict(e,role="context")],25) is None
+
+
+def test_transcript_flags_low_confidence():
+    from behavior_engine.v3.render import caption
+    assert caption({"text":"测试","words":[{"text":"测试","prob":.4}]},0)==("测试",True)

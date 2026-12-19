@@ -11,9 +11,10 @@ def main(argv):
     p.add_argument("output",type=Path)
     p.add_argument("--windows",type=Path)
     p.add_argument("--roi",nargs=4,type=float,default=[.08,.1,.44,.85])
-    p.add_argument("--until",default="face")
+    p.add_argument("--until",default="stage4",choices="face body macro motion peers audio stage1 stage2 stage3 stage4".split())
     p.add_argument("--asr-python",default="~/luyin/.venv/bin/python")
     p.add_argument("--asr-model",default="~/luyin/models/large-v3-turbo")
+    p.add_argument("--encoder",choices=["h264_nvenc","libx264"],default="h264_nvenc")
     args=p.parse_args(argv)
     import fcntl
     args.output.mkdir(exist_ok=True, parents=True)
@@ -47,4 +48,6 @@ def main(argv):
     from .review import stage3
     stage3(store)
     if args.until=="stage3": return 0
+    from .render import stage4
+    stage4(store,args.encoder)
     return 0
