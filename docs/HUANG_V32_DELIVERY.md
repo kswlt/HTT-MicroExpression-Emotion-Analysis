@@ -1,0 +1,40 @@
+# 黄婷婷专项 V3.2（12:50–片尾）交付记录
+
+本补充记录只覆盖专项窗口原片 12:50.00–14:38.68（源时间 770.00–878.68 秒，25 fps，2717 帧）。它是 V3.2 探索验证产物，不替代 `docs/V3_FINAL_REPORT.md` 中按原请求生成的 13:05–片尾发布版。所有文件均写入新目录；未覆盖 V2、此前成片或基准，未推送。
+
+## 可复现输出
+
+- V3.2 四阶段数据：[`outputs/huang_v32`](../outputs/huang_v32)
+- V3.1 对照数据：[`outputs/huang_v31`](../outputs/huang_v31)
+- 短样片（目前仍是 V3.1 预计算特征）：[横屏](../publish/huang_v31_samples/review_landscape.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait.mp4)。这两条不是 V3.2 版；当前要求的 V3.2 短样片更新尚未完成。
+- V3.2 专项完整横屏：[MP4](../publish/huang_v31_samples/full_landscape_v32.mp4)
+- V3.2 专项完整竖屏：[MP4](../publish/huang_v31_samples/full_portrait_v32.mp4)
+- V2/V3.2 三个同时码代表帧：[对照图](../publish/huang_v31_samples/v2_v32_contact.jpg)
+- 机器可读对比：[benchmark JSON](v31_v32_benchmark.json)
+
+全片文件逐条 `ffmpeg -v error -i FILE -f null -` 解码无报错。两条均 H.264/AAC、25 fps、108.68 秒、2717 帧；横屏 1920×1080 / 27,945,464 字节，竖屏 1080×1920 / 22,187,932 字节。对应源片音频及导出音频分别解码为 869,440 个 8 kHz 单声道样本，零延迟相关系数约 0.999992。未完成实体手机试播及全片逐帧人工观看。
+
+UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数，不是 FACS AU，也不是内在情绪。身体栏来自姿态/手部观测；缺测显示“不可用”。字幕为全局自动转录，speaker=unknown，不归属于黄婷婷。宏表情没有校准依据，因此未展示概率。
+
+## 本轮可验证的算法改动
+
+`behavior_engine/v3/body.py` 允许手掌在短暂漏采后，与同侧最近一次真实检测位置建立最多 0.6 秒速度区间；保留实际时间差并写入 `speed_interval`，不填补中间帧。`tests/behavior_engine`：50 passed（系统 Python 有 NumPy/SciPy 版本建议警告）。V3.1→V3.2 复跑后，目标手速度有效观测 28→31；手部观测帧仍为 42。Stage2 原子事件 191→191，各触发器计数及候选/受干扰/背景分布相同，新增/移除事件 ID 均为 0。说明没有观察到事件回归，但无人工标注，不能推断准确率或召回率提升。31 个速度值不是31个动作事件。
+
+新增三个 0.4 秒实际观察关联（13:20.80右、13:29.60左、13:33.20右）经全景抽帧复核，画面含多人的手、牌/线道具；无法独立确定目标手归属或接触。不得据此形成触碰/心理解释。
+
+## 模型和阻塞
+
+目标窗口本地中文 ASR + Silero VAD 运行成功，时间戳有输出，但每段说话人都是 unknown，人工审听及词准确率未验证。独立 18 秒 CUDA ASR 探针在配置本地 CUDA library path 后成功，`nvidia-smi` 抽样峰值约 2287 MiB（只测 ASR 子进程，不是全流水线峰值）。系统 `FeatureExtraction` / OpenFace 权重不可用；没有逐帧 FACS AU。HSEmotion 输出未校准并保留原始数据，但本 UI 不展示其情绪概率。完整 8GB GPU/全流水线资源验收未做。
+
+## 未完成项
+
+尚未完成：V3.2 新特征驱动的横竖短样片、至少一个独立于重点窗口的人工标注留出评估、手/脸身份人工真值、AU 模型部署与验证、人工 ASR 审听、手机实机播放、整流水线 GPU 峰值/耗时、全片人工逐帧检查。因此“分析准确率”“AU有效率”“人物身份准确率”均未验证。完整专项片已导出且技术解码通过，但不能宣称实现最终全量目标。
+
+## 复现及提交
+
+```bash
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/behavior_engine
+python3 scripts/compare_v3_runs.py outputs/huang_v31 outputs/huang_v32 --output docs/v31_v32_benchmark.json
+```
+
+V3.2 代码与指标变更保存在提交 `79a2cb8`，回归对比记录 `ed64e89`，ASR/资源记录 `2352ff5`，benchmark 脚本 `798f59e`。没有远程推送。
