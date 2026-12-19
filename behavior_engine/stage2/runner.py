@@ -111,10 +111,14 @@ def run_stage2(video_or_name: str | Path, cfg: dict[str, Any] | None = None, *,
         packs = []
         bundles = []
         evidence_summary = {}
+        from ..stage1.optical_flow.local_flow import RAFTRefiner
+        raft_refiner = RAFTRefiner(cfg)
         for c in clusters:
             evs = [ev_by_id[i] for i in c.atomic_event_ids if i in ev_by_id]
-            media = build_cluster_media(c, evs, rows, source, v2_root, duration, cfg)
-            pack, bundle = build_evidence_pack(c, evs, rows, transcript, source, v2_root, duration, cfg, media=media)
+            media = build_cluster_media(c, evs, rows, source, v2_root, duration, cfg,
+                                        raft_refiner=raft_refiner)
+            pack, bundle = build_evidence_pack(c, evs, rows, transcript, source, v2_root,
+                                               duration, cfg, media=media, raft_refiner=raft_refiner)
             packs.append(pack)
             bundles.append(bundle)
             evidence_summary[c.cluster_id] = {"pack_id": pack.pack_id,

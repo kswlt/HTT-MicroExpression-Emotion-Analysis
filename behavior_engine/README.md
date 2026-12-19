@@ -19,6 +19,7 @@
 - `video/shots.py`: PTS 自动切镜 + 手动 shots 覆盖。
 - `tracking/tracker.py`: YOLO+ByteTrack 适配（本地权重存在时）；OpenCV HOG + IoU 追踪回退；跨镜头保守保留独立 `person_id`。
 - `face/mediapipe_backend.py`: MediaPipe 478 点/52 blendshape/头姿（安装时）；`opencv_haar` 回退；质量门控（缺脸/大侧脸/模糊/小脸）、遮挡标记、landmarks 落盘；显式 `blendshapes_are_facs=false`。
+- `face/openface_adapter.py`: 可选 OpenFace FACS AU 通道（读取本地 CSV 或本地 `FeatureExtraction` 二进制），独立存储为 `facs_au`/`raw_au_*`，不混入 MediaPipe blendshape。
 - `optical_flow/local_flow.py`: 128×128 对齐人脸裁切 + 平移刚性头动补偿，DIS 全量扫描（可配 TV-L1；Farneback 回退），12 个局部区域（眉/眉间/眼睑/鼻/脸颊/嘴角/唇/下巴）幅度、方向、速度、对称性、有效性；RAFT-Small 本地权重加载与候选帧对 `refine_bgr` 复核（未配置权重时显式记录不可用，不自动下载、不伪造证据）。
 - `pose/pose_backend.py`: RTMPose（rtmlib 本地 ONNX 存在时）+ MediaPipe Pose 回退；躯干前倾、肩部抬升代理、头部转动代理、手臂展开/收拢、手部到躯干距离、折臂提示、关节角。
 - `hands/hands_backend.py`: MediaPipe Hands；手部关键点、运动速度、是否接触面部。
@@ -54,7 +55,9 @@
 ### 工程与资源 (`behavior_engine/core/`)
 
 - 统一数据协议 v2.0、YAML 配置、组件注册表、缓存/断点续跑 manifest、JSONL 日志、显式缺失持久化。
-- `model_manager.py`: 8GB 显存约束下 GPU 串行加载/按需卸载/CPU 回退/峰值显存与运行审计。
+- `model_manager.py`: 8GB 显存约束下 GPU 串行加载/按需卸载/CPU 回退/峰值显存与运行审计；支持 `run_batched` 自适应批大小（OOM 自动降批/CPU 回退）。
+- Stage1 逐模态推理错误隔离：单模态异常计数/样例写入 manifest 与日志，不导致整条流水线中断。
+- Stage2 证据光流热力图优先使用已配置本地权重的 RAFT-Small 复核，否则回退 DIS。
 - `benchmarks/`: 检测召回/精确率/每分钟假阳性/OAO 时间误差、追踪/说话人/关联/证据引用/无依据推断/耗时/显存/Codex 队列指标；7 档消融配置；未触发窗口抽样（negative sampling）；`scripts/run_ablation.py` 可按消融档位逐级运行并保存摘要。
 
 ## 快速验证

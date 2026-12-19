@@ -176,12 +176,17 @@ class FaceObservation:
     quality_reasons: list[str] = field(default_factory=list)
     # MediaPipe blendshape naming must not be presented as standard FACS AU labels.
     blendshapes_are_facs: bool = False
+    # Separate optional OpenFace AU channel; never merged into MediaPipe blendshapes.
+    facs_au: dict[str, float] = field(default_factory=dict)
+    facs_au_backend: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> "FaceObservation":
         _finite("pts_sec", self.pts_sec)
         if self.blendshapes_are_facs:
             raise SchemaError("MediaPipe blendshapes must not be marked as FACS AUs")
+        if self.facs_au and self.facs_au_backend not in ("openface",):
+            raise SchemaError("facs_au must come from an explicit FACS backend such as openface")
         if self.quality_score is not None:
             _finite("quality_score", self.quality_score)
         return self
@@ -194,6 +199,7 @@ class FaceObservation:
     def from_dict(cls, d: dict[str, Any]) -> "FaceObservation":
         return cls(**{**d, "blendshapes": dict(d.get("blendshapes") or {}),
                       "quality_reasons": list(d.get("quality_reasons") or []),
+                      "facs_au": dict(d.get("facs_au") or {}),
                       "metadata": dict(d.get("metadata") or {})}).validate()
 
 

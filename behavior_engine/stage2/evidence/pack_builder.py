@@ -127,22 +127,40 @@ def _save_jpg(path: Path, img: np.ndarray, quality: int = 92) -> bool:
     return True
 
 
-def _flow_heatmap(prev_gray: np.ndarray, gray: np.ndarray, out_path: Path) -> bool:
+def _flow_heatmap(prev_bgr: np.ndarray, cur_bgr: np.ndarray, out_path: Path,
+                  raft_refiner: Any = None) -> tuple[bool, str]:
     try:
-        dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
-        flow = dis.calc(prev_gray, gray, None)
+        flow = None
+        method = "dis"
+        if raft_refiner is not None and getattr(raft_refiner, "available", False):
+            a = cv.resize(prev_bgr, (128, 128), interpolation=cv.INTER_AREA)
+            b = cv.resize(cur_bgr, (128, 128), interpolation=cv.INTER_AREA)
+            rflow = raft_refiner.refine_bgr(a, b)
+            if rflow is not None and rflow.shape[:2] == (128, 128):
+                flow = rflow
+                method = "raft_small"
+        if flow is None:
+            g0 = cv.cvtColor(cv.resize(prev_bgr, (128, 128)), cv.COLOR_BGR2GRAY)
+            g1 = cv.cvtColor(cv.resize(cur_bgr, (128, 128)), cv.COLOR_BGR2GRAY)
+            dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
+            flow = dis.calc(g0, g1, None)
+            base = cv.cvtColor(g1, cv.COLOR_GRAY2BGR)
+        else:
+            g1 = cv.cvtColor(cv.resize(cur_bgr, (128, 128)), cv.COLOR_BGR2GRAY)
+            base = cv.cvtColor(g1, cv.COLOR_GRAY2BGR)
         mag = np.linalg.norm(flow, axis=2)
         mag = (mag / max(float(mag.max()), 1e-6) * 255).astype(np.uint8)
         heat = cv.applyColorMap(mag, cv.COLORMAP_JET)
-        vis = cv.addWeighted(cv.cvtColor(gray, cv.COLOR_GRAY2BGR), 0.45, heat, 0.55, 0)
-        return _save_jpg(out_path, vis)
+        vis = cv.addWeighted(base, 0.45, heat, 0.55, 0)
+        return _save_jpg(out_path, vis), method
     except Exception:
-        return False
+        return False, "failed"
 
 
 def build_cluster_media(cluster: EventCluster, events: list[AtomicEvent],
                         rows: list[dict[str, Any]], source: Path, v2_root: Path,
-                        duration: float, cfg: dict[str, Any]) -> dict[str, Any]:
+                        duration: float, cfg: dict[str, Any],
+                        raft_refiner: Any = None) -> dict[str, Any]:
     ev_dir = v2_root / "stage2" / "evidence"
     ev_dir.mkdir(parents=True, exist_ok=True)
     cid = cluster.cluster_id
@@ -198,10 +216,10 @@ def build_cluster_media(cluster: EventCluster, events: list[AtomicEvent],
             if img_prev is not None and img_cur is not None:
                 crop_prev = _face_crop(img_prev, apex_row, size=256)
                 crop_cur = _face_crop(img_cur, apex_row, size=256)
-                g0 = cv.cvtColor(crop_prev, cv.COLOR_BGR2GRAY)
-                g1 = cv.cvtColor(crop_cur, cv.COLOR_BGR2GRAY)
                 flow_path = ev_dir / f"flow_apex_{cid}.jpg"
-                if _flow_heatmap(g0, g1, flow_path):
+                ok, flow_method = _flow_heatmap(crop_prev, crop_cur, flow_path, raft_refiner=raft_refiner)
+                result["flow_method"] = flow_method
+                if ok:
                     result["files"]["flow_heatmap"] = flow_path
     finally:
         cap.release()
@@ -211,14 +229,16 @@ def build_cluster_media(cluster: EventCluster, events: list[AtomicEvent],
 def build_evidence_pack(cluster: EventCluster, events: list[AtomicEvent],
                         rows: list[dict[str, Any]], transcript: list[dict[str, Any]],
                         source: Path, v2_root: Path, duration: float,
-                        cfg: dict[str, Any], media: dict[str, Any] | None = None) -> tuple[EvidencePack, ContextBundle]:
+                        cfg: dict[str, Any], media: dict[str, Any] | None = None,
+                        raft_refiner: Any = None) -> tuple[EvidencePack, ContextBundle]:
     cid = cluster.cluster_id
     pack_id = cluster.evidence_pack_id or f"pack_{cid}"
     stage1_dir = v2_root / "stage1"
     stage2_dir = v2_root / "stage2"
     ev_dir = stage2_dir / "evidence"
     if media is None:
-        media = build_cluster_media(cluster, events, rows, source, v2_root, duration, cfg)
+        media = build_cluster_media(cluster, events, rows, source, v2_root, duration, cfg,
+                                    raft_refiner=raft_refiner)
     clip_start, clip_end = media.get("clip_start", cluster.time_range.start_sec), media.get("clip_end", cluster.time_range.end_sec)
     clip_tr = TimeRange(clip_start, clip_end).validate()
     files = media.get("files", {})
@@ -281,7 +301,7 @@ def build_evidence_pack(cluster: EventCluster, events: list[AtomicEvent],
         l2_context=l2, l3_global=l3, context_bundle_id=f"ctx_{cid}",
         shared_refs_only=True,
         metadata={"legacy_media": {k: str(v) for k, v in files.items()},
-                  "media_generated": True,
+                  "media_generated": True, "flow_heatmap_method": media.get("flow_method"),
                   "note": "L0 micro frames/crop/flow/features; L1 clip+pose/hands; L2 dialogue context; L3 global refs"},
     ).validate()
     seg_objs = []

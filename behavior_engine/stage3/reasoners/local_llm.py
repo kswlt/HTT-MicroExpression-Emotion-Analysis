@@ -26,27 +26,27 @@ class LocalLLMReasoner(Reasoner):
         self.max_tokens = int(r.get("max_output_tokens", 1200))
         self.temperature = float(r.get("temperature", 0.0))
         self.available = False
-        self.reason = None
+        self.availability_reason = None
         self._model = None
         if not self.enabled:
-            self.reason = "disabled"
+            self.availability_reason = "disabled"
             return
         if self.backend == "llama_cpp":
             if not self.model_path or not Path(self.model_path).is_file():
-                self.reason = f"local_model_missing:{self.model_path}"
+                self.availability_reason = f"local_model_missing:{self.model_path}"
                 return
             try:
                 import llama_cpp  # noqa: F401
                 self.available = True
             except Exception as exc:
-                self.reason = f"llama_cpp_unavailable:{type(exc).__name__}"
+                self.availability_reason = f"llama_cpp_unavailable:{type(exc).__name__}"
         elif self.backend in ("ollama", "openai_compatible_local"):
             if not is_local_url(self.api_base):
-                self.reason = f"non_local_api_base_rejected:{self.api_base}"
+                self.availability_reason = f"non_local_api_base_rejected:{self.api_base}"
                 return
             self.available = True
         else:
-            self.reason = f"unknown_local_llm_backend:{self.backend}"
+            self.availability_reason = f"unknown_local_llm_backend:{self.backend}"
 
     def _generate(self, prompt: str) -> str:
         if self.backend == "llama_cpp":
@@ -81,7 +81,7 @@ class LocalLLMReasoner(Reasoner):
 
     def reason(self, payload: ReasonerInput) -> ReasonerOutput:
         if not self.available:
-            raise RuntimeError(f"local LLM unavailable: {self.reason}")
+            raise RuntimeError(f"local LLM unavailable: {self.availability_reason}")
         payload.validate()
         prompt = LOCAL_OUTPUT_INSTRUCTIONS + "\n输入事件与证据：\n" + json.dumps(
             input_to_json(payload), ensure_ascii=False, indent=1)

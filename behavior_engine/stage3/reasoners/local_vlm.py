@@ -34,15 +34,15 @@ class LocalVLMReasoner(Reasoner):
         self.max_tokens = int(r.get("max_output_tokens", 1200))
         self.temperature = float(r.get("temperature", 0.0))
         self.available = False
-        self.reason = None
+        self.availability_reason = None
         if not self.enabled:
-            self.reason = "disabled"
+            self.availability_reason = "disabled"
             return
         if not is_local_url(self.api_base):
-            self.reason = f"non_local_api_base_rejected:{self.api_base}"
+            self.availability_reason = f"non_local_api_base_rejected:{self.api_base}"
             return
         if self.backend not in ("openai_compatible_local", "llama_cpp_server"):
-            self.reason = f"unsupported_local_vlm_backend:{self.backend}"
+            self.availability_reason = f"unsupported_local_vlm_backend:{self.backend}"
             return
         self.available = True
 
@@ -62,7 +62,7 @@ class LocalVLMReasoner(Reasoner):
 
     def reason(self, payload: ReasonerInput) -> ReasonerOutput:
         if not self.available:
-            raise RuntimeError(f"local VLM unavailable: {self.reason}")
+            raise RuntimeError(f"local VLM unavailable: {self.availability_reason}")
         payload.validate()
         images = self._image_refs(payload)
         if not images:

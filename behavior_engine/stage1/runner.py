@@ -17,6 +17,7 @@ from ..core.schemas import DataVersion, MacroExpression
 from ..core.schemas.common import utc_now
 from .audio import AudioPerceiver
 from .face import FacePerceiver
+from .face.openface_adapter import OpenFaceAdapter
 from .features import write_stage1_features
 from .hands import HandsPerceiver
 from .macro import MacroExpressionPerceiver
@@ -98,6 +99,8 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         shot_detector = ShotDetectorV2(cfg)
         tracker = PersonTracker(cfg)
         face_perceiver = FacePerceiver(cfg)
+        openface = OpenFaceAdapter(cfg)
+        openface.prepare(src, s1 / "openface")
         flow = LocalOpticalFlow(cfg, fps)
         pose = PosePerceiver(cfg)
         hands = HandsPerceiver(cfg)
@@ -119,6 +122,17 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         frame_idx = 0
         q_brightness: list[float] = []
         q_blur: list[float] = []
+        modality_errors: dict[str, dict[str, Any]] = {}
+
+        def record_modality_error(module: str, exc: Exception, frame_no: int | None = None):
+            e = modality_errors.setdefault(module, {"count": 0, "examples": []})
+            e["count"] += 1
+            if len(e["examples"]) < 5:
+                e["examples"].append({"frame_index": frame_no,
+                                      "error": f"{type(exc).__name__}: {str(exc)[:240]}"})
+            if e["count"] <= 2:
+                logger.warn("modality error isolated", module=module, frame_index=frame_no,
+                            error=f"{type(exc).__name__}: {str(exc)[:240]}")
         shots_cfg = cfg.get("shots") or cfg.get("video", {}).get("shots", {})
         min_shot_frames = int(shots_cfg.get("min_shot_frames", 6))
         shot_threshold = float(shots_cfg.get("threshold", 0.34))
@@ -147,8 +161,16 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
             if manual_shots is None and frame_idx == 0:
                 shot_detector.score(frame)
 
-            tracks = tracker.process_frame(frame, frame_idx, shot_id, pts)
-            faces, synthetic = face_perceiver.analyze(frame, frame_idx, pts, tracks, shot_id)
+            try:
+                tracks = tracker.process_frame(frame, frame_idx, shot_id, pts)
+            except Exception as exc:
+                record_modality_error("tracking", exc, frame_idx)
+                tracks = []
+            try:
+                faces, synthetic = face_perceiver.analyze(frame, frame_idx, pts, tracks, shot_id)
+            except Exception as exc:
+                record_modality_error("face", exc, frame_idx)
+                faces, synthetic = [], []
             if synthetic:
                 tracks = tracks + synthetic
             known_pids = {tr["person_id"] for tr in tracks}
@@ -162,9 +184,21 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                         "source": f"face_track:{face_perceiver.name}",
                     })
                     known_pids.add(fo.person_id)
-            flow_obs = flow.process(frame, frame_idx, pts, faces, shot_id)
-            pose_obs = pose.process(frame, frame_idx, pts, tracks, shot_id)
-            hand_obs = hands.process(frame, frame_idx, pts, tracks, faces, shot_id)
+            try:
+                flow_obs = flow.process(frame, frame_idx, pts, faces, shot_id)
+            except Exception as exc:
+                record_modality_error("optical_flow", exc, frame_idx)
+                flow_obs = []
+            try:
+                pose_obs = pose.process(frame, frame_idx, pts, tracks, shot_id)
+            except Exception as exc:
+                record_modality_error("pose", exc, frame_idx)
+                pose_obs = []
+            try:
+                hand_obs = hands.process(frame, frame_idx, pts, tracks, faces, shot_id)
+            except Exception as exc:
+                record_modality_error("hands", exc, frame_idx)
+                hand_obs = []
             pose_obs_list.extend(pose_obs)
             hand_obs_list.extend(hand_obs)
             macro_by_person: dict[str, MacroExpression] = {}
@@ -175,7 +209,11 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                         continue
                     key = fo.landmarks_ref.split("#", 1)[1] if fo.landmarks_ref and "#" in fo.landmarks_ref else f"{fo.person_id}__{frame_idx}"
                     lm = buffer.get(key)
-                    mo = macro.infer(frame, fo, lm)
+                    try:
+                        mo = macro.infer(frame, fo, lm)
+                    except Exception as exc:
+                        record_modality_error("macro_expression", exc, frame_idx)
+                        mo = None
                     if mo is not None:
                         macro_list.append(mo)
                         macro_by_person[fo.person_id] = mo
@@ -193,6 +231,12 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                     "bbox_x0": float(tr["bbox"][0]), "bbox_y0": float(tr["bbox"][1]),
                     "bbox_x1": float(tr["bbox"][2]), "bbox_y1": float(tr["bbox"][3]),
                 })
+            if openface.available and faces:
+                au_vals = openface.for_frame(frame_idx)
+                if au_vals:
+                    for fo in faces:
+                        fo.facs_au = dict(au_vals)
+                        fo.facs_au_backend = "openface"
             face_by_pid = {fo.person_id: fo for fo in faces}
             for fo in faces:
                 pid = fo.person_id
@@ -219,6 +263,8 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                 })
                 for bs_name, bs_val in (fo.blendshapes or {}).items():
                     row[f"raw_bs_{bs_name}"] = float(bs_val)
+                for au_name, au_val in (fo.facs_au or {}).items():
+                    row[f"raw_au_{au_name}"] = float(au_val)
             flow_by_pid = {fo.person_id: fo for fo in flow_obs}
             for fo in flow_obs:
                 row = _merge_row(rows_by_person, fo.person_id, frame_idx, pts, shot_id)
@@ -300,7 +346,12 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
         write_json(s1 / "shots.json", [s.to_dict() for s in shots])
 
         # Audio features are global; per-person speech remains explicitly unknown.
-        audio_res = audio.process(str(src), pts_list[:n], fps, shot_ids[:n], meta.has_audio)
+        try:
+            audio_res = audio.process(str(src), pts_list[:n], fps, shot_ids[:n], meta.has_audio)
+        except Exception as exc:
+            record_modality_error("audio", exc, None)
+            from .audio import AudioResult
+            audio_res = AudioResult([], [], {"available": False, "reason": f"audio_error:{type(exc).__name__}"})
         audio_by_frame = {}
         for i, f in enumerate(audio_res.features):
             audio_by_frame[i] = f
@@ -367,6 +418,7 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
                 "pose": pose.info(),
                 "hands": hands.info(),
                 "macro_expression": macro.info(),
+                "openface_facs_au": openface.info(),
                 "audio": {k: audio_res.metadata.get(k) for k in
                           ("available", "vad_backend_used", "active_frames", "transcript", "person_speech_assignment")},
             },
@@ -381,6 +433,8 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
             "preserve_original_video": True,
             "no_frame_interpolation": True,
             "video_quality_summary": meta.metadata.get("quality_summary"),
+            "modality_errors": modality_errors,
+            "error_isolation": "per-modality inference errors isolated and audited",
         })
         cache.complete(manifest, outputs)
         logger.info("stage1 completed", frames=n, rows=len(rows), elapsed=round(time.time() - t0, 3))

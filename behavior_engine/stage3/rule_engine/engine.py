@@ -205,6 +205,9 @@ class RuleEngineReasoner(Reasoner):
             metadata={"quality_formula": "0.55*mean_event_quality + 0.45*evidence_level_coverage",
                       "model_self_confidence_not_used": True}).validate()
 
+        detector_consistency = ("multi_channel_consistent" if cross_modal_support
+                                else ("single_channel" if non_global else "global_only"))
+        evidence_quality.metadata["detector_consistency"] = detector_consistency
         # Primary assessment decision.
         severe_artifact = ("low_quality" in artifact_reasons and not cross_modal_support)
         if severe_artifact:
@@ -241,6 +244,7 @@ class RuleEngineReasoner(Reasoner):
             metadata={"rule_engine": self.name, "cluster_id": cluster.cluster_id,
                       "macro_micro_mismatch": bool(cluster.mismatch_flag),
                       "modalities": sorted(support_modalities),
+                      "detector_consistency": detector_consistency,
                       "no_psychological_inference": True}).validate()
         review_status = ReviewStatus.RULE_REVIEWED.value
         return ReasonerOutput(

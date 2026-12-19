@@ -64,6 +64,11 @@ face:
   fallback_backend: opencv_haar
   model_path: models/face_landmarker.task
   min_detection_confidence: 0.35
+  # Optional OpenFace FACS AU channel (separate from MediaPipe blendshapes).
+  openface_enabled: false
+  openface_binary: ""
+  openface_csv: ""
+  openface_frame_offset: 0
   quality:
     min_face_px: 60.0
     max_abs_yaw: 35.0
@@ -152,6 +157,8 @@ model_manager:
   allow_cpu_fallback: true
   dtype_options: [fp16, int8, int4]
   adaptive_batch_size: true
+  initial_batch_size: 8
+  min_batch_size: 1
 
 review:
   auto_export: true
