@@ -1,0 +1,20 @@
+[project]
+name = "behavior-engine-v2"
+version = "2.0.0.dev0"
+description = "Offline, modular, evidence-driven multimodal human behavior analysis engine (V2.0)"
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "opencv-python>=4.8",
+]
+
+[project.optional-dependencies]
+features = ["pyarrow>=14", "networkx>=3"]
+perception = ["mediapipe>=0.10", "onnxruntime>=1.17", "ultralytics>=8"]
+audio = ["faster-whisper>=1", "soundfile>=0.12"]
+local-llm = ["llama-cpp-python>=0.2"]
+
+[tool.setuptools.packages.find]
+include = ["behavior_engine*"]

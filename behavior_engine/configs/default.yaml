@@ -1,0 +1,111 @@
+# Behavior Engine V2.0 default configuration (no cloud LLM required)
+pipeline:
+  resume: true
+  cache: true
+  output_root: outputs
+  log_level: INFO
+
+media:
+  # Always use real PTS seconds as the unified timeline; no frame/fps-only assumptions.
+  timebase: pts
+  preserve_original: true
+  vfr_policy: pts_passthrough
+
+tracking:
+  enabled: true
+  backend: yolo_bytetrack
+  cross_shot_identity: uncertain_keep_separate
+
+face:
+  enabled: true
+  backend: mediapipe
+  quality:
+    min_face_px: 60.0
+    max_abs_yaw: 35.0
+    min_laplacian_var: 35.0
+  blendshapes_are_facs: false
+
+optical_flow:
+  enabled: true
+  primary: dis
+  refinement: raft_small
+  regions: [brow_left, brow_right, glabella, eyelid_left, eyelid_right,
+            nose, cheek_left, cheek_right, mouth_corner_left, mouth_corner_right,
+            lips, chin]
+
+pose:
+  enabled: true
+  backend: rtmpose
+  fallback_backend: mediapipe_pose
+
+hands:
+  enabled: true
+  backend: mediapipe_hands
+  face_contact_distance_ratio: 0.35
+
+audio:
+  enabled: true
+  vad_backend: silero_vad
+  asr_backend: faster_whisper
+  speaker_diarization: true
+  acoustic_backend: opensmile_egemaps
+  f0_backend: parselmouth
+  person_speech_assignment: uncertain_unknown
+
+macro_expression:
+  enabled: true
+  backend: hsemotion_b2
+  role: window_context_only
+  model_path: ../Kahuang-V54/models/enet_b2_7.onnx
+
+reasoning:
+  rules_enabled: true
+  local_llm_enabled: false
+  local_vlm_enabled: false
+  codex_review_enabled: true
+  cloud_api_enabled: false
+  local_llm:
+    backend: llama_cpp
+    model_path: ""
+    quantization: q4_k_m
+    max_context_tokens: 8192
+  local_vlm:
+    backend: llama_cpp
+    model_path: ""
+    quantization: q4_k_m
+    max_frames_per_event: 8
+  codex_bridge:
+    queue_dir: review_queue
+    require_schema_validation: true
+
+model_manager:
+  device: cuda
+  vram_budget_gb: 8.0
+  serial_gpu: true
+  unload_after_stage: true
+  allow_cpu_fallback: true
+  dtype_options: [fp16, int8, int4]
+  adaptive_batch_size: true
+
+review:
+  auto_export: true
+  export_uncertain: true
+  export_conflicts: true
+
+report:
+  markdown: true
+  html: true
+  preserve_rejected_events: true
+
+stage1:
+  feature_format: parquet_preferred
+  explicit_missing: true
+  feature_tracks: [raw, detect, smooth]
+
+stage2:
+  clusters:
+    relation: proximity_plus_evidence_graph
+    preserve_atomic_boundaries: true
+  evidence:
+    l1_clip_sec: [5, 10]
+    l2_context_sec: [20, 60]
