@@ -12,6 +12,8 @@ def main(argv):
     p.add_argument("--windows",type=Path)
     p.add_argument("--roi",nargs=4,type=float,default=[.08,.1,.44,.85])
     p.add_argument("--until",default="face")
+    p.add_argument("--asr-python",default="~/luyin/.venv/bin/python")
+    p.add_argument("--asr-model",default="~/luyin/models/large-v3-turbo")
     args=p.parse_args(argv)
     import fcntl
     args.output.mkdir(exist_ok=True, parents=True)
@@ -33,4 +35,10 @@ def main(argv):
     from .peers import peers
     peers(store)
     if args.until=="peers": return 0
+    from .audio import audio
+    audio(store,args.asr_python,args.asr_model)
+    if args.until=="audio": return 0
+    from .features import features
+    features(store)
+    if args.until=="stage1": return 0
     return 0

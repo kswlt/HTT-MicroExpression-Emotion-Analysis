@@ -59,3 +59,31 @@ def test_rotation_compensation():
     m,n=registration(a,b)
     assert n>=15
     np.testing.assert_allclose(cv.transform(b[None],m)[0],a,atol=.001)
+
+
+def test_speech_on_global_track_is_not_identity():
+    from behavior_engine.v3.features import speaker_cues
+    rows=[dict(window=0,valid=True,voice=True,actions={"jaw":(i%2)*.2},rms_db=-20,
+               speaker="unknown",person_speech="unknown") for i in range(50)]
+    speaker_cues(rows,25)
+    assert all(r["person_speech"]=="unknown" for r in rows)
+    for i,r in enumerate(rows):
+        r["rms_db"]=-40+20*(i%2)
+    speaker_cues(rows,25)
+    assert rows[25]["person_speech"]=="possible_av_sync" and rows[25]["speaker"]=="unknown"
+
+
+def test_audio_boundary_and_subtitle_timestamp(tmp_path):
+    import wave
+    from types import SimpleNamespace
+    from behavior_engine.v3.audio import speech_frames,timestamp
+    p=tmp_path/"test.wav"
+    with wave.open(str(p),"wb") as w:
+        w.setparams((1,2,16000,0,"NONE",""))
+        w.writeframes(bytes(640*2*3))
+    s=SimpleNamespace(fps=25,pts=[0,.04,.08],windows=[[0,3]])
+    spans=[dict(start=.04,end=.08)]
+    rows=list(speech_frames(s,p,spans,spans))
+    assert [r["segment"] for r in rows]==[None,0,None]
+    assert [r["global_voice"] for r in rows]==[False,True,False]
+    assert timestamp(802.48)=="00:13:22,480"
