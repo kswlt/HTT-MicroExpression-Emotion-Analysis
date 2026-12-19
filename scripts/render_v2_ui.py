@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Render a 1920x1080 analysis-UI video from Behavior Engine V2 outputs.
 
-Usage:
-  python scripts/render_v2_ui.py --video-name "<stem>" [--start 0] [--end 30] --out path.mp4
-  python scripts/render_v2_ui.py --video-name "<stem>" --out path.mp4  # full length
+Visual style:
+  - light lavender background, white rounded sidebar with purple gradient header
+  - "微表情动作" 8 action coefficients + sparkline
+  - "情绪分布 HSE·B2" seven-class appearance bars (not emotion truth)
+  - main clean video area with time pill and subtitle-style current candidate strip
+  - bottom large pink candidate headline + concise fact lines + stacked eye/mouth crops
+All values come from the local V2 outputs; no dialogue is invented (ASR unavailable → 原话从略).
 """
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ import json
 import math
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -24,31 +29,40 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 W, H = 1920, 1080
-LEFT_W = 500
-VID_X, VID_Y, VID_W, VID_H = 520, 25, 1360, 765
-BOTTOM_Y = 795
+SIDEBAR = (12, 12, 492, 1068)  # x, y, w, h
+VID = (510, 12, 1392, 783)     # x, y, w, h (16:9)
+BOTTOM = (508, 804, 1400, 264)
 FPS_DEFAULT = 25.0
+
 FONT_REG = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
-COL_BG = (20, 18, 27)  # RGB
-COL_PANEL = (30, 26, 41)
-COL_INK = (238, 233, 248)
-COL_MUTED = (170, 158, 192)
-COL_ACCENT = (143, 124, 255)
-COL_PINK = (255, 122, 168)
-COL_WARN = (255, 184, 107)
-COL_OK = (101, 214, 166)
-COL_BAD = (255, 107, 138)
-COL_CYAN = (101, 214, 230)
+# RGB colors (converted to BGR when drawing with OpenCV)
+BG = (245, 242, 249)
+WHITE = (255, 255, 255)
+INK = (43, 35, 54)
+MUTED = (139, 130, 153)
+PURPLE = (105, 77, 183)
+PURPLE_LIGHT = (232, 225, 246)
+PURPLE_DARK = (73, 49, 136)
+PINK = (226, 55, 116)
+TRACK = (237, 232, 245)
+TRACK_PINK = (247, 233, 239)
 
-MACRO_LABELS = [("anger", "愤怒"), ("disgust", "厌恶"), ("fear", "恐惧"),
-                ("happiness", "喜悦"), ("neutral", "中性"), ("sadness", "悲伤"),
-                ("surprise", "惊讶")]
-ACTION_KEYS = ["browDown", "browUp", "smile", "press", "blink", "squint", "jaw"]
-ACTION_LABELS = [("browDown", "眉部下压"), ("browUp", "抬眉"), ("smile", "嘴角上扬"),
-                 ("press", "双唇压紧"), ("blink", "闭眼"), ("squint", "眼周收紧"),
-                 ("jaw", "下颌张开")]
+ACTION_ROWS = [
+    ("smile", "嘴角上提"),
+    ("press", "双唇压紧"),
+    ("blink", "眼睛闭合"),
+    ("squint", "眼周收紧"),
+    ("browDown", "眉间压"),
+    ("jaw", "下颌张开"),
+    ("asym", "嘴角左右差"),
+    ("browUp", "抬眉"),
+]
+MACRO_ROWS = [
+    ("neutral", "中性"), ("happiness", "喜悦"), ("surprise", "惊讶"),
+    ("sadness", "悲伤"), ("anger", "愤怒"), ("fear", "恐惧"), ("disgust", "厌恶"),
+]
 
 EVENT_TYPE_ZH = {
     "face_browDown": "眉部下压", "face_browUp": "抬眉", "face_smile": "嘴角上扬",
@@ -73,6 +87,7 @@ LABEL_ZH = {
     "probable_multi_channel_event": "多通道一致",
     "likely_artifact_low_quality": "低质量伪影候选",
 }
+MACRO_ZH = dict(MACRO_ROWS)
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -80,10 +95,6 @@ def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     if not Path(path).is_file():
         path = "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"
     return ImageFont.truetype(path, size=size)
-
-
-def _rgb(c: tuple[int, int, int]) -> tuple[int, int, int]:
-    return c
 
 
 def _bgr(c: tuple[int, int, int]) -> tuple[int, int, int]:
@@ -106,22 +117,22 @@ def _avg(row: dict[str, Any], keys: list[str]) -> float | None:
     return float(sum(vals) / len(vals)) if vals else None
 
 
-def _fmt_time(sec: float, with_ms: bool = False) -> str:
-    sec = max(0.0, float(sec))
-    m = int(sec // 60)
-    s = sec - m * 60
-    if with_ms:
-        return f"{int(sec // 3600):02d}:{m % 60:02d}:{s:05.2f}"
-    return f"{m:02d}:{s:05.2f}"
+def _fmt_clock(t: float) -> str:
+    t = max(0.0, float(t))
+    m = int(t // 60)
+    s = t - m * 60
+    return f"{m:02d}:{s:06.3f}"
+
+
+def _fmt_range(a: float, b: float) -> str:
+    return f"{int(a//60):02d}:{a%60:05.2f}–{int(b//60):02d}:{b%60:05.2f}"
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
     lines, cur = [], ""
     for ch in text:
         if ch == "\n":
-            lines.append(cur)
-            cur = ""
-            continue
+            lines.append(cur); cur = ""; continue
         if draw.textlength(cur + ch, font=font) <= max_w:
             cur += ch
         else:
@@ -133,110 +144,123 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, ma
     return lines or [""]
 
 
+def _rounded_mask(w: int, h: int, radius: int) -> np.ndarray:
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv.rectangle(mask, (radius, 0), (w - radius, h), 255, -1)
+    cv.rectangle(mask, (0, radius), (w, h - radius), 255, -1)
+    for cx, cy in ((radius, radius), (w - radius - 1, radius),
+                   (radius, h - radius - 1), (w - radius - 1, h - radius - 1)):
+        cv.circle(mask, (cx, cy), radius, 255, -1)
+    return mask
+
+
+def _draw_curve(canvas: np.ndarray, x: int, y: int, w: int, h: int,
+                series: list[tuple[np.ndarray, tuple[int, int, int]]], lo: float, hi: float,
+                bg: tuple[int, int, int] | None = None) -> None:
+    if bg is not None:
+        cv.rectangle(canvas, (x, y), (x + w, y + h), _bgr(bg), -1)
+    span = max(hi - lo, 1e-6)
+    for arr, color in series:
+        pts = []
+        n = len(arr)
+        for i, v in enumerate(arr):
+            if v is None or not np.isfinite(v):
+                if len(pts) > 1:
+                    cv.polylines(canvas, [np.array(pts, np.int32)], False, _bgr(color), 2, cv.LINE_AA)
+                pts = []
+                continue
+            xx = x + 2 + int(i / max(n - 1, 1) * (w - 4))
+            yy = y + h - 2 - int(np.clip((float(v) - lo) / span, 0, 1) * (h - 5))
+            pts.append((xx, yy))
+        if len(pts) > 1:
+            cv.polylines(canvas, [np.array(pts, np.int32)], False, _bgr(color), 2, cv.LINE_AA)
+
+
 def _make_base_canvas() -> np.ndarray:
-    im = Image.new("RGB", (W, H), COL_BG)
+    im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    # Left panel.
-    d.rounded_rectangle((0, 0, LEFT_W - 12, H - 1), radius=0, fill=COL_PANEL)
-    d.rectangle((LEFT_W - 12, 0, W, H), fill=COL_BG)
-    # Bottom panel.
-    d.rounded_rectangle((VID_X, BOTTOM_Y, W - 20, H - 8), radius=14, fill=COL_PANEL, outline=(54, 45, 77), width=1)
-    f_bold = _font(20, True)
-    f_small = _font(15)
-    f_tiny = _font(13)
-    # Static left labels.
-    y = 96
-    d.text((24, y), "宏表情外观 · HSEmotion B2", font=f_bold, fill=COL_INK)
-    d.text((24, y + 25), "窗口级七类外观参考，非微表情标签", font=f_tiny, fill=COL_MUTED)
-    macro_y = 152
-    for i, (key, label) in enumerate(MACRO_LABELS):
-        yy = macro_y + i * 31
-        d.text((24, yy), label, font=f_small, fill=COL_INK)
-    y = 386
-    d.text((24, y), "面部动作系数 ×100", font=f_bold, fill=COL_INK)
-    d.text((24, y + 25), "MediaPipe Blendshape 代理，不等价 FACS / 情绪概率", font=f_tiny, fill=COL_MUTED)
-    action_y = 442
-    for i, (key, label) in enumerate(ACTION_LABELS):
-        yy = action_y + i * 31
-        d.text((24, yy), label, font=f_small, fill=COL_INK)
-    # Crops labels.
-    d.text((24, 666), "眼周 / 口唇局部", font=f_bold, fill=COL_INK)
-    d.text((24, 838), "动作 / 声音趋势（近 10 秒）", font=f_bold, fill=COL_INK)
-    d.text((30, 864), "抬眉 / 嘴角", font=f_tiny, fill=COL_MUTED)
-    d.text((30, 965), "光流均值 / 音量", font=f_tiny, fill=COL_MUTED)
-    # Bottom panel static.
-    d.text((VID_X + 18, BOTTOM_Y + 10), "当前候选事件 / 证据", font=f_bold, fill=COL_INK)
-    d.text((VID_X + 940, BOTTOM_Y + 10), "OAO 证据特写（Onset / Apex / Offset）", font=f_tiny, fill=COL_MUTED)
-    d.text((VID_X + 18, H - 30), "算法候选与视觉代理，不构成情绪/心理结论；原声保留，未启用 ASR 转录，原话从略",
-           font=f_tiny, fill=COL_MUTED)
-    # Placeholder text when no active cluster.
-    ph_lines = [
-        "当前时间窗暂无候选事件簇",
-        "逐帧显示焦点人脸的动作系数、HSEmotion 外观参考、局部光流与音量趋势",
-        "事件标记见下方时间轴；点击报告 HTML 可查看 L0–L3 证据与人工标注",
-    ]
-    py = BOTTOM_Y + 52
-    for i, line in enumerate(ph_lines):
-        d.text((VID_X + 22, py + i * 34), line, font=_font(21 if i == 0 else 17, i == 0),
-               fill=COL_WARN if i == 0 else COL_MUTED)
-    arr = np.asarray(im)
-    return cv.cvtColor(arr, cv.COLOR_RGB2BGR)
+    sx, sy, sw, sh = SIDEBAR
+    # Main sidebar card.
+    d.rounded_rectangle((sx, sy, sx + sw, sy + sh), radius=22, fill=WHITE)
+    # Purple gradient header card.
+    hx, hy, hw, hh = sx + 14, sy + 14, sw - 28, 188
+    c0 = np.array([88, 61, 156], dtype=float)
+    c1 = np.array([139, 111, 214], dtype=float)
+    ys = np.linspace(0, 1, hh)[:, None, None]
+    xs = np.linspace(0, 1, hw)[None, :, None]
+    mix = np.clip(0.55 * xs + 0.45 * ys, 0, 1)
+    grad = (c0[None, None, :] * (1 - mix) + c1[None, None, :] * mix).astype(np.uint8)
+    grad_im = Image.fromarray(grad)
+    mask = Image.new("L", (hw, hh), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((0, 0, hw - 1, hh - 1), radius=18, fill=255)
+    im.paste(grad_im, (hx, hy), mask)
+    d = ImageDraw.Draw(im)
+    # Decorative subtle curves.
+    for k in range(4):
+        pts = []
+        for t in np.linspace(0, 1, 60):
+            xx = hx + int(hw * 0.52 + t * hw * 0.55)
+            yy = hy + int(20 + k * 28 + 18 * math.sin(t * math.pi * 2 + k))
+            pts.append((xx, yy))
+        d.line(pts, fill=(160, 137, 224), width=1)
+    # Header texts.
+    d.ellipse((hx + 22, hy + 22, hx + 31, hy + 31), fill=(255, 190, 220))
+    d.text((hx + 40, hy + 14), "情绪观感", font=_font(18), fill=(232, 223, 250))
+    d.text((hx + 22, hy + 48), "听原声", font=_font(58, True), fill=WHITE)
+    d.text((hx + 24, hy + 132), "原声保留 · 未启用 ASR 转录，原话从略", font=_font(16), fill=(226, 216, 248))
+    # Section 1 title + pill.
+    y = 232
+    d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=PINK)
+    d.text((sx + 40, y), "微表情动作", font=_font(24, True), fill=INK)
+    pill = "动作系数"
+    tw = d.textlength(pill, font=_font(15))
+    px = sx + sw - 24 - int(tw) - 24
+    d.rounded_rectangle((px, y + 1, px + int(tw) + 24, y + 28), radius=14, fill=(243, 238, 250))
+    d.text((px + 12, y + 4), pill, font=_font(15), fill=PURPLE)
+    # Action labels.
+    action_start = 280
+    for i, (key, label) in enumerate(ACTION_ROWS):
+        yy = action_start + i * 44
+        d.text((sx + 26, yy), label, font=_font(19), fill=INK)
+    # Section 2 title + pill.
+    y = 650
+    d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=PINK)
+    d.text((sx + 40, y), "情绪分布", font=_font(24, True), fill=INK)
+    pill2 = "HSE·B2"
+    tw2 = d.textlength(pill2, font=_font(15))
+    px2 = sx + sw - 24 - int(tw2) - 24
+    d.rounded_rectangle((px2, y + 1, px2 + int(tw2) + 24, y + 28), radius=14, fill=(247, 235, 241))
+    d.text((px2 + 12, y + 4), pill2, font=_font(15), fill=PINK)
+    macro_start = 698
+    for i, (key, label) in enumerate(MACRO_ROWS):
+        yy = macro_start + i * 42
+        d.text((sx + 26, yy), label, font=_font(19), fill=INK)
+    d.text((sx + 30, sy + sh - 32), "画面分类分数，不代表真实情绪；候选不构成心理结论",
+           font=_font(13), fill=MUTED)
+    # Bottom white card.
+    bx, by, bw, bh = BOTTOM
+    d.rounded_rectangle((bx, by, bx + bw, by + bh), radius=18, fill=WHITE)
+    # Static labels next to eye/mouth crops in bottom-right card.
+    d.text((1448 + 238, 812 + 16), "眼周 / 闭眼", font=_font(19), fill=MUTED)
+    d.text((1448 + 238, 812 + 132 + 16), "嘴角上提", font=_font(19), fill=MUTED)
+    # Base canvas as BGR.
+    return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
 
 
-def _render_event_card(cluster: dict[str, Any], assessment: dict[str, Any] | None,
-                       atomic: dict[str, dict[str, Any]], pack: dict[str, Any] | None) -> np.ndarray:
-    w, h = 900, 174
-    im = Image.new("RGB", (w, h), COL_PANEL)
+def _text_tile(text: str, size: int, bold: bool, fg: tuple[int, int, int],
+               bg: tuple[int, int, int], pad_x: int = 10, pad_y: int = 5) -> np.ndarray:
+    font = _font(size, bold)
+    tw = int(font.getlength(text)) + pad_x * 2
+    im = Image.new("RGB", (tw, size + pad_y * 2 + 4), bg)
     d = ImageDraw.Draw(im)
-    tr = cluster.get("time_range") or {}
-    ts0, ts1 = float(tr.get("start_sec", 0.0)), float(tr.get("end_sec", 0.0))
-    idx_list = cluster.get("atomic_event_ids") or []
-    evs = [atomic[i] for i in idx_list if i in atomic]
-    types = []
-    for e in evs:
-        zh = EVENT_TYPE_ZH.get(e.get("event_type"), e.get("event_type", "事件"))
-        if zh not in types:
-            types.append(zh)
-    status = (assessment or {}).get("status", "unassessed")
-    label = (assessment or {}).get("label", "")
-    label_zh = LABEL_ZH.get(label, label)
-    status_col = COL_OK if status in ("confirmed", "probable") else (COL_BAD if status in ("artifact", "rejected") else COL_WARN)
-    title = (f"{cluster.get('cluster_id')} · {_fmt_time(ts0)}–{_fmt_time(ts1)} · "
-             f"{STATUS_ZH.get(status, status)} / {label_zh} · 分数 {cluster.get('score')}")
-    d.text((16, 10), title, font=_font(20, True), fill=status_col)
-    persons = [p for p in (cluster.get("person_ids") or []) if p]
-    person_text = "、".join(p.replace("p_s000_", "") for p in persons) if persons else "全局音轨 / 未知人物"
-    mismatch = "是" if cluster.get("mismatch_flag") else "否"
-    macro = cluster.get("metadata", {}).get("macro_context_hsemotion") or {}
-    top_map = dict(MACRO_LABELS)
-    macro_text = "无"
-    if macro.get("top1"):
-        macro_text = f"{top_map.get(macro['top1'], macro['top1'])} {float(macro.get('top1_prob') or 0)*100:.1f}%"
-    lines = [
-        f"触发通道：{' / '.join(types[:8]) if types else '无'}",
-        f"HSEmotion 窗口基调：{macro_text}（仅外观参考） · 宏微反差：{mismatch} · 焦点人物：{person_text}",
-    ]
-    y = 42
-    for line in lines:
-        for sub in _wrap(d, line, _font(17), w - 32):
-            d.text((16, y), sub, font=_font(17), fill=COL_INK)
-            y += 25
-    if y < h - 22:
-        d.text((16, h - 24), "算法候选，不是情绪结论；需结合原声/语境人工复核", font=_font(14), fill=COL_MUTED)
+    d.text((pad_x, pad_y), text, font=font, fill=fg)
     return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
 
 
 def _load_macro_probs(row: dict[str, Any]) -> list[float] | None:
-    vals = []
-    any_ok = False
-    for key, _ in MACRO_LABELS:
-        v = _num(row.get(f"raw_macro_{key}_prob"))
-        if v is None:
-            vals.append(float("nan"))
-        else:
-            any_ok = True
-            vals.append(v)
-    return vals if any_ok else None
+    vals = [_num(row.get(f"raw_macro_{k}_prob")) for k, _ in MACRO_ROWS]
+    return vals if any(v is not None for v in vals) else None
 
 
 def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
@@ -254,13 +278,10 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
         pts = np.arange(n_frames, dtype=float) / fps
     focus_bbox = np.full((n_frames, 4), np.nan, dtype=float)
     focus_pid = [""] * n_frames
-    boxes: list[list[tuple[str, tuple[float, float, float, float], float | None]]] = [[] for _ in range(n_frames)]
-    actions = np.full((n_frames, len(ACTION_KEYS)), np.nan, dtype=float)
-    macro = np.full((n_frames, len(MACRO_LABELS)), np.nan, dtype=float)
-    quality = np.full(n_frames, np.nan, dtype=float)
+    actions = np.full((n_frames, len(ACTION_ROWS)), np.nan, dtype=float)
+    macro = np.full((n_frames, len(MACRO_ROWS)), np.nan, dtype=float)
     rms = np.full(n_frames, np.nan, dtype=float)
     flow = np.full(n_frames, np.nan, dtype=float)
-    speech = np.full(n_frames, -1, dtype=int)
     focus_score = np.zeros(n_frames, dtype=float)
     last_macro_pid: dict[str, list[float]] = {}
     last_macro_global: list[float] | None = None
@@ -285,8 +306,6 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
         box = None
         if all(_num(row.get(k)) is not None for k in ("bbox_x0", "bbox_y0", "bbox_x1", "bbox_y1")):
             box = (float(row["bbox_x0"]), float(row["bbox_y0"]), float(row["bbox_x1"]), float(row["bbox_y1"]))
-            if fv in (1, True, 1.0):
-                boxes[fi].append((pid, box, q))
         mp = _load_macro_probs(row)
         if mp is not None:
             last_macro_pid[pid] = mp
@@ -294,12 +313,6 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
         r = _num(row.get("raw_rms_db"))
         if r is not None:
             rms[fi] = r
-        fl = _num(row.get("raw_flow_motion_mean"))
-        sm = row.get("raw_speech_mask_global")
-        if sm in (1, True, 1.0):
-            speech[fi] = 1
-        elif sm in (0, False, 0.0):
-            speech[fi] = 0
         if not (fv in (1, True, 1.0)) or box is None:
             continue
         face_px = _num(row.get("raw_face_px")) or max(box[2] - box[0], box[3] - box[1], 1.0)
@@ -308,68 +321,126 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
             focus_score[fi] = score
             focus_bbox[fi] = box
             focus_pid[fi] = pid
-            quality[fi] = q if q is not None else np.nan
+            fl = _num(row.get("raw_flow_motion_mean"))
             if fl is not None:
                 flow[fi] = fl
-            actions[fi] = [
-                _avg(row, ["raw_bs_browDownLeft", "raw_bs_browDownRight"]) or np.nan,
-                _avg(row, ["raw_bs_browInnerUp", "raw_bs_browOuterUpLeft", "raw_bs_browOuterUpRight"]) or np.nan,
-                _avg(row, ["raw_bs_mouthSmileLeft", "raw_bs_mouthSmileRight"]) or np.nan,
-                _avg(row, ["raw_bs_mouthPressLeft", "raw_bs_mouthPressRight"]) or np.nan,
-                _avg(row, ["raw_bs_eyeBlinkLeft", "raw_bs_eyeBlinkRight"]) or np.nan,
-                _avg(row, ["raw_bs_eyeSquintLeft", "raw_bs_eyeSquintRight"]) or np.nan,
-                _num(row.get("raw_bs_jawOpen")) if _num(row.get("raw_bs_jawOpen")) is not None else np.nan,
-            ]
+            smile_l = _num(row.get("raw_bs_mouthSmileLeft"))
+            smile_r = _num(row.get("raw_bs_mouthSmileRight"))
+            asym = abs(smile_l - smile_r) if smile_l is not None and smile_r is not None else None
+            vals = {
+                "smile": _avg(row, ["raw_bs_mouthSmileLeft", "raw_bs_mouthSmileRight"]),
+                "press": _avg(row, ["raw_bs_mouthPressLeft", "raw_bs_mouthPressRight"]),
+                "blink": _avg(row, ["raw_bs_eyeBlinkLeft", "raw_bs_eyeBlinkRight"]),
+                "squint": _avg(row, ["raw_bs_eyeSquintLeft", "raw_bs_eyeSquintRight"]),
+                "browDown": _avg(row, ["raw_bs_browDownLeft", "raw_bs_browDownRight"]),
+                "jaw": _num(row.get("raw_bs_jawOpen")),
+                "asym": asym,
+                "browUp": _avg(row, ["raw_bs_browInnerUp", "raw_bs_browOuterUpLeft", "raw_bs_browOuterUpRight"]),
+            }
+            actions[fi] = [vals[k] if vals[k] is not None else np.nan for k, _ in ACTION_ROWS]
             pm = mp if mp is not None else last_macro_pid.get(pid, last_macro_global)
             if pm is not None:
-                macro[fi] = pm
-    # Pose observations sparse; keyed by (person_id, frame_index) so overlay matches focus track.
-    pose_by_pid: dict[str, dict[int, dict[str, Any]]] = {}
-    pose_path = s1 / "pose_observations.jsonl"
-    if pose_path.is_file():
-        with pose_path.open("r", encoding="utf-8-sig") as f:
-            for line in f:
-                if not line.strip():
-                    continue
-                try:
-                    po = json.loads(line)
-                except Exception:
-                    continue
-                pid = str(po.get("person_id", ""))
-                pose_by_pid.setdefault(pid, {})[int(po.get("frame_index", -1))] = po
-    return {
-        "meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox, "focus_pid": focus_pid,
-        "boxes": boxes, "actions": actions, "macro": macro, "quality": quality,
-        "rms": rms, "flow": flow, "speech": speech, "pose_by_pid": pose_by_pid,
-        "source": Path(meta.get("source_path", "")),
-    }
-
-
-def _draw_curve(canvas: np.ndarray, x: int, y: int, w: int, h: int, series: list[tuple[np.ndarray, tuple[int, int, int]]],
-                lo: float, hi: float) -> None:
-    cv.rectangle(canvas, (x, y), (x + w, y + h), (24, 20, 33), -1)
-    cv.rectangle(canvas, (x, y), (x + w, y + h), (58, 49, 82), 1)
-    span = max(hi - lo, 1e-6)
-    for arr, color in series:
-        pts = []
-        n = len(arr)
-        for i, v in enumerate(arr):
-            if v is None or not np.isfinite(v):
-                if len(pts) > 1:
-                    cv.polylines(canvas, [np.array(pts, np.int32)], False, color, 2, cv.LINE_AA)
-                pts = []
-                continue
-            xx = x + int(i / max(n - 1, 1) * (w - 4)) + 2
-            yy = y + h - 3 - int(np.clip((float(v) - lo) / span, 0, 1) * (h - 8))
-            pts.append((xx, yy))
-        if len(pts) > 1:
-            cv.polylines(canvas, [np.array(pts, np.int32)], False, color, 2, cv.LINE_AA)
+                macro[fi] = [v if v is not None else np.nan for v in pm]
+    return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
+            "focus_pid": focus_pid, "actions": actions, "macro": macro,
+            "rms": rms, "flow": flow, "source": Path(meta.get("source_path", ""))}
 
 
 def _fmt_pid(pid: str) -> str:
     if not pid:
-        return ""
-    return pid.replace("p_s000_", "").replace("p_s", "s")
+        return "-"
+    if "mp" in pid:
+        return "mp" + pid.split("mp")[-1]
+    return pid.replace("p_s000_", "")[-8:] or pid
+
+
+def _event_summary(cluster: dict[str, Any], assessment: dict[str, Any] | None,
+                   atomic: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    tr = cluster.get("time_range") or {}
+    ts0, ts1 = float(tr.get("start_sec", 0.0)), float(tr.get("end_sec", 0.0))
+    evs = [atomic[i] for i in cluster.get("atomic_event_ids", []) if i in atomic]
+    types = []
+    for e in evs:
+        zh = EVENT_TYPE_ZH.get(e.get("event_type"), str(e.get("event_type", "事件")))
+        if zh not in types:
+            types.append(zh)
+    status = (assessment or {}).get("status", "uncertain")
+    label = (assessment or {}).get("label", "")
+    macro = cluster.get("metadata", {}).get("macro_context_hsemotion") or {}
+    macro_txt = "无"
+    if macro.get("top1"):
+        macro_txt = f"{MACRO_ZH.get(macro['top1'], macro['top1'])} {float(macro.get('top1_prob') or 0)*100:.1f}%"
+    if cluster.get("mismatch_flag"):
+        headline = "宏表情与局部动作出现反差"
+    elif status == "probable":
+        headline = "多通道动作同步出现"
+    else:
+        headline = "局部动作候选事件"
+    body1 = f"触发：{' / '.join(types[:5]) if types else '—'}"
+    body2 = (f"规则：{STATUS_ZH.get(status, status)} / {LABEL_ZH.get(label, label)} · "
+             f"HSEmotion 基调：{macro_txt}（仅外观参考） · 反差：{'是' if cluster.get('mismatch_flag') else '否'}")
+    meta = f"{cluster.get('cluster_id')} · {_fmt_range(ts0, ts1)} · 分数 {cluster.get('score')}"
+    return {"headline": headline, "body1": body1, "body2": body2, "meta": meta,
+            "types": types, "status": status, "person_ids": cluster.get("person_ids") or []}
+
+
+def _render_bottom_text(summary: dict[str, Any] | None) -> np.ndarray:
+    """Render bottom-left text tile (900x220) on white background."""
+    w, h = 900, 220
+    im = Image.new("RGB", (w, h), WHITE)
+    d = ImageDraw.Draw(im)
+    if summary is None:
+        d.rounded_rectangle((0, 26, 5, 62), radius=2, fill=PINK)
+        d.text((18, 16), "当前区间暂无候选事件", font=_font(38, True), fill=INK)
+        lines = ["逐帧显示焦点人物动作系数、HSE 外观参考与眼嘴局部；",
+                 "候选事件与证据时间轴见 report.html。"]
+        for i, line in enumerate(lines):
+            d.text((18, 88 + i * 40), line, font=_font(22), fill=INK)
+        d.text((18, 184), "原声保留 · 未启用 ASR 转录，原话从略 · 算法候选不构成情绪结论",
+               font=_font(14), fill=MUTED)
+    else:
+        d.rounded_rectangle((0, 26, 5, 62), radius=2, fill=PINK)
+        d.text((18, 12), summary["headline"], font=_font(38, True), fill=PINK)
+        lines1 = _wrap(d, summary["body1"], _font(20), 870)[:1]
+        d.text((18, 76), lines1[0], font=_font(20), fill=INK)
+        lines2 = _wrap(d, summary["body2"], _font(17), 870)[:2]
+        for j, line in enumerate(lines2):
+            d.text((18, 110 + j * 26), line, font=_font(17), fill=INK)
+        d.text((18, 172), summary["meta"], font=_font(16), fill=PURPLE)
+        d.text((18, 198), "算法候选，不是情绪结论；需结合原声与人工复核", font=_font(14), fill=MUTED)
+    return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
+
+
+def _render_subtitle_tile(summary: dict[str, Any] | None, person_label: str) -> tuple[np.ndarray, np.ndarray]:
+    """Return (name_chip, subtitle_strip) BGR images with white text on purple/dark translucency."""
+    # name chip
+    nw, nh = 196, 36
+    im = Image.new("RGB", (nw, nh), (94, 69, 159))
+    d = ImageDraw.Draw(im)
+    txt = f"焦点 {person_label}"
+    d.text((14, 5), txt, font=_font(19, True), fill=WHITE)
+    chip = cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
+    # subtitle strip
+    if summary is None:
+        text = "逐帧特征显示 · 无候选事件"
+    else:
+        text = "算法候选：" + " / ".join(summary["types"][:4]) if summary["types"] else "算法候选"
+    tw = int(_font(19).getlength(text)) + 30
+    sw = max(240, min(760, tw))
+    im2 = Image.new("RGB", (sw, 38), (45, 39, 58))
+    d2 = ImageDraw.Draw(im2)
+    d2.text((14, 6), text, font=_font(19), fill=WHITE)
+    strip = cv.cvtColor(np.asarray(im2), cv.COLOR_RGB2BGR)
+    return chip, strip
+
+
+def _paste_alpha(canvas: np.ndarray, img_bgr: np.ndarray, x: int, y: int, alpha: float) -> None:
+    h, w = img_bgr.shape[:2]
+    if y + h > canvas.shape[0] or x + w > canvas.shape[1] or x < 0 or y < 0:
+        return
+    roi = canvas[y:y + h, x:x + w].astype(np.float32)
+    src = img_bgr.astype(np.float32)
+    canvas[y:y + h, x:x + w] = np.clip(roi * (1 - alpha) + src * alpha, 0, 255).astype(np.uint8)
 
 
 def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
@@ -381,7 +452,6 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
     clusters = timeline.get("event_clusters", [])
     atomic = {e["event_id"]: e for e in timeline.get("atomic_events", [])}
     assessments = {a["cluster_id"]: a for a in timeline.get("assessments", [])}
-    packs_by_cluster = {p.get("cluster_id"): p for p in timeline.get("evidence_packs", [])}
     vmeta = timeline.get("video_meta") or {}
     source = Path(vmeta.get("source_path", ""))
     if not source.is_file():
@@ -389,6 +459,7 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
     fps = float(vmeta.get("fps_nominal") or FPS_DEFAULT)
     src_w, src_h = int(vmeta.get("width") or 1280), int(vmeta.get("height") or 720)
     duration = float(vmeta.get("duration_sec") or 0.0)
+    # frame count from video meta or pts
     data = _load_compact_data(v2_root, int(vmeta.get("frame_count") or 0))
     pts = data["pts"]
     n_frames = len(pts)
@@ -396,219 +467,175 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
         end = duration if duration > 0 else float(pts[-1] if n_frames else 0.0)
     start_frame = max(0, int(round(start * fps)))
     end_frame = min(n_frames, int(round(end * fps))) if end is not None else n_frames
-    # active cluster per frame.
     active_idx = np.full(n_frames, -1, dtype=np.int16)
-    status_by_cluster = {}
     for ci, c in enumerate(clusters):
         tr = c.get("time_range") or {}
         s, e = float(tr.get("start_sec", 0.0)), float(tr.get("end_sec", 0.0))
         f0 = max(0, int(math.floor(s * fps)))
         f1 = min(n_frames, int(math.ceil((e + 0.1) * fps)) + 1)
-        # prefer higher score if overlapping.
         for fi in range(f0, max(f0, f1)):
             prev = active_idx[fi]
             if prev < 0 or (c.get("score") or 0) >= (clusters[prev].get("score") or 0):
                 active_idx[fi] = ci
-        status_by_cluster[c.get("cluster_id")] = (assessments.get(c.get("cluster_id")) or {}).get("status", "uncertain")
+    summaries: dict[int, dict[str, Any]] = {}
+    for ci, c in enumerate(clusters):
+        summaries[ci] = _event_summary(c, assessments.get(c.get("cluster_id")), atomic)
     base = _make_base_canvas()
-    card_cache: dict[int, np.ndarray] = {}
-    strip_cache: dict[int, np.ndarray | None] = {}
+    bottom_cache: dict[int | None, np.ndarray] = {}
+    sub_cache: dict[int | None, tuple[np.ndarray, np.ndarray]] = {}
+    pill_prefix = _text_tile("原声", 20, True, WHITE, (38, 32, 47), pad_x=0, pad_y=0)
+    watermark_tile = _text_tile("行为分析 V2.0 | 候选非结论", 14, False, (240, 236, 248),
+                                (32, 28, 43), pad_x=10, pad_y=6)
+    vid_mask = _rounded_mask(VID[2], VID[3], 18)
 
-    def get_strip(ci: int) -> np.ndarray | None:
-        if ci in strip_cache:
-            return strip_cache[ci]
-        c = clusters[ci]
-        pack = packs_by_cluster.get(c.get("cluster_id")) or {}
-        img = None
-        for ref in pack.get("l0_micro", []) or []:
-            if ref.get("kind") == "image" and "oao_strip" in str(ref.get("ref_id", "")):
-                p = v2_root / ref["uri"]
-                if p.is_file():
-                    im = cv.imread(str(p))
-                    if im is not None:
-                        img = cv.resize(im, (400, 148), interpolation=cv.INTER_AREA)
-                break
-        strip_cache[ci] = img
-        return img
+    def get_bottom(ci: int | None) -> np.ndarray:
+        if ci not in bottom_cache:
+            bottom_cache[ci] = _render_bottom_text(summaries.get(ci) if ci is not None and ci >= 0 else None)
+        return bottom_cache[ci]
 
-    def get_card(ci: int) -> np.ndarray:
-        if ci not in card_cache:
-            c = clusters[ci]
-            card_cache[ci] = _render_event_card(c, assessments.get(c.get("cluster_id")),
-                                                atomic, packs_by_cluster.get(c.get("cluster_id")))
-        return card_cache[ci]
+    def get_sub(ci: int | None, person_label: str) -> tuple[np.ndarray, np.ndarray]:
+        key = ci if ci is not None and ci >= 0 else -1
+        if key not in sub_cache:
+            sub_cache[key] = _render_subtitle_tile(summaries.get(ci) if ci is not None and ci >= 0 else None,
+                                                   person_label)
+        return sub_cache[key]
 
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    # encode audio from original; trim with -ss/-t for subclips.
     cmd = ["ffmpeg", "-loglevel", "error", "-y",
            "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", f"{fps:.6f}", "-i", "-"]
     if abs(start) > 1e-6 or end < duration - 1e-3:
         cmd += ["-ss", f"{start:.4f}", "-t", f"{end - start:.4f}"]
     cmd += ["-i", str(source), "-map", "0:v:0", "-map", "1:a:0?",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     cap = cv.VideoCapture(str(source))
     cap.set(cv.CAP_PROP_POS_FRAMES, start_frame)
-    last_pose_obs: dict[str, tuple[int, dict[str, Any]]] = {}
-    t0 = None
-    import time as _time
-    t0 = _time.time()
+    t0 = time.time()
+    vx, vy, vw, vh = VID
+    sx_m, sy_m = vw / max(src_w, 1), vh / max(src_h, 1)
     for fi in range(start_frame, end_frame):
         ok, frame = cap.read()
         if not ok:
             break
         canvas = base.copy()
         t = float(pts[fi]) if fi < len(pts) else fi / fps
-        # main video
-        vid = cv.resize(frame, (VID_W, VID_H), interpolation=cv.INTER_LINEAR)
-        sx, sy = VID_W / max(src_w, 1), VID_H / max(src_h, 1)
-        # face boxes
         focus_pid = data["focus_pid"][fi] if fi < len(data["focus_pid"]) else ""
-        if focus_pid:
-            pmap = data["pose_by_pid"].get(focus_pid)
-            if pmap and fi in pmap:
-                last_pose_obs[focus_pid] = (fi, pmap[fi])
-            entry = last_pose_obs.get(focus_pid)
-            if entry is not None and 0 <= fi - entry[0] <= 6:
-                kps = entry[1].get("keypoints") or {}
-                def kp(name: str):
-                    v = kps.get(name)
-                    return (int(VID_X + float(v[0]) * sx), int(VID_Y + float(v[1]) * sy)) if v else None
-                for a, b in [("left_shoulder", "right_shoulder"), ("left_shoulder", "left_elbow"),
-                             ("left_elbow", "left_wrist"), ("right_shoulder", "right_elbow"),
-                             ("right_elbow", "right_wrist"), ("left_shoulder", "left_hip"),
-                             ("right_shoulder", "right_hip"), ("left_hip", "right_hip"),
-                             ("nose", "left_shoulder"), ("nose", "right_shoulder")]:
-                    pa, pb = kp(a), kp(b)
-                    if pa and pb:
-                        cv.line(vid, pa, pb, (230, 214, 101), 2, cv.LINE_AA)
-        for pid, box, q in data["boxes"][fi]:
-            x0 = int(max(0, min(VID_W - 1, box[0] * sx)))
-            y0 = int(max(0, min(VID_H - 1, box[1] * sy)))
-            x1 = int(max(0, min(VID_W - 1, box[2] * sx)))
-            y1 = int(max(0, min(VID_H - 1, box[3] * sy)))
-            if x1 <= x0 or y1 <= y0:
+        # ---- video region ----
+        vid = cv.resize(frame, (vw, vh), interpolation=cv.INTER_LINEAR)
+        # paste video into main area with rounded mask (only corners masked via precomputed mask, simple crop)
+        roi = canvas[vy:vy + vh, vx:vx + vw]
+        roi[:] = vid
+        # time pill top-left inside video
+        pv = np.zeros((36, 210, 3), dtype=np.uint8)
+        pv[:] = (38, 32, 47)
+        ph, pw = pill_prefix.shape[:2]
+        pv[2:2 + ph, 10:10 + pw] = pill_prefix
+        cv.putText(pv, _fmt_clock(t), (18 + pw, 26), cv.FONT_HERSHEY_SIMPLEX, 0.68,
+                   (245, 242, 249), 2, cv.LINE_AA)
+        _paste_alpha(canvas, pv, vx + 18, vy + 18, 0.76)
+        # top-right subtle watermark (PIL-rendered Chinese, cached)
+        _paste_alpha(canvas, watermark_tile, vx + vw - watermark_tile.shape[1] - 18, vy + 18, 0.62)
+        # subtitle chip + strip
+        ci = int(active_idx[fi]) if fi < len(active_idx) else -1
+        label_pid = _fmt_pid(focus_pid) if focus_pid else "无"
+        chip, strip = get_sub(ci if ci >= 0 else None, label_pid)
+        sub_x = vx + 78
+        sub_y = vy + vh - 58
+        _paste_alpha(canvas, chip, sub_x, sub_y, 0.86)
+        _paste_alpha(canvas, strip, sub_x + chip.shape[1] + 8, sub_y + 1, 0.82)
+        # ---- action rows ----
+        ax = 12 + 26
+        action_start = 280
+        act = data["actions"][fi] if fi < len(data["actions"]) else np.full(len(ACTION_ROWS), np.nan)
+        for i, (key, label) in enumerate(ACTION_ROWS):
+            yy = action_start + i * 44
+            val = float(act[i]) if i < len(act) and np.isfinite(act[i]) else 0.0
+            if key == "browUp":
+                # sparkline row instead of long bar (reference last row)
+                win = min(150, fi - max(0, fi - 150) + 1)
+                lo = max(0, fi - 149)
+                arr = data["actions"][lo:fi + 1, i]
+                _draw_curve(canvas, 174, yy + 2, 184, 20, [(arr, PURPLE)], 0.0, 1.0)
+                cv.putText(canvas, f"{val:4.2f}", (394, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
+                           0.72, _bgr(INK), 2, cv.LINE_AA)
                 continue
-            is_focus = pid == focus_pid
-            col = _bgr(COL_ACCENT) if is_focus else (190, 180, 205)
-            cv.rectangle(vid, (x0, y0), (x1, y1), col, 3 if is_focus else 1, cv.LINE_AA)
-            label = f"T{_fmt_pid(pid).split('mp')[-1]}" if "mp" in pid else _fmt_pid(pid)[-5:]
-            cv.putText(vid, label, (x0, max(14, y0 - 5)), cv.FONT_HERSHEY_SIMPLEX,
-                       0.48, col, 1, cv.LINE_AA)
-        canvas[VID_Y:VID_Y + VID_H, VID_X:VID_X + VID_W] = vid
-        # focus crops
+            bx, bw, bh = 154, 212, 8
+            by = yy + 8
+            cv.rectangle(canvas, (bx, by), (bx + bw, by + bh), _bgr(TRACK), -1)
+            fill = int(np.clip(val, 0, 1) * bw)
+            if fill > 0:
+                cv.rectangle(canvas, (bx, by), (bx + fill, by + bh), _bgr(PURPLE), -1)
+            cv.putText(canvas, f"{val:4.2f}", (394, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
+                       0.72, _bgr(INK), 2, cv.LINE_AA)
+        # ---- macro rows ----
+        macro_start = 698
+        mv = data["macro"][fi] if fi < len(data["macro"]) else np.full(len(MACRO_ROWS), np.nan)
+        for i, (key, label) in enumerate(MACRO_ROWS):
+            yy = macro_start + i * 42
+            val = float(mv[i]) if i < len(mv) and np.isfinite(mv[i]) else 0.0
+            bx, bw, bh = 124, 232, 8
+            by = yy + 8
+            cv.rectangle(canvas, (bx, by), (bx + bw, by + bh), _bgr(TRACK_PINK), -1)
+            fill = int(np.clip(val, 0, 1) * bw)
+            if fill > 0:
+                cv.rectangle(canvas, (bx, by), (bx + fill, by + bh), _bgr(PINK), -1)
+            cv.putText(canvas, f"{val*100:4.1f}%", (378, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
+                       0.70, _bgr(INK), 2, cv.LINE_AA)
+        # ---- bottom text ----
+        bottom = get_bottom(ci if ci >= 0 else None)
+        bx0, by0 = BOTTOM[0], BOTTOM[1]
+        canvas[by0 + 18:by0 + 18 + bottom.shape[0], bx0 + 12:bx0 + 12 + bottom.shape[1]] = bottom
+        # ---- right eye / mouth crops ----
         fbox = data["focus_bbox"][fi] if fi < len(data["focus_bbox"]) else None
-        if fbox is not None and np.isfinite(fbox).all() and fi < len(data["focus_bbox"]):
-            bx0, by0, bx1, by1 = [int(v) for v in fbox]
-            bw, bh = bx1 - bx0, by1 - by0
-            if bw > 8 and bh > 8:
-                def crop_region(xa, ya, xb, yb, dst_x, dst_y, dw, dh):
+        eye_crop = mouth_crop = None
+        if fbox is not None and np.isfinite(fbox).all():
+            bx_a, by_a, bx_b, by_b = [int(v) for v in fbox]
+            bw_f, bh_f = bx_b - bx_a, by_b - by_a
+            if bw_f > 8 and bh_f > 8:
+                def crop_region(xa, ya, xb, yb, dw, dh):
                     xa, ya = max(0, xa), max(0, ya)
                     xb, yb = min(frame.shape[1], xb), min(frame.shape[0], yb)
                     if xb <= xa or yb <= ya:
-                        return
-                    cr = cv.resize(frame[ya:yb, xa:xb], (dw, dh), interpolation=cv.INTER_CUBIC)
-                    canvas[dst_y:dst_y + dh, dst_x:dst_x + dw] = cr
-                # eye region
-                crop_region(bx0 + int(bw * 0.14), by0 + int(bh * 0.22), bx0 + int(bw * 0.86), by0 + int(bh * 0.53),
-                            24, 696, 216, 132)
-                cv.rectangle(canvas, (24, 696), (240, 828), _bgr(COL_ACCENT), 2)
-                # mouth region
-                crop_region(bx0 + int(bw * 0.22), by0 + int(bh * 0.58), bx0 + int(bw * 0.80), by0 + int(bh * 0.96),
-                            260, 696, 216, 132)
-                cv.rectangle(canvas, (260, 696), (476, 828), _bgr(COL_ACCENT), 2)
-        # macro bars
-        macro_row_y = 152
-        macro_vals = data["macro"][fi] if fi < len(data["macro"]) else np.full(7, np.nan)
-        for i, (_, label) in enumerate(MACRO_LABELS):
-            yy = macro_row_y + i * 31
-            bar_x, bar_w = 96, 260
-            cv.rectangle(canvas, (bar_x, yy + 4), (bar_x + bar_w, yy + 20), (48, 40, 66), -1)
-            v = float(macro_vals[i]) if i < len(macro_vals) and np.isfinite(macro_vals[i]) else 0.0
-            fill = int(np.clip(v, 0, 1) * bar_w)
-            if fill > 0:
-                cv.rectangle(canvas, (bar_x, yy + 4), (bar_x + fill, yy + 20), _bgr(COL_PINK), -1)
-            txt = f"{v*100:4.1f}%" if np.isfinite(macro_vals[i]) else "  --"
-            cv.putText(canvas, txt, (bar_x + bar_w + 10, yy + 18), cv.FONT_HERSHEY_SIMPLEX,
-                       0.52, _bgr(COL_INK), 1, cv.LINE_AA)
-        # action bars
-        action_row_y = 442
-        act_vals = data["actions"][fi] if fi < len(data["actions"]) else np.full(7, np.nan)
-        for i, (_, label) in enumerate(ACTION_LABELS):
-            yy = action_row_y + i * 31
-            bar_x, bar_w = 120, 236
-            cv.rectangle(canvas, (bar_x, yy + 4), (bar_x + bar_w, yy + 20), (48, 40, 66), -1)
-            v = float(act_vals[i]) if i < len(act_vals) and np.isfinite(act_vals[i]) else 0.0
-            fill = int(np.clip(v, 0, 1) * bar_w)
-            if fill > 0:
-                cv.rectangle(canvas, (bar_x, yy + 4), (bar_x + fill, yy + 20), _bgr(COL_ACCENT), -1)
-            txt = f"{v*100:3.0f}" if np.isfinite(act_vals[i]) else " --"
-            cv.putText(canvas, txt, (bar_x + bar_w + 10, yy + 18), cv.FONT_HERSHEY_SIMPLEX,
-                       0.52, _bgr(COL_INK), 1, cv.LINE_AA)
-        # curves last 10s window
-        win = int(round(10 * fps))
-        lo = max(0, fi - win + 1)
-        xs = slice(lo, fi + 1)
-        _draw_curve(canvas, 24, 884, 452, 70,
-                    [(data["actions"][xs, 1], _bgr(COL_ACCENT)), (data["actions"][xs, 2], _bgr(COL_PINK))],
-                    0.0, 1.0)
-        flow_arr = data["flow"][xs]
-        rms_arr = data["rms"][xs]
-        flow_norm = np.clip(np.nan_to_num(flow_arr, nan=0.0) / 2.0, 0, 1)
-        rms_norm = np.clip((np.nan_to_num(rms_arr, nan=-60.0) + 50.0) / 45.0, 0, 1)
-        _draw_curve(canvas, 24, 985, 452, 68,
-                    [(flow_norm, _bgr(COL_CYAN)), (rms_norm, _bgr(COL_WARN))], 0.0, 1.0)
-        # time and focus info
-        cv.putText(canvas, _fmt_time(t, with_ms=True), (24, 50), cv.FONT_HERSHEY_SIMPLEX,
-                   0.95, _bgr(COL_INK), 2, cv.LINE_AA)
-        info = f"FRAME {fi:05d} / {fps:.0f}fps / focus {_fmt_pid(focus_pid) or '-'}"
-        cv.putText(canvas, info, (24, 78), cv.FONT_HERSHEY_SIMPLEX, 0.48, _bgr(COL_MUTED), 1, cv.LINE_AA)
-        # active event card/strip
-        ci = int(active_idx[fi]) if fi < len(active_idx) else -1
-        if ci >= 0:
-            card = get_card(ci)
-            canvas[BOTTOM_Y + 32:BOTTOM_Y + 32 + card.shape[0], VID_X + 10:VID_X + 10 + card.shape[1]] = card
-            strip = get_strip(ci)
-            if strip is not None:
-                sy0, sx0 = BOTTOM_Y + 38, VID_X + 940
-                canvas[sy0:sy0 + strip.shape[0], sx0:sx0 + strip.shape[1]] = strip
-        # timeline bar
-        tl_y = 1012
-        tx0, tx1 = VID_X + 20, W - 40
-        cv.rectangle(canvas, (tx0, tl_y - 4), (tx1, tl_y + 6), (48, 40, 66), -1)
-        dur = max(duration, 1e-6)
-        for ci2, c in enumerate(clusters):
-            tr = c.get("time_range") or {}
-            s, e = float(tr.get("start_sec", 0.0)), float(tr.get("end_sec", 0.0))
-            x0 = tx0 + int(s / dur * (tx1 - tx0))
-            x1 = tx0 + int(max(e, s + 0.05) / dur * (tx1 - tx0))
-            st = status_by_cluster.get(c.get("cluster_id"))
-            col = COL_OK if st in ("confirmed", "probable") else (COL_BAD if st in ("artifact", "rejected") else COL_WARN)
-            thick = 8 if ci == ci2 else 5
-            cv.rectangle(canvas, (x0, tl_y - thick // 2), (max(x0 + 2, x1), tl_y + thick // 2), _bgr(col), -1)
-        px = tx0 + int(np.clip(t / dur, 0, 1) * (tx1 - tx0))
-        cv.line(canvas, (px, tl_y - 12), (px, tl_y + 12), (240, 240, 250), 2, cv.LINE_AA)
-        for minute in range(0, int(dur // 60) + 1, 2):
-            mx = tx0 + int(minute * 60 / dur * (tx1 - tx0))
-            cv.putText(canvas, f"{minute:02d}:00", (mx + 2, tl_y + 28), cv.FONT_HERSHEY_SIMPLEX,
-                       0.38, _bgr(COL_MUTED), 1, cv.LINE_AA)
+                        return None
+                    return cv.resize(frame[ya:yb, xa:xb], (dw, dh), interpolation=cv.INTER_CUBIC)
+                eye_crop = crop_region(bx_a + int(bw_f * 0.12), by_a + int(bh_f * 0.20),
+                                       bx_a + int(bw_f * 0.88), by_a + int(bh_f * 0.50), 222, 112)
+                mouth_crop = crop_region(bx_a + int(bw_f * 0.22), by_a + int(bh_f * 0.60),
+                                         bx_a + int(bw_f * 0.80), by_a + int(bh_f * 0.96), 222, 112)
+        cx0, cy0 = 1448, 812
+        if eye_crop is not None:
+            canvas[cy0:cy0 + 112, cx0:cx0 + 222] = eye_crop
+            cv.rectangle(canvas, (cx0, cy0), (cx0 + 222, cy0 + 112), _bgr((226, 219, 240)), 1)
+        if mouth_crop is not None:
+            canvas[cy0 + 132:cy0 + 132 + 112, cx0:cx0 + 222] = mouth_crop
+            cv.rectangle(canvas, (cx0, cy0 + 132), (cx0 + 222, cy0 + 132 + 112), _bgr((226, 219, 240)), 1)
+        # labels & values to right of crops
+        blink = float(act[2]) if np.isfinite(act[2]) else 0.0
+        smile = float(act[0]) if np.isfinite(act[0]) else 0.0
+        cv.putText(canvas, f"{blink:4.2f}", (cx0 + 398, cy0 + 34), cv.FONT_HERSHEY_SIMPLEX,
+                   0.78, _bgr(INK), 2, cv.LINE_AA)
+        _draw_curve(canvas, cx0 + 238, cy0 + 64, 214, 26,
+                    [(data["actions"][max(0, fi - 149):fi + 1, 2], PURPLE)], 0.0, 1.0)
+        cv.putText(canvas, f"{smile:4.2f}", (cx0 + 398, cy0 + 166), cv.FONT_HERSHEY_SIMPLEX,
+                   0.78, _bgr(INK), 2, cv.LINE_AA)
+        _draw_curve(canvas, cx0 + 238, cy0 + 196, 214, 26,
+                    [(data["actions"][max(0, fi - 149):fi + 1, 0], PINK)], 0.0, 1.0)
         proc.stdin.write(canvas.tobytes())
         if progress_every and fi >= start_frame and (fi - start_frame) % progress_every == 0 and fi > start_frame:
-            el = _time.time() - t0
-            print(f"[render] frame {fi}/{end_frame} ({fi-start_frame} done, {el:.1f}s)", flush=True)
+            print(f"[render] frame {fi}/{end_frame} ({fi-start_frame} done, {time.time()-t0:.1f}s)", flush=True)
     cap.release()
     proc.stdin.close()
     rc = proc.wait()
     if rc != 0:
         raise RuntimeError(f"ffmpeg failed rc={rc}")
-    print(f"[render] wrote {out} in {_time.time() - t0:.1f}s", flush=True)
+    print(f"[render] wrote {out} in {time.time() - t0:.1f}s", flush=True)
     return out
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Render V2 analysis UI video")
+    ap = argparse.ArgumentParser(description="Render V2 analysis UI video (light lavender reference style)")
     ap.add_argument("--video-name", required=True, help="outputs/<video_name>/v2 stem")
     ap.add_argument("--output-root", default="outputs")
     ap.add_argument("--out", required=True)
