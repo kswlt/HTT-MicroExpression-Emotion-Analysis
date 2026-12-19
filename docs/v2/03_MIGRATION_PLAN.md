@@ -145,7 +145,7 @@
 
 **未随仓库提供（需本地配置模型路径/权重）**：MediaPipe、YOLO/ByteTrack、RAFT-Small、RTMPose、Silero VAD、faster-whisper、pyannote/TalkNet、openSMILE/Parselmouth、本地 LLM/VLM 权重。所有缺失项均通过配置开关控制并写入 manifest 审计，不影响协议、回退路径、规则推理和基础报告。
 
-**补充已接入的可选/增强项**：Stage1 全局视频质量摘要与逐模态推理错误隔离；Pose 可观察特征（肩抬、头转、手臂展开/收拢、手到躯干距离、折臂提示）；OpenFace FACS AU 独立通道（CSV/本地二进制，与 MediaPipe blendshape 分离）；光流 TV-L1 选项与 RAFT-Small 本地权重 `refine_bgr` 候选复核（Stage2 证据光流热力图优先 RAFT，回退 DIS）；音频 Parselmouth F0、Silero VAD（本地模型）、openSMILE eGeMAPS 摘要、pyannote 本地 diarization（person 级映射保持 unknown）；Rolling Baseline 持久化摘要；`ModelManager.run_batched` 自适应批大小/OOM 降级/CPU 回退；本地 LLM/VLM localhost HTTP 适配测试；negative-window 抽样与 `scripts/run_ablation.py` 消融执行器。
+**补充已接入的可选/增强项**：Stage1 全局视频质量摘要与逐模态推理错误隔离；Pose 可观察特征（肩抬、头转、手臂展开/收拢、手到躯干距离、折臂提示）；OpenFace FACS AU 独立通道（CSV/本地二进制，与 MediaPipe blendshape 分离）；光流 TV-L1 选项与 RAFT-Small 本地权重 `refine_bgr` 候选复核（Stage2 证据光流热力图优先 RAFT，回退 DIS）；音频 Parselmouth F0、Silero VAD（本地模型）、openSMILE eGeMAPS 摘要、pyannote 本地 diarization（person 级映射保持 unknown）、保守的嘴部动作-语音活动相关性 person_speech_mask 启发式（不可靠时保持 unknown）；Rolling Baseline 持久化摘要与按特征家族质量过滤；`ModelManager.run_batched` 自适应批大小/OOM 降级/CPU 回退；本地 LLM/VLM localhost HTTP 适配测试；negative-window 抽样与 `scripts/run_ablation.py` 消融执行器。
 
 ## 5. 当前过渡期运行方式
 

@@ -16,6 +16,7 @@ from ..core.logging import StageLogger
 from ..core.schemas import DataVersion, MacroExpression
 from ..core.schemas.common import utc_now
 from .audio import AudioPerceiver
+from .audio.active_speaker import ActiveSpeakerMatcher
 from .face import FacePerceiver
 from .face.openface_adapter import OpenFaceAdapter
 from .features import write_stage1_features
@@ -50,6 +51,7 @@ def _default_row(frame_idx: int, pts_sec: float, person_id: str, shot_id: int) -
         "raw_pose_left_elbow": None, "raw_pose_right_elbow": None,
         "raw_hand_count": 0, "raw_hand_touching_face": 0, "raw_hand_motion_speed_max": None,
         "raw_speech_mask_global": None, "raw_person_speech_mask": None,
+        "raw_person_speech_confidence": None,
         "raw_rms_db": None, "raw_f0_hz": None, "raw_speech_prob": None,
         "macro_top1": None,
     }
@@ -368,6 +370,24 @@ def run_stage1(video_path: str | Path, cfg: dict[str, Any] | None = None, *,
             row["raw_person_speech_mask"] = None
             if row.get("macro_top1") is None:
                 row["macro_top1"] = None
+        # Conservative person-level active-speaker assignment (unknown when unreliable).
+        if audio_res.features:
+            speech_mask_global = np.array(
+                [bool(f.get("speech_mask_global")) if f.get("speech_mask_global") is not None else False
+                 for f in audio_res.features], dtype=bool)
+        else:
+            speech_mask_global = None
+        active = ActiveSpeakerMatcher(cfg).assign(rows, speech_mask_global, fps)
+        audio_res.metadata["active_speaker"] = active
+        for pid, assign in active.get("assignments", {}).items():
+            conf = active.get("confidence", {}).get(pid)
+            for row in rows:
+                if str(row.get("person_id")) != str(pid):
+                    continue
+                fi = int(row.get("frame_index", 0))
+                if 0 <= fi < len(assign) and assign[fi] is not None:
+                    row["raw_person_speech_mask"] = bool(assign[fi])
+                    row["raw_person_speech_confidence"] = conf
         write_json(s1 / "audio_summary.json", audio_res.metadata)
         write_jsonl(s1 / "audio_features.jsonl", audio_res.features)
         write_jsonl(s1 / "transcript.jsonl", [t.to_dict() for t in audio_res.transcript])

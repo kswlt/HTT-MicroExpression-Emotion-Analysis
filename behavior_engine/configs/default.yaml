@@ -108,6 +108,12 @@ audio:
   acoustic_backend: opensmile_egemaps
   f0_backend: parselmouth
   person_speech_assignment: uncertain_unknown
+  active_speaker:
+    enabled: true
+    min_corr: 0.25
+    min_frames: 15
+    min_speech_frames: 5
+    multi_person_min_margin: 0.12
 
 macro_expression:
   enabled: true

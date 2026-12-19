@@ -186,11 +186,29 @@ def build_multilevel_baselines(rows: list[dict[str, Any]], cfg: dict[str, Any]) 
         pr = [r for r in rows if str(r.get("person_id")) == pid]
         out["person_baseline"][pid] = _group_stats(pr, raw_keys, min_samples, quality_min)
         out["rolling_baseline"][pid] = rolling_baseline_summary(pr, raw_keys, rolling_sec)
-        speech_scope = "person" if any(r.get("raw_person_speech_mask") is not None for r in pr) else "global_audio_proxy"
-        speech_rows = [r for r in pr if r.get("raw_person_speech_mask") is True or
-                       (r.get("raw_person_speech_mask") is None and r.get("raw_speech_mask_global") == 1)]
-        nonspeech_rows = [r for r in pr if r.get("raw_person_speech_mask") is False or
-                          (r.get("raw_person_speech_mask") is None and r.get("raw_speech_mask_global") == 0)]
+        def _ps(r: dict[str, Any]):
+            v = r.get("raw_person_speech_mask")
+            if v is None:
+                return None
+            if isinstance(v, str):
+                lv = v.strip().lower()
+                if lv in ("true", "1"):
+                    return True
+                if lv in ("false", "0"):
+                    return False
+                return None
+            try:
+                if not math.isfinite(float(v)):
+                    return None
+            except (TypeError, ValueError):
+                return None
+            return bool(v)
+
+        speech_scope = "person" if any(_ps(r) is not None for r in pr) else "global_audio_proxy"
+        speech_rows = [r for r in pr if _ps(r) is True or
+                       (_ps(r) is None and r.get("raw_speech_mask_global") in (1, True))]
+        nonspeech_rows = [r for r in pr if _ps(r) is False or
+                          (_ps(r) is None and r.get("raw_speech_mask_global") in (0, False))]
         out["speech_baseline"][pid] = {
             "speech_scope": speech_scope,
             "stats": _group_stats(speech_rows, raw_keys, min_samples, quality_min),

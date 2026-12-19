@@ -23,7 +23,7 @@
 - `optical_flow/local_flow.py`: 128×128 对齐人脸裁切 + 平移刚性头动补偿，DIS 全量扫描（可配 TV-L1；Farneback 回退），12 个局部区域（眉/眉间/眼睑/鼻/脸颊/嘴角/唇/下巴）幅度、方向、速度、对称性、有效性；RAFT-Small 本地权重加载与候选帧对 `refine_bgr` 复核（未配置权重时显式记录不可用，不自动下载、不伪造证据）。
 - `pose/pose_backend.py`: RTMPose（rtmlib 本地 ONNX 存在时）+ MediaPipe Pose 回退；躯干前倾、肩部抬升代理、头部转动代理、手臂展开/收拢、手部到躯干距离、折臂提示、关节角。
 - `hands/hands_backend.py`: MediaPipe Hands；手部关键点、运动速度、是否接触面部。
-- `audio/perceiver.py`: ffmpeg 解码；Silero VAD（安装且配置本地模型时）或能量 VAD 回退；RMS、Parselmouth F0（安装时，失败回退自相关 F0）、speech_prob；全局 `speech_mask_global` 与 person 级说话严格区分，无法可靠匹配输出 `unknown`/`null`；faster-whisper 本地模型存在时可选转录；openSMILE eGeMAPS 可选 Functionals 摘要；pyannote 本地模型可选 diarization（没有可靠人脸-声纹映射时 person 级仍保持 unknown）。
+- `audio/perceiver.py` + `audio/active_speaker.py`: ffmpeg 解码；Silero VAD（安装且配置本地模型时）或能量 VAD 回退；RMS、Parselmouth F0（安装时，失败回退自相关 F0）、speech_prob；全局 `speech_mask_global` 与 person 级 `person_speech_mask` 严格区分，后者仅在嘴部动作与语音活动存在充分时间相关且多人物无歧义时由启发式赋值（confidence 与 selected_person_id 落盘），否则保持 `unknown`/`null`；faster-whisper 本地模型存在时可选转录；openSMILE eGeMAPS 可选 Functionals 摘要；pyannote 本地模型可选 diarization（没有可靠人脸-声纹映射时 person 级仍保持 unknown）。
 - `macro/hsemotion_b2.py`: HSEmotion B2 仅输出窗口级宏表情概率 `role=macro_context_only`。
 - `features/store.py`: 持久化 `raw_*` / `detect_*`（轻去噪）/ `smooth_*`（可视化）三轨；优先 Parquet，无 pyarrow 自动 JSONL 并记录原因；显式 null。
 

@@ -166,6 +166,25 @@ class Stage1Tests(unittest.TestCase):
         # person-level speech assignment must stay explicitly unknown
         self.assertEqual(res.metadata["person_speech_assignment"], "unknown_unless_reliable_speaker_match")
 
+    def test_active_speaker_heuristic_assignment_and_unknown(self):
+        from behavior_engine.stage1.audio.active_speaker import ActiveSpeakerMatcher
+        rows = []
+        for i in range(40):
+            rows.append({"frame_index": i, "pts_sec": i / 30.0, "person_id": "p1",
+                         "raw_bs_jawOpen": 0.6 if (i % 10 < 5) else 0.05})
+        mask = np.array([(i % 10 < 5) for i in range(40)], dtype=bool)
+        matcher = ActiveSpeakerMatcher(self.cfg)
+        res = matcher.assign(rows, mask, 30.0)
+        self.assertEqual(res["status"], "assigned")
+        self.assertEqual(res["selected_person_id"], "p1")
+        self.assertEqual(len(res["assignments"]["p1"]), 40)
+        self.assertTrue(res["assignments"]["p1"][0])
+        # Uncorrelated mouth motion -> unknown.
+        rows2 = [{"frame_index": i, "pts_sec": i / 30.0, "person_id": "p1",
+                  "raw_bs_jawOpen": float((i * 7) % 10) / 10.0} for i in range(40)]
+        res2 = matcher.assign(rows2, mask, 30.0)
+        self.assertEqual(res2["status"], "unknown")
+
     def test_pose_observable_features(self):
         kps = {
             "nose": [160.0, 80.0, 0.0, 0.9], "left_ear": [120.0, 80.0, 0.0, 0.9],
