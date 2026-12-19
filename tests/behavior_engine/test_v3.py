@@ -137,3 +137,17 @@ def test_ui_exact_clock_and_scope():
 def test_transcript_flags_low_confidence():
     from behavior_engine.v3.render import caption
     assert caption({"text":"测试","words":[{"text":"测试","prob":.4}]},0)==("测试",True)
+
+
+def test_hand_speed_uses_real_observation_interval_after_single_miss():
+    import numpy as np
+    from behavior_engine.v3.body import associate
+    def hand(x): return np.array([[x,10.]]*21)
+    points={"left_wrist":[20.,10.]}; box=[0,0,15,20]
+    first=associate([hand(20)],points,40,box,{},0,.6)
+    # One sampled frame is missing. The previous observed position remains
+    # explicit, and velocity uses the real 0.4 s gap rather than a frame fill.
+    again=associate([hand(12)],points,40,box,first,.4,.6)["left"]
+    assert again["speed"]==.5
+    assert again["speed_interval"]=={"start":0,"end":.4,"seconds":.4,"samples":2}
+    assert again["pts"]==.4

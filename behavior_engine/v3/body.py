@@ -24,11 +24,13 @@ def associate(hands, points, scale, box, previous, t, dt_limit):
         h=hands[k][:,:2]
         center=h[[0,5,9,13,17]].mean(0)
         speed=None
+        interval=None
         if side in previous:
             prior=previous[side]
             dt=t-prior["pts"]
             if 0<dt<=dt_limit:
                 speed=round(float(np.linalg.norm(center-prior["center"])/scale/dt),4)
+                interval=dict(start=prior["pts"],end=t,seconds=round(dt,4),samples=2)
         x,y,r,b=box
         dist=np.linalg.norm(np.maximum(np.maximum([x,y]-h,h-[r,b]),0),axis=1)
         proximity="unknown"
@@ -38,7 +40,7 @@ def associate(hands, points, scale, box, previous, t, dt_limit):
             proximity="near"
         else:
             proximity="far"
-        found[side]=dict(index=k,pts=t,center=center.tolist(),speed=speed,proximity=proximity,
+        found[side]=dict(index=k,pts=t,center=center.tolist(),speed=speed,speed_interval=interval,proximity=proximity,
                          wrist_error=round(float(err),4),landmarks=h.tolist())
     return found
 
@@ -107,8 +109,13 @@ def body(store):
                     palms=[np.array([[x+p.x*(r-x),y+p.y*(b-y)] for p in hand.landmark])
                            for hand in res.multi_hand_landmarks or []]
                     found=associate(palms,rec["points"],rec["scale"],target[i]["box"],prev,
-                                    rec["pts"],1.1*step/store.fps)
-                prev=found
+                                    rec["pts"],3.0*step/store.fps)
+                # Keep only last *observed* hand geometry across detector misses.
+                # Speed is computed only when this same anatomical side returns
+                # within 3 sample intervals. No hand location is copied forward.
+                prev={side:value for side,value in prev.items()
+                      if rec["pts"]-value["pts"]<=3.0*step/store.fps}
+                prev.update(found)
                 yield dict(frame=i,person_id=rec["person_id"],pts=rec["pts"],hands=found,version=version)
         with mp.solutions.hands.Hands(model_complexity=1,max_num_hands=2,min_detection_confidence=.45) as model:
             dump(d/"hands.jsonl",hands(model))
