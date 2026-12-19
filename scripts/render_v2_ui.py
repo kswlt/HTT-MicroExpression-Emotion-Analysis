@@ -285,6 +285,66 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
     focus_score = np.zeros(n_frames, dtype=float)
     last_macro_pid: dict[str, list[float]] = {}
     last_macro_global: list[float] | None = None
+    # Prefer dedicated continuous target-focus extraction (ROI crop + upscale).
+    target_path = s1 / "target_focus.jsonl"
+    if target_path.is_file():
+        rms_by_frame = [None] * n_frames
+        audio_path = s1 / "audio_features.jsonl"
+        if audio_path.is_file():
+            with audio_path.open("r", encoding="utf-8-sig") as f:
+                ai = 0
+                for line in f:
+                    if not line.strip():
+                        continue
+                    try:
+                        af = json.loads(line)
+                    except Exception:
+                        ai += 1
+                        continue
+                    if ai < n_frames:
+                        rv = _num(af.get("rms_db"))
+                        if rv is not None:
+                            rms[ai] = rv
+                    ai += 1
+        focus_label = "目标人物"
+        mpath = s1 / "target_focus_manifest.json"
+        if mpath.is_file():
+            try:
+                focus_label = json.loads(mpath.read_text(encoding="utf-8")).get("label") or focus_label
+            except Exception:
+                pass
+        focus_pid = [focus_label] * n_frames
+        with target_path.open("r", encoding="utf-8-sig") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except Exception:
+                    continue
+                fi = int(row.get("frame_index", -1))
+                if fi < 0 or fi >= n_frames:
+                    continue
+                if row.get("bbox_x0") is not None:
+                    focus_bbox[fi] = [float(row[k]) for k in ("bbox_x0", "bbox_y0", "bbox_x1", "bbox_y1")]
+                focus_pid[fi] = row.get("label") or focus_label
+                act_d = row.get("actions") or {}
+                actions[fi] = [_num(act_d.get(k)) if _num(act_d.get(k)) is not None else np.nan for k, _ in ACTION_ROWS]
+                mac_d = row.get("macro") or {}
+                macro[fi] = [_num(mac_d.get(k)) if _num(mac_d.get(k)) is not None else np.nan for k, _ in MACRO_ROWS]
+                fl = _num(row.get("flow_mean"))
+                if fl is not None:
+                    flow[fi] = fl
+        # Carry forward short missing gaps for UI continuity (target file already holds values on misses).
+        for arr in (actions, macro):
+            for fi in range(1, n_frames):
+                bad = ~np.isfinite(arr[fi])
+                if bad.any():
+                    arr[fi, bad] = arr[fi - 1, bad]
+        return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
+                "focus_pid": focus_pid, "focus_label": focus_label, "target_mode": True,
+                "actions": actions, "macro": macro, "rms": rms, "flow": flow,
+                "source": Path(meta.get("source_path", ""))}
     fp = s1 / ("frame_features.jsonl" if (s1 / "frame_features.jsonl").is_file() else "frame_features.parquet")
     if fp.suffix == ".parquet":
         import pyarrow.parquet as pq
@@ -414,11 +474,12 @@ def _render_bottom_text(summary: dict[str, Any] | None) -> np.ndarray:
 def _render_subtitle_tile(summary: dict[str, Any] | None, person_label: str) -> tuple[np.ndarray, np.ndarray]:
     """Return (name_chip, subtitle_strip) BGR images with white text on purple/dark translucency."""
     # name chip
-    nw, nh = 196, 36
+    txt = f"焦点 {person_label}"
+    f_chip = _font(19, True)
+    nw, nh = int(f_chip.getlength(txt)) + 28, 36
     im = Image.new("RGB", (nw, nh), (94, 69, 159))
     d = ImageDraw.Draw(im)
-    txt = f"焦点 {person_label}"
-    d.text((14, 5), txt, font=_font(19, True), fill=WHITE)
+    d.text((14, 5), txt, font=f_chip, fill=WHITE)
     chip = cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
     # subtitle strip
     if summary is None:
@@ -539,7 +600,10 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
         _paste_alpha(canvas, watermark_tile, vx + vw - watermark_tile.shape[1] - 18, vy + 18, 0.62)
         # subtitle chip + strip
         ci = int(active_idx[fi]) if fi < len(active_idx) else -1
-        label_pid = _fmt_pid(focus_pid) if focus_pid else "无"
+        if data.get("target_mode"):
+            label_pid = data.get("focus_label") or focus_pid or "目标人物"
+        else:
+            label_pid = _fmt_pid(focus_pid) if focus_pid else "无"
         chip, strip = get_sub(ci if ci >= 0 else None, label_pid)
         sub_x = vx + 78
         sub_y = vy + vh - 58

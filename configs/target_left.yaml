@@ -1,0 +1,12 @@
+# Targeted left-person focus extraction (wide three-person interview)
+target:
+  enabled: true
+  roi_norm: [0.08, 0.10, 0.44, 0.85]
+  upscale: 1.6
+  min_detection_confidence: 0.15
+  min_presence_confidence: 0.20
+  macro_stride: 5
+  mirror_tta: true
+  compute_flow: true
+  frame_stride: 1
+  label: "黄婷婷（左侧）"

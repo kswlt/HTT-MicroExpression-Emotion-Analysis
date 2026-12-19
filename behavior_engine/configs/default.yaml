@@ -187,6 +187,19 @@ stage1:
   explicit_missing: true
   feature_tracks: [raw, detect, smooth]
 
+# Optional targeted focus extraction (ROI crop + upscale + bbox reacquisition) for wide shots.
+target:
+  enabled: false
+  roi_norm: [0.08, 0.10, 0.44, 0.85]
+  upscale: 1.6
+  min_detection_confidence: 0.15
+  min_presence_confidence: 0.20
+  macro_stride: 5
+  mirror_tta: true
+  compute_flow: true
+  frame_stride: 1
+  label: "目标人物"
+
 triggers:
   quality_min_face: 0.25
   face:

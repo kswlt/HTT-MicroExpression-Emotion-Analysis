@@ -91,8 +91,24 @@ python -m unittest tests.v6.test_pipeline_v6 -q
 python scripts/run_benchmark.py --ablation
 python scripts/run_benchmark.py --pred pred.json --gt gt.json
 python scripts/run_ablation.py path/to/video.mp4 --output-root outputs --levels face_only,face_optical_flow
-# 从 V2 结果渲染 1920x1080 带分析 UI 的视频（原声保留）
+# 宽景/多人物视频：按 ROI 连续识别指定人物（裁剪放大 + 上一帧再捕获）
+python scripts/run_target_focus.py path/to/video.mp4 --config configs/target_left.yaml --output-root outputs
+# 从 V2 结果渲染 1920x1080 带分析 UI 的视频（原声保留；自动优先使用 target_focus.jsonl）
 python scripts/render_v2_ui.py --video-name "<video_stem>" --output-root outputs --out publish/<dir>/analysis_ui.mp4
+```
+
+目标人物配置示例（`configs/target_left.yaml`）：
+
+```yaml
+target:
+  enabled: true
+  roi_norm: [0.08, 0.10, 0.44, 0.85]  # 宽景左侧人物区域
+  upscale: 1.6
+  min_detection_confidence: 0.15
+  min_presence_confidence: 0.20
+  macro_stride: 5
+  compute_flow: true
+  label: "黄婷婷（左侧）"
 ```
 
 V2 输出目录：
