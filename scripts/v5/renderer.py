@@ -140,7 +140,11 @@ class Renderer:
             return ImageFont.truetype(self.typo["mono"], size)
         path = self.typo["sans"] if kind in ("s", "bold") else self.typo["serif"]
         f = ImageFont.truetype(path, size)
-        f.set_variation_by_axes([wt])
+        try:
+            f.set_variation_by_axes([wt])
+        except (AttributeError, OSError):
+            # Static system fonts are common on Linux; use the selected face as-is.
+            pass
         return f
 
     def text(self, d, x, y, s, size, fill="#ffffff", wt=500, kind="s", pos="lm", width=None, stroke=0):
