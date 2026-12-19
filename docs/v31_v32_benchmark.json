@@ -1,0 +1,96 @@
+{
+  "before": "outputs/huang_v31",
+  "after": "outputs/huang_v32",
+  "shared_frames": 2717,
+  "before_valid": 2702,
+  "after_valid": 2702,
+  "before_speed_frames": 28,
+  "after_speed_frames": 31,
+  "added_speed_observations": [
+    {
+      "frame": 20020,
+      "pts": 800.8,
+      "side": "right",
+      "speed": 0.0251,
+      "interval": {
+        "end": 800.8,
+        "samples": 2,
+        "seconds": 0.4,
+        "start": 800.4
+      }
+    },
+    {
+      "frame": 20240,
+      "pts": 809.6,
+      "side": "left",
+      "speed": 1.5106,
+      "interval": {
+        "end": 809.6,
+        "samples": 2,
+        "seconds": 0.4,
+        "start": 809.2
+      }
+    },
+    {
+      "frame": 20330,
+      "pts": 813.2,
+      "side": "right",
+      "speed": 1.7627,
+      "interval": {
+        "end": 813.2,
+        "samples": 2,
+        "seconds": 0.4,
+        "start": 812.8
+      }
+    }
+  ],
+  "before_atoms": 191,
+  "after_atoms": 191,
+  "added_event_ids": [],
+  "removed_event_ids": [],
+  "before_metric_counts": {
+    "blink": 79,
+    "jaw": 15,
+    "speech_pause": 12,
+    "pitch": 12,
+    "yaw": 14,
+    "flow": 25,
+    "press": 3,
+    "smile": 7,
+    "roll": 6,
+    "browUp": 7,
+    "left_proximity": 3,
+    "arm_span_ratio": 2,
+    "torso_lean_deg": 1,
+    "hand_speed": 1,
+    "browDown": 4
+  },
+  "after_metric_counts": {
+    "blink": 79,
+    "jaw": 15,
+    "speech_pause": 12,
+    "pitch": 12,
+    "yaw": 14,
+    "flow": 25,
+    "press": 3,
+    "smile": 7,
+    "roll": 6,
+    "browUp": 7,
+    "left_proximity": 3,
+    "arm_span_ratio": 2,
+    "torso_lean_deg": 1,
+    "hand_speed": 1,
+    "browDown": 4
+  },
+  "before_roles": {
+    "context": 108,
+    "candidate": 50,
+    "confounded": 33
+  },
+  "after_roles": {
+    "context": 108,
+    "candidate": 50,
+    "confounded": 33
+  },
+  "note": "Automated pipeline comparison only. No human labels, precision or recall inferred."
+}
