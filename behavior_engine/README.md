@@ -91,6 +91,8 @@ python -m unittest tests.v6.test_pipeline_v6 -q
 python scripts/run_benchmark.py --ablation
 python scripts/run_benchmark.py --pred pred.json --gt gt.json
 python scripts/run_ablation.py path/to/video.mp4 --output-root outputs --levels face_only,face_optical_flow
+# 从 V2 结果渲染 1920x1080 带分析 UI 的视频（原声保留）
+python scripts/render_v2_ui.py --video-name "<video_stem>" --output-root outputs --out publish/<dir>/analysis_ui.mp4
 ```
 
 V2 输出目录：
