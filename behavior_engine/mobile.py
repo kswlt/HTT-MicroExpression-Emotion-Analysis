@@ -74,8 +74,35 @@ def landscape_panel(scene, names, still):
         label(d, 53, 790, note, 31, "#d4c4ff")
     d.line((565, 741, 565, 842), "#8877ac", 2)
     for i, line in enumerate(detail):
-        label(d, 598, 758+i*65, line, 36, "white", False, 610)
+        label(d, 598, 758+i*65, line, 33 if len(line)>16 else 36, "white", False, 610)
     return page
+
+
+def draw_tracks(page, names, tracks, n, end):
+    """Each segment width is elapsed source time, never confidence."""
+    d = ImageDraw.Draw(page)
+    for y, name, pair in zip((257, 574), names, tracks):
+        d.rounded_rectangle((1236, y, 1580, y+302), 24, "white")
+        label(d, 1255, y+36, name, 32)
+        for j, (title, color, light) in enumerate((
+                ("情绪条｜可见表情", PURPLE, "#dfd5fa"),
+                ("动作条", "#126962", "#bfe9e1"))):
+            row = pair[j]
+            top = y+72+j*113
+            label(d, 1256, top+14, title, 25, color)
+            start = row[0][0]
+            def pos(t):
+                return 1255 + round(306*(t-start)/(end-start))
+            for (a, value), b in zip(row, [r[0] for r in row[1:]]+[end]):
+                active = a <= n < b
+                shade = color if active else light
+                if value == "未确认":
+                    shade = "#635f70" if active else "#dad9df"
+                d.rectangle((pos(a), top+77, pos(b)-3, top+94), shade)
+                if active:
+                    label(d, 1255, top+49, value, 32, shade, width=305)
+            x = pos(n)
+            d.rounded_rectangle((x-4, top+71, x+4, top+100), 3, INK, "white", 1)
 
 
 def main(argv):
@@ -83,6 +110,7 @@ def main(argv):
     for arg in ("source", "plan", "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--landscape", action="store_true")
+    parser.add_argument("--tracks", type=Path)
     opt = parser.parse_args(argv)
     plan = json.loads(opt.plan.read_text())
     with opt.source.open("rb") as f:
@@ -94,6 +122,18 @@ def main(argv):
     cap = cv2.VideoCapture(str(opt.source))
     scenes = plan["scenes"]
     start, end = scenes[0][0], plan["end"]
+    tracks = None
+    if opt.tracks:
+        config = json.loads(opt.tracks.read_text())
+        tracks = config["tracks"]
+        if not opt.landscape or config["source_plan"] != opt.plan.name:
+            parser.error("分段条与横屏复核方案不匹配")
+        for pair in tracks:
+            for row in pair:
+                times = [r[0] for r in row]
+                if times != sorted(set(times)) or times[0] != start or times[-1] >= end:
+                    raise ValueError("轨道时间无效")
+        scenes[-1][4:] = config["closing"]
     frames = [s[0] for s in scenes] + [end]
     if frames != sorted(set(frames)) or cap.get(cv2.CAP_PROP_FPS) != 25:
         raise ValueError("时间轴无效")
@@ -122,6 +162,8 @@ def main(argv):
                 page = base.copy()
                 if opt.landscape:
                     label(ImageDraw.Draw(page), 1243, 215, clock(n), 41, PURPLE)
+                    if tracks:
+                        draw_tracks(page, plan["names"], tracks, n, end)
                     view = cv2.resize(raw, (1216, 684), interpolation=cv2.INTER_AREA)
                     page.paste(Image.fromarray(view[:, :, ::-1]), (0, 0))
                 else:
