@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+
 from ...core.schemas import AtomicEvent, EventCluster, TimeRange
 
 _DEFAULT_GAP_SEC = 1.2
@@ -18,32 +20,67 @@ def _end(ev: AtomicEvent) -> float:
     return ev.onset_sec
 
 
-def _macro_probs_for_cluster(rows: list[dict[str, Any]], start: float, end: float,
-                             person_ids: set[str]) -> dict[str, Any]:
-    keys = sorted({k for r in rows for k in r.keys() if str(k).startswith("raw_macro_") and str(k).endswith("_prob")})
+def _build_macro_index(rows: list[dict[str, Any]]) -> tuple[list[str], list[tuple[float, str, int, list[float]]]]:
+    keys = sorted({str(k) for r in rows for k in r.keys()
+                   if str(k).startswith("raw_macro_") and str(k).endswith("_prob")})
     if not keys:
-        return {}
-    vals: dict[str, list[float]] = {k: [] for k in keys}
+        return [], []
+    index = []
     for r in rows:
-        t = float(r.get("pts_sec", 0.0))
-        if t < start or t > end:
-            continue
-        if person_ids and str(r.get("person_id")) not in person_ids and str(r.get("person_id")) != "unknown":
-            continue
-        if r.get("raw_face_valid") == 0:
-            continue
+        vals = []
+        any_val = False
         for k in keys:
             v = r.get(k)
-            if v is not None:
-                try:
-                    vals[k].append(float(v))
-                except (TypeError, ValueError):
-                    pass
+            if v is None:
+                vals.append(float("nan"))
+                continue
+            try:
+                f = float(v)
+                if np.isfinite(f):
+                    any_val = True
+                vals.append(f)
+            except (TypeError, ValueError):
+                vals.append(float("nan"))
+        if not any_val:
+            continue
+        fv = r.get("raw_face_valid")
+        fv_i = 1 if fv is not None and bool(fv) else 0
+        index.append((float(r.get("pts_sec", 0.0)), str(r.get("person_id", "unknown")), fv_i, vals))
+    index.sort(key=lambda x: x[0])
+    return keys, index
+
+
+def _median_filtered(vals: list[float]) -> float:
+    return float(np.median(np.asarray(vals, dtype=float)))
+
+
+def _macro_probs_for_cluster(rows: list[dict[str, Any]], start: float, end: float,
+                             person_ids: set[str],
+                             macro_index: tuple[list[str], list[tuple[float, str, int, list[float]]]] | None = None) -> dict[str, Any]:
+    if macro_index is None:
+        macro_index = _build_macro_index(rows)
+    keys, index = macro_index
+    if not keys or not index:
+        return {}
+    # Binary search on sorted PTS index.
+    import bisect
+    times = [x[0] for x in index]
+    lo = bisect.bisect_left(times, start)
+    hi = bisect.bisect_right(times, end)
+    vals: dict[str, list[float]] = {k: [] for k in keys}
+    for t, pid, fv_i, row_vals in index[lo:hi]:
+        if person_ids and pid not in person_ids and pid != "unknown":
+            continue
+        if fv_i == 0:
+            continue
+        for k, v in zip(keys, row_vals):
+            if np.isfinite(v):
+                vals[k].append(v)
     dist = {}
     for k, v in vals.items():
         if v:
             cls = k[len("raw_macro_"):-len("_prob")]
-            dist[cls] = float(sorted(v)[len(v) // 2])
+            dist[cls] = _median_filtered(v)
     if not dist:
         return {}
     total = sum(dist.values())
@@ -56,12 +93,13 @@ def _macro_probs_for_cluster(rows: list[dict[str, Any]], start: float, end: floa
 
 
 def compute_mismatch(rows: list[dict[str, Any]], cluster_events: list[AtomicEvent],
-                     macro_ctx: dict[str, Any] | None = None) -> bool:
+                     macro_ctx: dict[str, Any] | None = None,
+                     macro_index: tuple[list[str], list[tuple[float, str, int, list[float]]]] | None = None) -> bool:
     if not macro_ctx:
         start = min(e.onset_sec for e in cluster_events)
         end = max(_end(e) for e in cluster_events)
         pids = {e.person_id for e in cluster_events if e.person_id not in ("unknown", "interaction")}
-        macro_ctx = _macro_probs_for_cluster(rows, start, end, pids)
+        macro_ctx = _macro_probs_for_cluster(rows, start, end, pids, macro_index=macro_index)
     if not macro_ctx:
         return False
     top = macro_ctx.get("top1")
@@ -81,6 +119,7 @@ def build_event_clusters(atomic_events: list[AtomicEvent], rows: list[dict[str, 
     dialogue_gap = float(ccfg.get("dialogue_gap_sec", _DIALOGUE_GAP_SEC))
     max_span = float(ccfg.get("max_span_sec", _MAX_CLUSTER_SPAN_SEC))
     ordered = sorted(atomic_events, key=lambda e: (e.onset_sec, _end(e), e.event_id))
+    macro_index = _build_macro_index(rows)
     groups: list[list[AtomicEvent]] = []
 
     def can_join(grp: list[AtomicEvent], ev: AtomicEvent) -> bool:
@@ -142,8 +181,8 @@ def build_event_clusters(atomic_events: list[AtomicEvent], rows: list[dict[str, 
         start = min(e.onset_sec for e in grp)
         end = max(_end(e) for e in grp)
         person_ids = sorted({e.person_id for e in grp if e.person_id not in ("unknown", "interaction")})
-        macro_ctx = _macro_probs_for_cluster(rows, start, end, set(person_ids))
-        mismatch = compute_mismatch(rows, grp, macro_ctx)
+        macro_ctx = _macro_probs_for_cluster(rows, start, end, set(person_ids), macro_index=macro_index)
+        mismatch = compute_mismatch(rows, grp, macro_ctx, macro_index=macro_index)
         modalities = sorted({e.modality for e in grp})
         qs = [e.quality_score for e in grp if e.quality_score is not None]
         cand_scores = [float((e.features or {}).get("candidate_score", 0.0) or 0.0) for e in grp]

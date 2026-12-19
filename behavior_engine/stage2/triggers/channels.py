@@ -13,6 +13,11 @@ from .common import (baseline_signal, detect_spikes_on_series, get_baseline, glo
                      group_rows_by_person)
 
 
+def _slug(text: Any) -> str:
+    s = re.sub(r"[^A-Za-z0-9_]+", "_", str(text))
+    return s[:60] or "x"
+
+
 def _avg_keys(row: dict[str, Any], keys: list[str]) -> float | None:
     vals = []
     for k in keys:
@@ -442,43 +447,68 @@ class InteractionTrigger(Trigger):
             return []
         events: list[AtomicEvent] = []
         seen = set()
-        # Cross-person co-occurrence / overlap.
-        for i in range(len(prior)):
-            a = prior[i]
-            if a.modality == "interaction":
+        # Cross-person co-occurrence aggregated per person-pair and time bucket to avoid O(n^2) explosion.
+        buckets: dict[int, dict[str, list[AtomicEvent]]] = {}
+        for e in prior:
+            if e.modality == "interaction" or e.person_id in ("unknown", "interaction"):
                 continue
-            a_end = a.offset_sec if a.offset_sec is not None else (a.apex_sec if a.apex_sec is not None else a.onset_sec)
-            for j in range(i + 1, len(prior)):
-                b = prior[j]
-                if b.modality == "interaction":
-                    continue
-                if a.person_id == b.person_id or a.person_id == "unknown" or b.person_id == "unknown":
-                    continue
-                b_end = b.offset_sec if b.offset_sec is not None else (b.apex_sec if b.apex_sec is not None else b.onset_sec)
-                gap = max(0.0, max(a.onset_sec, b.onset_sec) - min(a_end, b_end))
-                overlap = max(0.0, min(a_end, b_end) - max(a.onset_sec, b.onset_sec))
-                if overlap > 0 or gap <= self.window_sec:
-                    key = ("co", a.event_id, b.event_id)
+            b = int(max(0.0, e.onset_sec) // max(self.window_sec, 1e-6))
+            buckets.setdefault(b, {}).setdefault(e.person_id, []).append(e)
+        for bucket_idx in sorted(buckets):
+            by_person = buckets[bucket_idx]
+            persons = sorted(by_person)
+            for pi in range(len(persons)):
+                for pj in range(pi + 1, len(persons)):
+                    p1, p2 = persons[pi], persons[pj]
+                    ev1 = sorted(by_person[p1], key=lambda e: e.onset_sec)
+                    ev2 = sorted(by_person[p2], key=lambda e: e.onset_sec)
+                    # Only emit when at least one pair actually falls within the interaction window.
+                    pairs = []
+                    for a in ev1:
+                        a_end = a.offset_sec if a.offset_sec is not None else (a.apex_sec if a.apex_sec is not None else a.onset_sec)
+                        for b_ev in ev2:
+                            b_end = b_ev.offset_sec if b_ev.offset_sec is not None else (b_ev.apex_sec if b_ev.apex_sec is not None else b_ev.onset_sec)
+                            gap = max(0.0, max(a.onset_sec, b_ev.onset_sec) - min(a_end, b_end))
+                            overlap = max(0.0, min(a_end, b_end) - max(a.onset_sec, b_ev.onset_sec))
+                            if overlap > 0 or gap <= self.window_sec:
+                                pairs.append((a, b_ev, overlap, gap, a_end, b_end))
+                    if not pairs:
+                        continue
+                    a0, b0, max_overlap, min_gap, _, _ = max(
+                        pairs, key=lambda x: (x[2], -x[3]))
+                    all_a = [x[0] for x in pairs]
+                    all_b = [x[1] for x in pairs]
+                    onset = min(e.onset_sec for e in all_a + all_b)
+                    offset = max((e.offset_sec if e.offset_sec is not None else (e.apex_sec or e.onset_sec))
+                                 for e in all_a + all_b)
+                    apex_vals = [e.apex_sec for e in (a0, b0) if e.apex_sec is not None]
+                    apex = max(apex_vals) if apex_vals else onset
+                    sample_ids = sorted({e.event_id for e in all_a[:3] + all_b[:3]})
+                    key = ("co", p1, p2, bucket_idx)
                     if key in seen:
                         continue
                     seen.add(key)
-                    onset = min(a.onset_sec, b.onset_sec)
-                    offset = max(a_end, b_end)
+                    quality_vals = [q for q in ([e.quality_score for e in all_a + all_b]) if q is not None]
                     events.append(AtomicEvent(
-                        event_id=f"at_interaction_co_{len(events)+1:04d}",
-                        person_id="interaction", shot_id=b.shot_id,
+                        event_id=f"at_interaction_co_{_slug(p1)}_{_slug(p2)}_{bucket_idx:06d}",
+                        person_id="interaction", shot_id=b0.shot_id,
                         modality=self.modality, event_type="interaction_co_occurrence",
-                        detector_id=self.detector_id, onset_sec=onset, apex_sec=max(a.apex_sec or onset, b.apex_sec or onset),
-                        offset_sec=offset, complete_shape=True, multi_peak=False,
-                        truncated_by_occlusion=False,
+                        detector_id=self.detector_id, onset_sec=round(onset, 6),
+                        apex_sec=round(apex, 6), offset_sec=round(offset, 6),
+                        complete_shape=True, multi_peak=False, truncated_by_occlusion=False,
                         feature_refs=["stage2/atomic_events"],
-                        quality_score=min([q for q in (a.quality_score, b.quality_score) if q is not None] or [0.0]),
-                        features={"event_ids": [a.event_id, b.event_id],
-                                  "persons": [a.person_id, b.person_id],
-                                  "overlap_sec": round(overlap, 3), "gap_sec": round(gap, 3),
+                        quality_score=min(quality_vals) if quality_vals else 0.0,
+                        features={"event_ids": sample_ids,
+                                  "event_count_person_1": len(ev1),
+                                  "event_count_person_2": len(ev2),
+                                  "persons": [p1, p2],
+                                  "bucket_sec": round(bucket_idx * self.window_sec, 3),
+                                  "overlap_sec": round(max_overlap, 3),
+                                  "gap_sec": round(min_gap, 3),
                                   "relation": EdgeRelation.CO_OCCUR.value},
                         metadata={"trigger_version": "2.0", "time_justification":
-                                  f"overlap={overlap:.3f}s gap={gap:.3f}s <= window={self.window_sec:.2f}s"}).validate())
+                                  f"bucket={bucket_idx} window={self.window_sec:.2f}s overlap={max_overlap:.3f}s gap={min_gap:.3f}s",
+                                  "aggregated_per_person_pair_bucket": True}).validate())
         # Dialogue question -> later person response candidate (no causal claim).
         questions = [e for e in prior if e.modality == "dialogue" and e.event_type == "dialogue_question"]
         candidates = [e for e in prior if e.modality not in ("dialogue", "interaction") and e.person_id not in ("unknown", "interaction")]

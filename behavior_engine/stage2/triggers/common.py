@@ -137,6 +137,7 @@ def detect_spikes_on_series(rows: list[dict[str, Any]], key: str, baselines: dic
     y = np.array([abs(delta[i]) if delta[i] is not None else 0.0 for i in range(len(rows))], dtype=float)
     vabs = np.array([abs(vel[i]) if vel[i] is not None else 0.0 for i in range(len(rows))], dtype=float)
     event_objs: list[AtomicEvent] = []
+    used_event_ids: set[str] = set()
     tr_cfg = cfg.get("triggers", {})
     quality_min = float(tr_cfg.get("quality_min_face", 0.25))
     for run_a, run_b in _runs(rows, delta):
@@ -198,7 +199,15 @@ def detect_spikes_on_series(rows: list[dict[str, Any]], key: str, baselines: dic
                     if qv is not None:
                         qvals.append(qv)
             q_score = float(np.mean(qvals)) if qvals else None
-            eid = f"at_{_slug(detector_id)}_{_slug(rows[onset].get('person_id', 'unknown'))}_{int(rows[onset].get('frame_index', 0)):06d}_{_slug(event_type)}"
+            eid_base = (f"at_{_slug(detector_id)}_{_slug(rows[onset].get('person_id', 'unknown'))}_"
+                        f"{int(rows[onset].get('frame_index', 0)):06d}_"
+                        f"{int(rows[apex].get('frame_index', apex)):06d}_{_slug(event_type)}")
+            eid = eid_base
+            suffix = 2
+            while eid in used_event_ids:
+                eid = f"{eid_base}_{suffix}"
+                suffix += 1
+            used_event_ids.add(eid)
             amp_factor = min(5.0, peak_abs / max(delta_thr, 1e-9))
             vel_factor = min(5.0, peak_vel / max(vel_thr, 1e-9))
             dur_factor = min(3.0, math.log1p(max(dur_ms, 0.0) / 100.0))
