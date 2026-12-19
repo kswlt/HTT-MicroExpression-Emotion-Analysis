@@ -44,4 +44,7 @@ def main(argv):
     from .events import stage2
     stage2(store)
     if args.until=="stage2": return 0
+    from .review import stage3
+    stage3(store)
+    if args.until=="stage3": return 0
     return 0

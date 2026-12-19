@@ -110,3 +110,17 @@ def test_occluded_aperture_not_faked_as_blink():
           for i,v in enumerate([0]*20+[.8]+[0]*5+[.8]+[0]*10)]
     events,_=detect(rows,25)
     assert [e["apex"] for e in events]==[26]
+
+
+def test_context_excludes_other_windows():
+    from behavior_engine.v3.review import context
+    e=dict(window=1,onset_sec=10,offset_sec=12)
+    a=dict(window=1,start=9,end=10)
+    assert context(e,[a,dict(a,window=2),dict(a,start=16,end=17)])==[a]
+
+
+def test_no_positive_contact_from_projection():
+    from behavior_engine.v3.review import reasons
+    msg=reasons(dict(complete=True,role="candidate",modality="hand",metric="left_proximity",
+                     interaction_cue=False),dict(voice=False),[])
+    assert "不能证明" in msg[0]

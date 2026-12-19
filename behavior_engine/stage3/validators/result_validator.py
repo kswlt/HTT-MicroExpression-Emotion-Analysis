@@ -148,6 +148,8 @@ def validate_codex_result(result: Any, task: dict[str, Any]) -> list[str]:
         errors.append(f"unknown evidence_refs: {bad}")
     rv = result.get("data_version", {})
     tv = (task.get("data_version") or {})
+    if tv.get("features") and rv.get("features") != tv["features"]:
+        errors.append("feature version mismatch")
     if rv.get("schema_version") and tv.get("schema_version"):
         if str(rv["schema_version"]).split(".")[0] != str(tv["schema_version"]).split(".")[0]:
             errors.append(f"incompatible schema major version: {rv['schema_version']} vs {tv['schema_version']}")
