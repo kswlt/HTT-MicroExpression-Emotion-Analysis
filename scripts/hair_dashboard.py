@@ -78,14 +78,14 @@ def draw(screen, base, i, raw, plan):
     put(out,"转录待核 · 未分人",543,858,21,VIOLET,True)
     put(out,("人名待核" if seg["text"] == "冯云冬" else seg["text"]) if seg else "此处无转录",739,858,25,MUTED,limit=775)
     cv.line(out,(543,895),(1515,895),(242,234,231),2)
-    t,a,b = next(row for row in reversed(NOTES) if row[0]<=i)
+    t,a,b = next((row for row in reversed(NOTES) if row[0]<=i), NOTES[0])
     for y,name,line,color in [(937,"黄婷婷",a,VIOLET),(1010,"李艺彤",b,TEAL)]:
         put(out,name,543,y,30,color,True)
         put(out,line,665,y,32,bold=True,limit=850)
     return out
 
 
-def main():
+def main(renderer=draw, start=None, rate="8M"):
     ap = argparse.ArgumentParser()
     ap.add_argument("video",type=Path)
     ap.add_argument("dest",type=Path)
@@ -98,20 +98,20 @@ def main():
     if digest.hexdigest()!=plan["sha256"]:
         raise ValueError("source mismatch")
     screen = Screen(SimpleNamespace(root=ROOT,fps=25))
-    lo,hi = plan["scenes"][0][0],plan["end"]
+    lo,hi = start or plan["scenes"][0][0],plan["end"]
     base = ui._make_base_canvas()[:,:506]
     cap = cv.VideoCapture(str(opt.video))
     cap.set(1,lo)
     cmd = ["ffmpeg","-v","error","-n","-f","rawvideo","-pix_fmt","yuv420p","-s","1920x1080",
            "-r","25","-i","-","-ss",str(lo/25),"-t",str((hi-lo)/25),"-i",str(opt.video),
            "-map","0:v","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","16",
-           "-maxrate","8M","-bufsize","8M","-c:a","aac","-b:a","192k","-movflags","+faststart",str(opt.dest)]
+           "-maxrate",rate,"-bufsize",rate,"-c:a","aac","-b:a","192k","-movflags","+faststart",str(opt.dest)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
         for i in range(lo,hi):
             ok,raw = cap.read()
             if not ok or screen.rows[i]["pts"]!=i/25:
                 raise ValueError(i)
-            frame = draw(screen,base,i,raw,plan)
+            frame = renderer(screen,base,i,raw,plan)
             proc.stdin.write(memoryview(cv.cvtColor(frame,cv.COLOR_BGR2YUV_I420)))
     cap.release()
     return proc.returncode
