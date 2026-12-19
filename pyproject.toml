@@ -12,8 +12,9 @@ dependencies = [
 
 [project.optional-dependencies]
 features = ["pyarrow>=14", "networkx>=3"]
-perception = ["mediapipe>=0.10", "onnxruntime>=1.17", "ultralytics>=8"]
-audio = ["faster-whisper>=1", "soundfile>=0.12"]
+perception = ["mediapipe>=0.10", "onnxruntime>=1.17", "ultralytics>=8", "rtmlib>=0.1"]
+audio = ["faster-whisper>=1", "soundfile>=0.12", "silero-vad>=5", "parselmouth>=0.4",
+         "opensmile>=2.5", "pyannote.audio>=3"]
 local-llm = ["llama-cpp-python>=0.2"]
 
 [tool.setuptools.packages.find]

@@ -1,3 +1,7 @@
+# Behavior Engine V2 local run artifacts
+outputs/
+review_queue/
+
 # local environment/caches
 .venv/
 tmp/

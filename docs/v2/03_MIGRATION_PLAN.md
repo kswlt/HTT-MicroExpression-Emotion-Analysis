@@ -131,9 +131,29 @@
 - [ ] benchmark 指标与消融实验开关；抽样未触发片段评估漏检。
 - 验收：报告明确五层信息分区与五种事件状态；无无依据心理概率；消融矩阵结果可复现。
 
+## 4.1 本轮实现状态（Phase 0–6 可运行闭环）
+
+| 阶段 | 状态 | 说明 |
+|---|---|---|
+| Phase 0 审计/协议 | 已完成 | `docs/v2/01-03`、`behavior_engine/core/schemas`、接口/缓存/日志/配置/旧 V6 适配器 |
+| Phase 1 真实时间轴 | 已完成 | `stage1/video/probe.py` ffprobe 逐帧 PTS/time_base/VFR；`shots.py` PTS 切镜 |
+| Phase 2 追踪与面部 | 已完成（可选模型适配） | YOLO+ByteTrack 适配 + HOG/IoU 回退；MediaPipe 面部 + Haar 回退；质量/遮挡/模糊/landmarks；当前环境缺 mediapipe 时自动回退并记录 |
+| Phase 3 多模态 | 已完成（可选模型适配） | DIS 局部光流(12区/刚性补偿)+RAFT接口；RTMPose/MediaPipe Pose、Hands；能量 VAD+可选 faster-whisper；HSEmotion B2 可选；缺失模型不阻塞且审计记录 |
+| Phase 4 事件引擎 | 已完成 | 五类基线函数；9 个独立 Trigger；不完整/多峰/截断候选与 candidate_score；EventCluster 保留原子边界；TemporalEventGraph；L0-L3 证据包 |
+| Phase 5 推理层 | 已完成 | 规则引擎默认；本地 LLM/VLM 适配（默认关闭）；ModelRouter；Codex 文件桥导出/校验/导入；全模型关闭可出报告 |
+| Phase 6 报告与评估 | 已完成 | Markdown/HTML 时间轴、timeline/observations/assessments/rejected、人工标注、benchmark 指标与 7 档消融配置 |
+
+**未随仓库提供（需本地配置模型路径/权重）**：MediaPipe、YOLO/ByteTrack、RAFT-Small、RTMPose、Silero VAD、faster-whisper、pyannote/TalkNet、openSMILE/Parselmouth、本地 LLM/VLM 权重。所有缺失项均通过配置开关控制并写入 manifest 审计，不影响协议、回退路径、规则推理和基础报告。
+
 ## 5. 当前过渡期运行方式
 
 ```bash
+# V2 全流程（真实 PTS / 规则引擎默认 / 无云 API）
+python -m behavior_engine.cli run <video> --output-root outputs
+python -m behavior_engine.cli stage 2 <video> --output-root outputs
+python -m behavior_engine.cli import-review <video> --output-root outputs
+python -m behavior_engine.cli stage 3 <video> --output-root outputs
+
 # V6 兼容流水线（现有功能不失效）
 python stage1_cv_extract.py <video>
 python stage2_spot_and_pack.py <video>
@@ -143,6 +163,7 @@ python stage4_build_report.py <video>
 # V2 协议配置与旧产物导入（无需任何云 API/模型下载）
 python -m behavior_engine.cli validate-config
 python -m behavior_engine.cli import-v6 <video_name> --legacy-dir outputs/<video_name>
-python -m unittest discover -s tests/behavior_engine -v
+python -m unittest discover -s tests/behavior_engine -p 'test_*.py' -v
 python -m unittest tests.v6.test_pipeline_v6 -q
+python scripts/run_benchmark.py --ablation
 ```
