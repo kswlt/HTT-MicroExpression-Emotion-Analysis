@@ -200,6 +200,12 @@ target:
   frame_stride: 1
   label: "目标人物"
 
+# Targeted body/hand gesture extraction around the target focus bbox.
+target_body:
+  enabled: true
+  frame_stride: 5
+  upper_body_expand: {x: 2.2, y_top: 0.3, y_bottom: 4.0}
+
 triggers:
   quality_min_face: 0.25
   face:

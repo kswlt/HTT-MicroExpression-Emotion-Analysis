@@ -63,6 +63,15 @@ MACRO_ROWS = [
     ("neutral", "中性"), ("happiness", "喜悦"), ("surprise", "惊讶"),
     ("sadness", "悲伤"), ("anger", "愤怒"), ("fear", "恐惧"), ("disgust", "厌恶"),
 ]
+BODY_ROWS = [
+    ("torso_lean_deg", "身体前倾"), ("shoulder_raise", "肩部抬升"),
+    ("head_turn_deg", "头部转动"), ("arm_span_ratio", "手臂展开"),
+    ("hand_motion_speed_max", "手部速度"), ("hand_touching_face", "手触面部"),
+]
+BODY_RAW_KEYS = ["torso_lean_deg", "shoulder_raise", "head_turn_deg", "arm_span_ratio",
+                 "hand_motion_speed_max", "hand_touching_face", "arms_folded_hint"]
+BODY_COLOR = (47, 157, 143)
+TEAL_TRACK = (230, 242, 240)
 
 EVENT_TYPE_ZH = {
     "face_browDown": "眉部下压", "face_browUp": "抬眉", "face_smile": "嘴角上扬",
@@ -180,10 +189,9 @@ def _make_base_canvas() -> np.ndarray:
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     sx, sy, sw, sh = SIDEBAR
-    # Main sidebar card.
     d.rounded_rectangle((sx, sy, sx + sw, sy + sh), radius=22, fill=WHITE)
-    # Purple gradient header card.
-    hx, hy, hw, hh = sx + 14, sy + 14, sw - 28, 188
+    # Purple gradient header card (slightly shorter to fit three left sections).
+    hx, hy, hw, hh = sx + 14, sy + 14, sw - 28, 176
     c0 = np.array([88, 61, 156], dtype=float)
     c1 = np.array([139, 111, 214], dtype=float)
     ys = np.linspace(0, 1, hh)[:, None, None]
@@ -196,55 +204,64 @@ def _make_base_canvas() -> np.ndarray:
     md.rounded_rectangle((0, 0, hw - 1, hh - 1), radius=18, fill=255)
     im.paste(grad_im, (hx, hy), mask)
     d = ImageDraw.Draw(im)
-    # Decorative subtle curves.
     for k in range(4):
         pts = []
         for t in np.linspace(0, 1, 60):
             xx = hx + int(hw * 0.52 + t * hw * 0.55)
-            yy = hy + int(20 + k * 28 + 18 * math.sin(t * math.pi * 2 + k))
+            yy = hy + int(18 + k * 27 + 17 * math.sin(t * math.pi * 2 + k))
             pts.append((xx, yy))
         d.line(pts, fill=(160, 137, 224), width=1)
-    # Header texts.
-    d.ellipse((hx + 22, hy + 22, hx + 31, hy + 31), fill=(255, 190, 220))
-    d.text((hx + 40, hy + 14), "情绪观感", font=_font(18), fill=(232, 223, 250))
-    d.text((hx + 22, hy + 48), "听原声", font=_font(58, True), fill=WHITE)
-    d.text((hx + 24, hy + 132), "原声保留 · 未启用 ASR 转录，原话从略", font=_font(16), fill=(226, 216, 248))
-    # Section 1 title + pill.
-    y = 232
+    d.ellipse((hx + 22, hy + 20, hx + 31, hy + 29), fill=(255, 190, 220))
+    d.text((hx + 40, hy + 12), "情绪观感", font=_font(18), fill=(232, 223, 250))
+    d.text((hx + 22, hy + 42), "听原声", font=_font(50, True), fill=WHITE)
+    # Dynamic observation line is overlaid each frame near hy+104; static note below.
+    d.text((hx + 24, hy + 142), "原声保留 · 未启用 ASR 转录，原话从略", font=_font(13), fill=(224, 214, 247))
+    # Section 1: micro actions.
+    y = 206
     d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=PINK)
-    d.text((sx + 40, y), "微表情动作", font=_font(24, True), fill=INK)
+    d.text((sx + 40, y), "微表情动作", font=_font(22, True), fill=INK)
     pill = "动作系数"
-    tw = d.textlength(pill, font=_font(15))
-    px = sx + sw - 24 - int(tw) - 24
-    d.rounded_rectangle((px, y + 1, px + int(tw) + 24, y + 28), radius=14, fill=(243, 238, 250))
-    d.text((px + 12, y + 4), pill, font=_font(15), fill=PURPLE)
-    # Action labels.
-    action_start = 280
+    tw = d.textlength(pill, font=_font(14))
+    px = sx + sw - 24 - int(tw) - 22
+    d.rounded_rectangle((px, y + 1, px + int(tw) + 22, y + 26), radius=13, fill=(243, 238, 250))
+    d.text((px + 11, y + 4), pill, font=_font(14), fill=PURPLE)
+    action_start = 242
     for i, (key, label) in enumerate(ACTION_ROWS):
-        yy = action_start + i * 44
-        d.text((sx + 26, yy), label, font=_font(19), fill=INK)
-    # Section 2 title + pill.
-    y = 650
+        yy = action_start + i * 34
+        d.text((sx + 24, yy), label, font=_font(17), fill=INK)
+    # Section 2: body / hand gestures.
+    y = 516
+    d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=BODY_COLOR)
+    d.text((sx + 40, y), "肢体 / 手势动作", font=_font(22, True), fill=INK)
+    pill_b = "Pose + Hands"
+    twb = d.textlength(pill_b, font=_font(13))
+    pxb = sx + sw - 24 - int(twb) - 22
+    d.rounded_rectangle((pxb, y + 1, pxb + int(twb) + 22, y + 26), radius=13, fill=(232, 243, 240))
+    d.text((pxb + 11, y + 4), pill_b, font=_font(13), fill=BODY_COLOR)
+    body_start_base = 552
+    for i, (key, label) in enumerate(BODY_ROWS):
+        yy = body_start_base + i * 32
+        d.text((sx + 24, yy), label, font=_font(17), fill=INK)
+    # Section 3: HSE macro distribution.
+    y = 742
     d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=PINK)
-    d.text((sx + 40, y), "情绪分布", font=_font(24, True), fill=INK)
+    d.text((sx + 40, y), "情绪分布", font=_font(22, True), fill=INK)
     pill2 = "HSE·B2"
-    tw2 = d.textlength(pill2, font=_font(15))
-    px2 = sx + sw - 24 - int(tw2) - 24
-    d.rounded_rectangle((px2, y + 1, px2 + int(tw2) + 24, y + 28), radius=14, fill=(247, 235, 241))
-    d.text((px2 + 12, y + 4), pill2, font=_font(15), fill=PINK)
-    macro_start = 698
+    tw2 = d.textlength(pill2, font=_font(14))
+    px2 = sx + sw - 24 - int(tw2) - 22
+    d.rounded_rectangle((px2, y + 1, px2 + int(tw2) + 22, y + 26), radius=13, fill=(247, 235, 241))
+    d.text((px2 + 11, y + 4), pill2, font=_font(14), fill=PINK)
+    macro_start = 778
     for i, (key, label) in enumerate(MACRO_ROWS):
-        yy = macro_start + i * 42
-        d.text((sx + 26, yy), label, font=_font(19), fill=INK)
-    d.text((sx + 30, sy + sh - 32), "画面分类分数不代表真实情绪；条/曲线为显示平滑，原始值见数据文件",
-           font=_font(13), fill=MUTED)
+        yy = macro_start + i * 32
+        d.text((sx + 24, yy), label, font=_font(17), fill=INK)
+    d.text((sx + 26, sy + sh - 30), "画面分数不代表真实情绪；条/曲线为显示平滑",
+           font=_font(12), fill=MUTED)
     # Bottom white card.
     bx, by, bw, bh = BOTTOM
     d.rounded_rectangle((bx, by, bx + bw, by + bh), radius=18, fill=WHITE)
-    # Static labels next to eye/mouth crops in bottom-right card.
     d.text((1448 + 238, 812 + 16), "眼周 / 闭眼", font=_font(19), fill=MUTED)
     d.text((1448 + 238, 812 + 132 + 16), "嘴角上提", font=_font(19), fill=MUTED)
-    # Base canvas as BGR.
     return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
 
 
@@ -256,6 +273,25 @@ def _text_tile(text: str, size: int, bold: bool, fg: tuple[int, int, int],
     d = ImageDraw.Draw(im)
     d.text((pad_x, pad_y), text, font=font, fill=fg)
     return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
+
+
+def _text_overlay(text: str, size: int, bold: bool, fg: tuple[int, int, int]) -> tuple[np.ndarray, np.ndarray]:
+    font = _font(size, bold)
+    tw = int(font.getlength(text)) + 6
+    th = size + 8
+    im = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((2, 1), text, font=font, fill=fg + (255,))
+    arr = np.asarray(im)
+    return arr[:, :, :3][:, :, ::-1].copy(), arr[:, :, 3:4].astype(np.float32) / 255.0
+
+
+def _paste_overlay(canvas: np.ndarray, bg_bgr: np.ndarray, alpha: np.ndarray, x: int, y: int) -> None:
+    h, w = bg_bgr.shape[:2]
+    if x < 0 or y < 0 or y + h > canvas.shape[0] or x + w > canvas.shape[1]:
+        return
+    roi = canvas[y:y + h, x:x + w].astype(np.float32)
+    canvas[y:y + h, x:x + w] = np.clip(roi * (1 - alpha) + bg_bgr.astype(np.float32) * alpha, 0, 255).astype(np.uint8)
 
 
 def _load_macro_probs(row: dict[str, Any]) -> list[float] | None:
@@ -350,13 +386,32 @@ def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
             for j in range(len(MACRO_ROWS)):
                 macro[:, j] = np.interp(idx, uf, uv[:, j])
         # UI-only temporal smoothing (raw per-frame values stay untouched in stage1 files).
+        body = np.full((n_frames, len(BODY_RAW_KEYS)), np.nan, dtype=float)
+        body_path = s1 / "target_body.jsonl"
+        if body_path.is_file():
+            with body_path.open("r", encoding="utf-8-sig") as bf:
+                for line in bf:
+                    if not line.strip():
+                        continue
+                    try:
+                        br = json.loads(line)
+                    except Exception:
+                        continue
+                    bi = int(br.get("frame_index", -1))
+                    if bi < 0 or bi >= n_frames:
+                        continue
+                    for bj, bk in enumerate(BODY_RAW_KEYS):
+                        bv = _num(br.get(bk))
+                        if bv is not None:
+                            body[bi, bj] = bv
         actions = _smooth_matrix(actions, action_sigma)
         macro = _smooth_matrix(macro, macro_sigma)
         flow = _smooth_matrix(flow[:, None], 2.0)[:, 0]
         rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
+        body = _smooth_matrix(body, 2.0)
         return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
                 "focus_pid": focus_pid, "focus_label": focus_label, "target_mode": True,
-                "actions": actions, "macro": macro, "rms": rms, "flow": flow,
+                "actions": actions, "macro": macro, "body": body, "rms": rms, "flow": flow,
                 "source": Path(meta.get("source_path", ""))}
     fp = s1 / ("frame_features.jsonl" if (s1 / "frame_features.jsonl").is_file() else "frame_features.parquet")
     if fp.suffix == ".parquet":
@@ -420,6 +475,7 @@ def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
     rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
     return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
             "focus_pid": focus_pid, "actions": actions, "macro": macro,
+            "body": np.full((n_frames, len(BODY_RAW_KEYS)), np.nan),
             "rms": rms, "flow": flow, "source": Path(meta.get("source_path", ""))}
 
 
@@ -587,6 +643,9 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
     pill_prefix = _text_tile("原声", 20, True, WHITE, (38, 32, 47), pad_x=0, pad_y=0)
     watermark_tile = _text_tile("行为分析 V2.0 | 候选非结论", 14, False, (240, 236, 248),
                                 (32, 28, 43), pad_x=10, pad_y=6)
+    yes_tile = _text_tile("是", 18, True, INK, WHITE, pad_x=0, pad_y=0)
+    no_tile = _text_tile("否", 18, True, INK, WHITE, pad_x=0, pad_y=0)
+    header_cache: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     vid_mask = _rounded_mask(VID[2], VID[3], 18)
 
     def get_bottom(ci: int | None) -> np.ndarray:
@@ -650,43 +709,105 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
         _paste_alpha(canvas, chip, sub_x, sub_y, 0.86)
         _paste_alpha(canvas, strip, sub_x + chip.shape[1] + 8, sub_y + 1, 0.82)
         # ---- action rows ----
-        ax = 12 + 26
-        action_start = 280
+        action_start = 242
         act = data["actions"][fi] if fi < len(data["actions"]) else np.full(len(ACTION_ROWS), np.nan)
         for i, (key, label) in enumerate(ACTION_ROWS):
-            yy = action_start + i * 44
+            yy = action_start + i * 34
             val = float(act[i]) if i < len(act) and np.isfinite(act[i]) else 0.0
             if key == "browUp":
-                # sparkline row instead of long bar (reference last row)
-                win = min(150, fi - max(0, fi - 150) + 1)
                 lo = max(0, fi - 149)
                 arr = data["actions"][lo:fi + 1, i]
-                _draw_curve(canvas, 174, yy + 2, 184, 20, [(arr, PURPLE)], 0.0, 1.0)
-                cv.putText(canvas, f"{val:4.2f}", (394, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
-                           0.72, _bgr(INK), 2, cv.LINE_AA)
+                _draw_curve(canvas, 154, yy + 1, 192, 18, [(arr, PURPLE)], 0.0, 1.0)
+                cv.putText(canvas, f"{val:4.2f}", (360, yy + 17), cv.FONT_HERSHEY_SIMPLEX,
+                           0.62, _bgr(INK), 2, cv.LINE_AA)
                 continue
-            bx, bw, bh = 154, 212, 8
-            by = yy + 8
+            bx, bw, bh = 136, 208, 7
+            by = yy + 7
             cv.rectangle(canvas, (bx, by), (bx + bw, by + bh), _bgr(TRACK), -1)
             fill = int(np.clip(val, 0, 1) * bw)
             if fill > 0:
                 cv.rectangle(canvas, (bx, by), (bx + fill, by + bh), _bgr(PURPLE), -1)
-            cv.putText(canvas, f"{val:4.2f}", (394, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
-                       0.72, _bgr(INK), 2, cv.LINE_AA)
+            cv.putText(canvas, f"{val:4.2f}", (360, yy + 17), cv.FONT_HERSHEY_SIMPLEX,
+                       0.62, _bgr(INK), 2, cv.LINE_AA)
+        # ---- body / hand gesture rows ----
+        body_vals = data.get("body", np.full((n_frames, len(BODY_RAW_KEYS)), np.nan))
+        brow = body_vals[fi] if fi < len(body_vals) else np.full(len(BODY_RAW_KEYS), np.nan)
+        body_start = 552
+        for i, (key, label) in enumerate(BODY_ROWS):
+            yy = body_start + i * 32
+            raw = float(brow[i]) if i < len(brow) and np.isfinite(brow[i]) else None
+            if raw is None:
+                cv.putText(canvas, "  --", (360, yy + 17), cv.FONT_HERSHEY_SIMPLEX, 0.58, _bgr(INK), 1, cv.LINE_AA)
+                continue
+            if key == "torso_lean_deg":
+                norm = np.clip(abs(raw) / 25.0, 0, 1); txt = f"{raw:+5.1f}"
+            elif key == "shoulder_raise":
+                norm = np.clip(abs(raw) / 1.2, 0, 1); txt = f"{raw:+5.2f}"
+            elif key == "head_turn_deg":
+                norm = np.clip(abs(raw) / 40.0, 0, 1); txt = f"{raw:+5.1f}"
+            elif key == "arm_span_ratio":
+                norm = np.clip(raw / 2.5, 0, 1); txt = f"{raw:5.2f}"
+            elif key == "hand_motion_speed_max":
+                norm = np.clip(raw / 15.0, 0, 1); txt = f"{raw:5.1f}"
+            else:
+                norm = 1.0 if raw > 0.5 else 0.0; txt = None
+            bx, bw, bh = 136, 208, 6
+            by = yy + 8
+            cv.rectangle(canvas, (bx, by), (bx + bw, by + bh), _bgr(TEAL_TRACK), -1)
+            fill = int(np.clip(norm, 0, 1) * bw)
+            if fill > 0:
+                cv.rectangle(canvas, (bx, by), (bx + fill, by + bh), _bgr(BODY_COLOR), -1)
+            if txt is not None:
+                cv.putText(canvas, txt, (360, yy + 17), cv.FONT_HERSHEY_SIMPLEX,
+                           0.58, _bgr(INK), 2, cv.LINE_AA)
+            else:
+                tile = yes_tile if raw > 0.5 else no_tile
+                canvas[yy - 2:yy - 2 + tile.shape[0], 360:360 + tile.shape[1]] = tile
         # ---- macro rows ----
-        macro_start = 698
+        macro_start = 778
         mv = data["macro"][fi] if fi < len(data["macro"]) else np.full(len(MACRO_ROWS), np.nan)
         for i, (key, label) in enumerate(MACRO_ROWS):
-            yy = macro_start + i * 42
+            yy = macro_start + i * 32
             val = float(mv[i]) if i < len(mv) and np.isfinite(mv[i]) else 0.0
-            bx, bw, bh = 124, 232, 8
-            by = yy + 8
+            bx, bw, bh = 108, 232, 7
+            by = yy + 7
             cv.rectangle(canvas, (bx, by), (bx + bw, by + bh), _bgr(TRACK_PINK), -1)
             fill = int(np.clip(val, 0, 1) * bw)
             if fill > 0:
                 cv.rectangle(canvas, (bx, by), (bx + fill, by + bh), _bgr(PINK), -1)
-            cv.putText(canvas, f"{val*100:4.1f}%", (378, yy + 20), cv.FONT_HERSHEY_SIMPLEX,
-                       0.70, _bgr(INK), 2, cv.LINE_AA)
+            cv.putText(canvas, f"{val*100:4.1f}%", (360, yy + 17), cv.FONT_HERSHEY_SIMPLEX,
+                       0.60, _bgr(INK), 2, cv.LINE_AA)
+        # ---- dynamic observation line in purple header ----
+        expr_parts = []
+        if np.isfinite(act[0]) and float(act[0]) > 0.32:
+            expr_parts.append("嘴角上扬")
+        if np.isfinite(act[4]) and float(act[4]) > 0.32:
+            expr_parts.append("眉部下压")
+        if np.isfinite(act[1]) and float(act[1]) > 0.25:
+            expr_parts.append("双唇压紧")
+        if np.isfinite(act[2]) and float(act[2]) > 0.35:
+            expr_parts.append("闭眼")
+        if np.isfinite(act[3]) and float(act[3]) > 0.30:
+            expr_parts.append("眼周收紧")
+        if not expr_parts:
+            expr_parts.append("面部平稳")
+        body_text = "姿态平稳"
+        folded = float(brow[6]) if len(brow) > 6 and np.isfinite(brow[6]) else 0.0
+        if len(brow) > 5 and np.isfinite(brow[5]) and brow[5] > 0.5:
+            body_text = "手触面部"
+        elif len(brow) > 4 and np.isfinite(brow[4]) and brow[4] > 8.0:
+            body_text = "手部动作"
+        elif len(brow) > 2 and np.isfinite(brow[2]) and abs(brow[2]) > 10.0:
+            body_text = "头部转动"
+        elif np.isfinite(brow[0]) and abs(brow[0]) > 7.0:
+            body_text = "身体前倾" if brow[0] > 0 else "身体后仰"
+        elif folded > 0.5:
+            body_text = "双臂收拢"
+        obs_line = f"观测：{' / '.join(expr_parts[:2])} · {body_text}"
+        if obs_line not in header_cache:
+            header_cache[obs_line] = _text_overlay(obs_line, 16, True, (255, 242, 250))
+        hb, ha = header_cache[obs_line]
+        _paste_overlay(canvas, hb, ha, SIDEBAR[0] + 14 + 24, SIDEBAR[1] + 14 + 104)
         # ---- bottom text ----
         bottom = get_bottom(ci if ci >= 0 else None)
         bx0, by0 = BOTTOM[0], BOTTOM[1]

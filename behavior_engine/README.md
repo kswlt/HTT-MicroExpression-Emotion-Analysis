@@ -93,7 +93,9 @@ python scripts/run_benchmark.py --pred pred.json --gt gt.json
 python scripts/run_ablation.py path/to/video.mp4 --output-root outputs --levels face_only,face_optical_flow
 # 宽景/多人物视频：按 ROI 连续识别指定人物（裁剪放大 + 上一帧再捕获）
 python scripts/run_target_focus.py path/to/video.mp4 --config configs/target_left.yaml --output-root outputs
-# 从 V2 结果渲染 1920x1080 带分析 UI 的视频（原声保留；自动优先使用 target_focus.jsonl）
+# 目标人物的肢体姿态与手部/手势连续特征
+python scripts/run_target_body.py path/to/video.mp4 --config configs/target_left.yaml --output-root outputs
+# 从 V2 结果渲染 1920x1080 带分析 UI 的视频（原声保留；自动优先使用 target_focus.jsonl / target_body.jsonl）
 python scripts/render_v2_ui.py --video-name "<video_stem>" --output-root outputs --out publish/<dir>/analysis_ui.mp4
 ```
 
