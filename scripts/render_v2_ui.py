@@ -245,7 +245,7 @@ def _make_base_canvas() -> np.ndarray:
     # Section 3: HSE macro distribution.
     y = 742
     d.rounded_rectangle((sx + 22, y + 7, sx + 30, y + 15), radius=4, fill=PINK)
-    d.text((sx + 40, y), "情绪分布", font=_font(22, True), fill=INK)
+    d.text((sx + 40, y), "宏表情外观", font=_font(22, True), fill=INK)
     pill2 = "HSE·B2"
     tw2 = d.textlength(pill2, font=_font(14))
     px2 = sx + sw - 24 - int(tw2) - 22
@@ -255,7 +255,7 @@ def _make_base_canvas() -> np.ndarray:
     for i, (key, label) in enumerate(MACRO_ROWS):
         yy = macro_start + i * 32
         d.text((sx + 24, yy), label, font=_font(17), fill=INK)
-    d.text((sx + 26, sy + sh - 30), "画面分数不代表真实情绪；条/曲线为显示平滑",
+    d.text((sx + 26, sy + sh - 30), "外观参考与显示校准；原始 HSEmotion 概率另存数据文件",
            font=_font(12), fill=MUTED)
     # Bottom white card.
     bx, by, bw, bh = BOTTOM
@@ -299,8 +299,39 @@ def _load_macro_probs(row: dict[str, Any]) -> list[float] | None:
     return vals if any(v is not None for v in vals) else None
 
 
+def _calibrate_macro_neutral_sad(macro: np.ndarray, actions: np.ndarray, gain: float) -> np.ndarray:
+    """Display-only calibration for HSEmotion neutral/sadness confusion.
+
+    HSEmotion enet_b2_7 frequently splits calm/listening faces between neutral and
+    sadness (documented model limitation). When top1 is neutral or sadness AND facial
+    actions provide no negative-expression evidence (browDown/press low), move part of
+    the sadness mass to neutral for UI display. Raw model probabilities stay untouched.
+    """
+    if gain <= 0:
+        return macro
+    out = np.array(macro, dtype=float, copy=True)
+    n = out.shape[0]
+    for i in range(n):
+        p = out[i]
+        if not np.isfinite(p).all():
+            continue
+        top = int(np.argmax(p))
+        if top not in (0, 3):  # neutral(0) or sadness(3) in MACRO_ROWS order
+            continue
+        a = actions[i] if i < len(actions) else np.full(len(ACTION_ROWS), np.nan)
+        brow = float(a[4]) if np.isfinite(a[4]) else 0.0
+        press = float(a[1]) if np.isfinite(a[1]) else 0.0
+        neg = max(float(np.clip(brow / 0.20, 0, 1)), float(np.clip(press / 0.25, 0, 1)))
+        factor = max(0.0, gain * (1.0 - neg))
+        moved = factor * p[3]
+        p[0] += moved
+        p[3] -= moved
+        out[i] = p
+    return out
+
+
 def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
-                       macro_sigma: float = 3.0) -> dict[str, Any]:
+                       macro_sigma: float = 3.0, neutral_sad_gain: float = 0.75) -> dict[str, Any]:
     s1 = v2_root / "stage1"
     meta = json.loads((s1 / "video_meta.json").read_text(encoding="utf-8"))
     fps = float(meta.get("fps_nominal") or FPS_DEFAULT)
@@ -406,6 +437,7 @@ def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
                             body[bi, bj] = bv
         actions = _smooth_matrix(actions, action_sigma)
         macro = _smooth_matrix(macro, macro_sigma)
+        macro = _calibrate_macro_neutral_sad(macro, actions, neutral_sad_gain)
         flow = _smooth_matrix(flow[:, None], 2.0)[:, 0]
         rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
         body = _smooth_matrix(body, 2.0)
@@ -471,6 +503,7 @@ def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
                 macro[fi] = [v if v is not None else np.nan for v in pm]
     actions = _smooth_matrix(actions, action_sigma)
     macro = _smooth_matrix(macro, macro_sigma)
+    macro = _calibrate_macro_neutral_sad(macro, actions, neutral_sad_gain)
     flow = _smooth_matrix(flow[:, None], 2.0)[:, 0]
     rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
     return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
@@ -561,7 +594,7 @@ def _render_bottom_text(summary: dict[str, Any] | None) -> np.ndarray:
         for j, line in enumerate(lines2):
             d.text((18, 110 + j * 26), line, font=_font(17), fill=INK)
         d.text((18, 172), summary["meta"], font=_font(16), fill=PURPLE)
-        d.text((18, 198), "算法候选，不是情绪结论；UI 条/曲线已做显示平滑，原始逐帧值另存", font=_font(14), fill=MUTED)
+        d.text((18, 198), "算法候选，不是情绪结论；中性/悲伤易混已按动作一致性做显示校准，原始值另存", font=_font(14), fill=MUTED)
     return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
 
 
@@ -601,7 +634,7 @@ def _paste_alpha(canvas: np.ndarray, img_bgr: np.ndarray, x: int, y: int, alpha:
 def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
               end: float | None = None, output_root: str | Path = "outputs",
               progress_every: int = 500, action_sigma: float = 1.6,
-              macro_sigma: float = 3.0) -> Path:
+              macro_sigma: float = 3.0, neutral_sad_gain: float = 0.75) -> Path:
     v2_root = (Path(output_root) / video_name / "v2").resolve()
     s4 = v2_root / "stage4"
     timeline = json.loads((s4 / "timeline.json").read_text(encoding="utf-8"))
@@ -617,7 +650,8 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
     duration = float(vmeta.get("duration_sec") or 0.0)
     # frame count from video meta or pts
     data = _load_compact_data(v2_root, int(vmeta.get("frame_count") or 0),
-                              action_sigma=action_sigma, macro_sigma=macro_sigma)
+                              action_sigma=action_sigma, macro_sigma=macro_sigma,
+                              neutral_sad_gain=neutral_sad_gain)
     pts = data["pts"]
     n_frames = len(pts)
     if end is None:
@@ -868,10 +902,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--end", type=float, default=None)
     ap.add_argument("--action-smooth-sigma", type=float, default=1.6)
     ap.add_argument("--macro-smooth-sigma", type=float, default=3.0)
+    ap.add_argument("--neutral-sad-calibration", type=float, default=0.75,
+                    help="display-only neutral/sadness confusion correction gain (0 disables)")
     args = ap.parse_args(argv)
     render_ui(args.video_name, args.out, start=args.start, end=args.end,
               output_root=args.output_root, action_sigma=args.action_smooth_sigma,
-              macro_sigma=args.macro_smooth_sigma)
+              macro_sigma=args.macro_smooth_sigma,
+              neutral_sad_gain=args.neutral_sad_calibration)
     return 0
 
 
