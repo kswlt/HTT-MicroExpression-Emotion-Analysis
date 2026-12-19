@@ -1,0 +1,79 @@
+import sys
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+"""Export short H/V review cuts from an already computed V3 store."""
+import argparse, subprocess
+from pathlib import Path
+from types import SimpleNamespace
+import cv2 as cv
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from behavior_engine.v3.render import Screen, put, clock, MUTED, VIOLET, WHITE, INK
+
+FREG='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
+FBOLD='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+def font(n,b=False): return ImageFont.truetype(FBOLD if b else FREG,n)
+def label(im,s,xy,size,fill=INK,b=False): ImageDraw.Draw(im).text(xy,s,font=font(size,b),fill=fill)
+
+def render(src,root,dest,orient,lo,hi):
+    screen=Screen(SimpleNamespace(root=Path(root),fps=25))
+    cap=cv.VideoCapture(str(src));cap.set(cv.CAP_PROP_POS_FRAMES,lo)
+    size='1920x1080' if orient=='landscape' else '1080x1920'
+    cmd=['ffmpeg','-v','error','-n','-f','rawvideo','-pix_fmt','rgb24','-s',size,'-r','25','-i','-','-ss',str(lo/25),'-t',str((hi-lo)/25),'-i',str(src),'-map','0:v','-map','1:a:0','-c:v','libx264','-preset','veryfast','-crf','19','-c:a','aac','-b:a','192k','-movflags','+faststart',str(dest)]
+    with subprocess.Popen(cmd,stdin=subprocess.PIPE) as p:
+      for i in range(lo,hi):
+        ok,raw=cap.read()
+        if not ok: raise IOError(i)
+        # Original source video is full frame. The face/action panel comes from the
+        # corresponding V3 observations. Transcript lane explicitly says global.
+        ui=screen.draw(i,raw)
+        rgb=cv.cvtColor(raw,cv.COLOR_BGR2RGB)
+        if orient=='landscape':
+          page=Image.new('RGB',(1920,1080),'#F7F7F4')
+          # Whole original frame remains visible. Evidence panel uses warm white and
+          # muted modality colors, with no subtitles attributed to the target.
+          page.paste(Image.fromarray(rgb).resize((1320,743)),(580,36))
+          label(page,'黄婷婷｜面部动作与姿态',(42,42),35,'#24242B',True)
+          label(page,'原片 '+clock(i/25),(42,91),27,'#6957A5',True)
+          row=screen.rows[i]; sample=screen.samples[i]
+          names=[('嘴角上扬',row['actions'].get('smile'),'#6957A5'),('眼睑闭合',row['actions'].get('blink'),'#6957A5'),('下颌张开',row['actions'].get('jaw'),'#6957A5'),('双唇压紧',row['actions'].get('press'),'#6957A5'),('眉部上移',row['actions'].get('browUp'),'#6957A5'),('眉部下移',row['actions'].get('browDown'),'#6957A5')]
+          d=ImageDraw.Draw(page)
+          for j,(name,val,color) in enumerate(names):
+            y=172+j*62; label(page,name,(44,y),23,'#42414A');
+            d.rounded_rectangle((205,y+5,447,y+18),6,fill='#E9E7E1')
+            if val is not None:d.rounded_rectangle((205,y+5,205+int(242*max(0,min(1,val))),y+18),6,fill=color)
+            label(page,'缺测' if val is None else f'{val:.2f}',(460,y),22,'#24242B',True)
+          pose=sample['pose'] if sample and sample['valid'] else {}
+          label(page,'身体与手部',(44,568),26,'#257E88',True)
+          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
+          for j,(name,val) in enumerate(body):label(page,name+'   '+('不可用' if val is None else f'{val:.2f}'),(45,620+j*46),22,'#257E88')
+          d.line((40,790,510,790),fill='#DAD8D1',width=2)
+          label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88')
+          label(page,'不作为黄婷婷个人发言归属',(42,856),21,'#5D5B62')
+          label(page,'可见动作记录；不推断心理动机',(42,908),22,'#42414A')
+        else:
+          page=Image.new('RGB',(1080,1920),'#F7F7F4')
+          page.paste(Image.fromarray(rgb).resize((1080,608)),(0,0))
+          row=screen.rows[i];sample=screen.samples[i];d=ImageDraw.Draw(page)
+          label(page,'黄婷婷｜可见动作观察',(40,648),36,'#24242B',True)
+          label(page,'原片 '+clock(i/25),(40,700),29,'#6957A5',True)
+          for j,(name,key) in enumerate([('嘴角上扬','smile'),('眼睑闭合','blink'),('下颌张开','jaw'),('双唇压紧','press'),('眉部上移','browUp'),('眉部下移','browDown')]):
+            y=785+j*78;val=row['actions'].get(key)
+            label(page,name,(42,y),27,'#42414A');d.rounded_rectangle((310,y+7,822,y+23),8,fill='#E9E7E1')
+            if val is not None:d.rounded_rectangle((310,y+7,310+int(512*max(0,min(1,val))),y+23),8,fill='#6957A5')
+            label(page,'缺测' if val is None else f'{val:.2f}',(846,y),26,'#24242B',True)
+          pose=sample['pose'] if sample and sample['valid'] else {}
+          label(page,'身体与手部',(42,1285),30,'#257E88',True)
+          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
+          for j,(name,val) in enumerate(body):label(page,name+'    '+('不可用' if val is None else f'{val:.2f}'),(42,1345+j*58),26,'#257E88')
+          label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88')
+          label(page,'不归属为黄婷婷个人发言',(42,1620),24,'#5D5B62')
+          label(page,'动作仅作画面观察，不推断心理动机',(42,1690),24,'#42414A')
+        arr=np.asarray(page)
+        p.stdin.write(arr.tobytes())
+    cap.release()
+    if p.wait(): raise RuntimeError('ffmpeg encoding failed')
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('root');p.add_argument('out');p.add_argument('--orientation',choices=['landscape','portrait'],required=True);p.add_argument('--start',type=float,default=790);p.add_argument('--end',type=float,default=808);a=p.parse_args();Path(a.out).parent.mkdir(parents=True,exist_ok=True);render(a.source,a.root,a.out,a.orientation,round(a.start*25),round(a.end*25))
+if __name__=='__main__':main()

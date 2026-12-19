@@ -179,7 +179,7 @@ class Screen:
             put(out,fmt.format(v) if v is not None else "不可用",456,788+49*j,22,TEAL if v is not None else MUTED,right=True)
         seg=self.text[f["segment"]] if f["segment"] is not None else None
         if seg:
-            put(out,clock(seg["start"])+" – "+clock(seg["end"])+"   ·   说话人未确认",685,856,19,MUTED)
+            put(out,"全局转录  ·  说话人未确认  ·  非黄婷婷个人发言标注",685,856,19,MUTED)
             text,uncertain=caption(seg,t)
             if uncertain:
                 put(out,"部分字词待核",1514,856,19,PINK,right=True)

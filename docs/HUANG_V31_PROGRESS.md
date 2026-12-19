@@ -1,0 +1,31 @@
+# 黄婷婷 V3.1 本机进展记录
+
+## 本轮可复现产物
+
+原始视频 25 fps，V3.1 窗口为帧 19250–21967（原片 12:50.00–14:38.68）。`outputs/huang_v31` 保存四阶段输出；Stage1–4 实际完成。原始视频和旧版输出未覆盖。
+
+环境：项目 `.venv` 使用 Python 3.11.15，MediaPipe 0.10.21、OpenCV contrib 4.11.0.86、NumPy 1.26.4、SciPy 1.15.3、Pillow 11.3.0、ONNX Runtime 1.32.0。无额外模型下载。旧系统 Python 缺 mediapipe；使用项目隔离环境解决。模型运行记录显示本地 CPU/XNNPACK；未据此声称 GPU/8GB 显存已验收。
+
+Stage1 2717 帧，2702 有效观测，13 帧大侧脸无效，2 帧手部投影门控；宏表情 539 帧有输出；手速 28 帧有值。Stage2 191 原子事件，其中 candidate 50、confounded 33、context 108。Stage4 完整生成 1920×1080、25 fps、108.68 秒、H.264/AAC 文件，约 43.6 MB。逐帧样图仍显示旧紫白布局，未作为最终交付。
+
+## 新增横竖短样片
+
+从同一原片帧区间 19750–20200（13:10.00–13:28.00）及上述特征数据输出：
+
+- `publish/huang_v31_samples/review_landscape.mp4`，1920×1080，18 秒，5,877,094 字节。
+- `publish/huang_v31_samples/review_portrait.mp4`，1080×1920，18 秒，4,612,519 字节。
+
+均为 H.264/AAC，25 fps，450 帧。完整解码与播放器空设备解码到片尾成功。抽查 13:17 帧。字幕通道标为“全局转录｜说话人未确认”，明确不归属黄婷婷。面部六项显示 blendshape 动作系数，非 FACS AU 或情绪概率；身体显示原有 pose 读数及缺测。两版原片区间与成片均解码为 16 kHz 单声道，零延迟相关系数均为 0.999989。
+
+## 测试及限制
+
+`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/behavior_engine`：49 passed。系统 Python 有 SciPy/NumPy 兼容警告；隔离环境未安装 pytest，故测试使用系统解释器。短片以 V3.1 预计算特征离线渲染，无模型重跑。
+
+当前已修复展示层的字幕归属提示，但说话人归属算法仍为 unknown，未解决。没有 OpenFace/LibreFace FACS AU 的逐帧输出或独立标注，因此 AU 缺测和准确率未验证。宏表情分类没有新校准。本批只生成短样片，完整暖白横竖成片尚未生成。横竖样片为暖白底和简化指标栏，但人脸与动作定性分析、手部动作解释及安全区仍需进一步设计验收。性能报告未量整段 GPU 峰值和完整过程耗时。
+
+复现：
+
+```bash
+src=$(find ~/Downloads -maxdepth 1 -name '*御三家*.mp4' -print -quit)
+.venv/bin/python scripts/render_review_samples.py "$src" outputs/huang_v31 publish/huang_v31_samples/replay.mp4 --orientation landscape --start 790 --end 808
+```
