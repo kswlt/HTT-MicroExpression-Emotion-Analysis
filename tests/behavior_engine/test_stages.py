@@ -9,7 +9,8 @@ import cv2 as cv
 import numpy as np
 
 from behavior_engine.benchmarks import (ablation_configs, evaluate_predictions,
-                                        sample_negative_windows, summarize_negative_sampling)
+                                        processing_rate_metrics, sample_negative_windows,
+                                        summarize_negative_sampling)
 from behavior_engine.core.config import load_config
 from behavior_engine.core.io import read_json, read_jsonl, write_json, write_jsonl
 from behavior_engine.core.interfaces.trigger import TriggerContext
@@ -207,6 +208,19 @@ class Stage2Tests(unittest.TestCase):
         self.assertIn("median", rb["raw_bs_browDownLeft"])
         self.assertGreater(rb["raw_bs_browDownLeft"]["n_defined_bins"], 0)
 
+    def test_baseline_family_quality_filter(self):
+        rows = []
+        for i in range(10):
+            rows.append({"pts_sec": i / 30.0, "person_id": "p1", "shot_id": 0,
+                         "raw_face_valid": 0, "raw_face_quality_score": 0.0,
+                         "raw_bs_browDownLeft": 0.1, "raw_flow_validity": 0.0,
+                         "raw_flow_motion_mean": 0.2, "raw_rms_db": -25.0 + i * 0.1})
+        b = build_multilevel_baselines(rows, self.cfg)
+        pb = b["person_baseline"]["p1"]
+        self.assertEqual(pb["raw_bs_browDownLeft"]["n"], 0)
+        self.assertEqual(pb["raw_flow_motion_mean"]["n"], 0)
+        self.assertEqual(pb["raw_rms_db"]["n"], 10)
+
     def test_triggers_emit_independent_atomic_events(self):
         b = build_multilevel_baselines(self.rows, self.cfg)
         ctx = TriggerContext("demo", 30.0, {"rows": self.rows}, b, self.cfg)
@@ -306,6 +320,28 @@ class OpenFaceAndBatchTests(unittest.TestCase):
         self.assertTrue(any(r["event"] == "batch_reduced" for r in mm.audit))
         self.assertEqual(live["n"], 0)
         self.assertEqual(live["max"], 1)
+
+    def test_model_manager_dtype_fallback_on_gpu_oom(self):
+        from behavior_engine.core.model_manager import ModelManager
+        cfg = load_config()
+        cfg["model_manager"]["allow_cpu_fallback"] = False
+        mm = ModelManager(cfg)
+        seen = []
+        class Fake:
+            def __init__(self, device, dtype):
+                self.device, self.dtype = device, dtype
+                seen.append(dtype)
+            def close(self):
+                pass
+        def loader(device="cpu", dtype="fp16"):
+            if device != "cpu" and dtype == "fp16":
+                raise RuntimeError("CUDA out of memory")
+            return Fake(device, dtype)
+        out = mm.run("m_dtype", loader, lambda b: f"{b.device}:{b.dtype}", requires_gpu=True, dtype="fp16")
+        self.assertEqual(out, "cuda:int8")
+        self.assertIn("gpu_load_dtype_failed", [r["event"] for r in mm.audit])
+        self.assertTrue(processing_rate_metrics(10.0, 60.0)["processing_sec_per_hour"] == 600.0)
+        self.assertIsNone(processing_rate_metrics(10.0, 0.0)["processing_sec_per_hour"])
 
 
 class LocalAdapterTests(unittest.TestCase):

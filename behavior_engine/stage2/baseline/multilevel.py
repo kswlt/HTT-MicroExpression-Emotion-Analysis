@@ -66,8 +66,35 @@ def rolling_median(values: list[float | None], pts: list[float], window_sec: flo
     return out
 
 
-def _group_stats(rows: list[dict[str, Any]], keys: list[str], min_samples: int) -> dict[str, Any]:
-    return {k: robust_stats([r.get(k) for r in rows], min_samples) for k in keys}
+def _key_quality_ok(r: dict[str, Any], key: str, quality_min: float) -> bool:
+    """Family-aware observation quality filter for baseline samples."""
+    fv = r.get("raw_face_valid")
+    fq = r.get("raw_face_quality_score")
+    face_ok = True if fv is None else (bool(fv) and (fq is None or float(fq) >= quality_min))
+    if key.startswith(("raw_bs_", "raw_face_", "raw_macro_", "raw_au_")):
+        return face_ok
+    if key.startswith("raw_flow_"):
+        val = r.get("raw_flow_validity")
+        if val is not None and float(val) <= 0:
+            return False
+        return face_ok if fv is not None else True
+    if key.startswith("raw_pose_"):
+        pq = r.get("raw_pose_quality")
+        return True if pq is None else float(pq) >= quality_min
+    if key.startswith("raw_hand_"):
+        return True
+    if key.startswith(("raw_rms_", "raw_f0_", "raw_speech_", "raw_person_speech_")):
+        return r.get(key) is not None
+    return face_ok if fv is not None else True
+
+
+def _group_stats(rows: list[dict[str, Any]], keys: list[str], min_samples: int,
+                 quality_min: float = 0.0) -> dict[str, Any]:
+    out = {}
+    for k in keys:
+        filtered = [r.get(k) for r in rows if _key_quality_ok(r, k, quality_min)]
+        out[k] = robust_stats(filtered, min_samples)
+    return out
 
 
 def rolling_baseline_summary(rows: list[dict[str, Any]], keys: list[str], window_sec: float = 30.0,
@@ -133,20 +160,16 @@ def build_multilevel_baselines(rows: list[dict[str, Any]], cfg: dict[str, Any]) 
     quality_min = float(s2.get("baseline_min_face_quality", 0.25))
     rolling_sec = float(s2.get("rolling_window_sec", 30.0))
     raw_keys = sorted({k for r in rows for k in r.keys() if k.startswith("raw_")})
-    # Exclude purely categorical-ish global booleans from baseline stats? Keep numeric only.
-    def face_ok(r: dict[str, Any]) -> bool:
-        fv = r.get("raw_face_valid")
-        if fv is None:
-            return True  # modality may not use face
-        q = r.get("raw_face_quality_score")
-        return bool(fv) and (q is None or float(q) >= quality_min)
 
     persons = sorted({str(r.get("person_id")) for r in rows})
     shots = sorted({int(r.get("shot_id", 0)) for r in rows})
     out: dict[str, Any] = {
-        "method": "robust median/MAD/p10/p90; reliability=min(1,n/min_samples); no zero fill",
+        "method": "robust median/MAD/p10/p90 with person/shot/speech/quality filters; reliability=min(1,n/min_samples); no zero fill",
         "min_samples": min_samples,
         "quality_min": quality_min,
+        "quality_filtering": {"face": "raw_face_valid & raw_face_quality_score",
+                              "flow": "raw_flow_validity>0 & face quality",
+                              "pose": "raw_pose_quality", "audio": "raw key present"},
         "rolling": {"window_sec": rolling_sec, "method": "centered_median_pts_window",
                     "resolution_sec": 1.0,
                     "scope": "per person and feature; PTS-binned 1s median then centered median filter",
@@ -157,27 +180,26 @@ def build_multilevel_baselines(rows: list[dict[str, Any]], cfg: dict[str, Any]) 
         "speech_baseline": {},
         "non_speech_baseline": {},
         "rolling_baseline": {},
-        "global_baseline": _group_stats(rows, raw_keys, min_samples),
+        "global_baseline": _group_stats(rows, raw_keys, min_samples, quality_min),
     }
     for pid in persons:
         pr = [r for r in rows if str(r.get("person_id")) == pid]
-        valid_pr = [r for r in pr if face_ok(r) or not any(k.startswith("raw_bs_") for k in raw_keys)]
-        out["person_baseline"][pid] = _group_stats(valid_pr, raw_keys, min_samples)
-        out["rolling_baseline"][pid] = rolling_baseline_summary(valid_pr, raw_keys, rolling_sec)
+        out["person_baseline"][pid] = _group_stats(pr, raw_keys, min_samples, quality_min)
+        out["rolling_baseline"][pid] = rolling_baseline_summary(pr, raw_keys, rolling_sec)
+        speech_scope = "person" if any(r.get("raw_person_speech_mask") is not None for r in pr) else "global_audio_proxy"
         speech_rows = [r for r in pr if r.get("raw_person_speech_mask") is True or
                        (r.get("raw_person_speech_mask") is None and r.get("raw_speech_mask_global") == 1)]
         nonspeech_rows = [r for r in pr if r.get("raw_person_speech_mask") is False or
                           (r.get("raw_person_speech_mask") is None and r.get("raw_speech_mask_global") == 0)]
         out["speech_baseline"][pid] = {
-            "speech_scope": "person" if any(r.get("raw_person_speech_mask") is not None for r in pr) else "global_audio_proxy",
-            "stats": _group_stats(speech_rows, raw_keys, min_samples),
+            "speech_scope": speech_scope,
+            "stats": _group_stats(speech_rows, raw_keys, min_samples, quality_min),
         }
         out["non_speech_baseline"][pid] = {
-            "speech_scope": "person" if any(r.get("raw_person_speech_mask") is not None for r in pr) else "global_audio_proxy",
-            "stats": _group_stats(nonspeech_rows, raw_keys, min_samples),
+            "speech_scope": speech_scope,
+            "stats": _group_stats(nonspeech_rows, raw_keys, min_samples, quality_min),
         }
     for sid in shots:
         sr = [r for r in rows if int(r.get("shot_id", 0)) == sid]
-        valid_sr = [r for r in sr if face_ok(r) or not any(k.startswith("raw_bs_") for k in raw_keys)]
-        out["shot_baseline"][str(sid)] = _group_stats(valid_sr, raw_keys, min_samples)
+        out["shot_baseline"][str(sid)] = _group_stats(sr, raw_keys, min_samples, quality_min)
     return out

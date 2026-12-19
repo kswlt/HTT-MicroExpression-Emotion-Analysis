@@ -29,7 +29,7 @@
 
 ### Stage2 事件引擎 (`behavior_engine/stage2/`)
 
-- `baseline/multilevel.py`: Person / Shot / Rolling / Speech / Non-speech 鲁棒基线（median/MAD/p10/p90，reliability=min(1,n/min_samples)，样本不足不强行可信）；Rolling 基线基于真实 PTS 分箱滚动中位数并输出摘要统计。
+- `baseline/multilevel.py`: Person / Shot / Rolling / Speech / Non-speech 鲁棒基线（median/MAD/p10/p90，reliability=min(1,n/min_samples)，样本不足不强行可信）；按特征家族过滤质量（face/flow/pose/audio），Rolling 基线基于真实 PTS 分箱滚动中位数并输出摘要统计。
 - `triggers/channels.py`: 9 个统一 `Trigger`：FaceMotion、OpticalFlow、HeadMotion、BodyPose、Gesture、AudioChange、SpeechPause、Dialogue、Interaction；单通道可独立产生事件。
 - 微表情候选支持完整/不完整 OAO、多峰、遮挡截断、说话期间局部动作；按幅度、速度、持续时间、质量排序 (`candidate_score`)。
 - `clustering/clusterer.py`: AtomicEvent / EventCluster 两级结构；证据+时序关系聚类，保留原子事件边界；不依赖固定 3 秒合并；计算 HSEmotion 宏微反差 `mismatch_flag`。
@@ -55,7 +55,7 @@
 ### 工程与资源 (`behavior_engine/core/`)
 
 - 统一数据协议 v2.0、YAML 配置、组件注册表、缓存/断点续跑 manifest、JSONL 日志、显式缺失持久化。
-- `model_manager.py`: 8GB 显存约束下 GPU 串行加载/按需卸载/CPU 回退/峰值显存与运行审计；支持 `run_batched` 自适应批大小（OOM 自动降批/CPU 回退）。
+- `model_manager.py`: 8GB 显存约束下 GPU 串行加载/按需卸载/CPU 回退/峰值显存与运行审计；支持 `run_batched` 自适应批大小（OOM 自动降批/CPU 回退）；GPU 加载 OOM 时按 `fp16 -> int8 -> int4` 精度降级再回退 CPU。
 - Stage1 逐模态推理错误隔离：单模态异常计数/样例写入 manifest 与日志，不导致整条流水线中断。
 - Stage2 证据光流热力图优先使用已配置本地权重的 RAFT-Small 复核，否则回退 DIS。
 - `benchmarks/`: 检测召回/精确率/每分钟假阳性/OAO 时间误差、追踪/说话人/关联/证据引用/无依据推断/耗时/显存/Codex 队列指标；7 档消融配置；未触发窗口抽样（negative sampling）；`scripts/run_ablation.py` 可按消融档位逐级运行并保存摘要。

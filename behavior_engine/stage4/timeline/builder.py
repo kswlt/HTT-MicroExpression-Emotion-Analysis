@@ -149,6 +149,11 @@ def build_timeline_artifacts(v2_root: Path, cfg: dict[str, Any]) -> dict[str, An
                                                 "onset_sec": ev.get("onset_sec"), "apex_sec": ev.get("apex_sec"),
                                                 "offset_sec": ev.get("offset_sec")})
 
+    from ...benchmarks.negative import summarize_negative_sampling
+    duration = float(video_meta.get("duration_sec") or 0.0)
+    negative_sampling = summarize_negative_sampling(
+        {"video_meta": {"duration_sec": duration}, "event_clusters": clusters},
+        n=5, window_sec=5.0, seed=0)
     timeline = {
         "schema_version": "2.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -174,6 +179,7 @@ def build_timeline_artifacts(v2_root: Path, cfg: dict[str, Any]) -> dict[str, An
         "curves": curves,
         "audio_curve": audio_curve,
         "pose_frames": pose_frames,
+        "negative_sampling": negative_sampling,
         "status_legend": ["confirmed", "probable", "uncertain", "artifact", "rejected"],
         "no_causal_claims": True,
         "no_psychological_probability": True,

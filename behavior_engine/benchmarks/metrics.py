@@ -99,8 +99,21 @@ def unsupported_inference_ratio(assessments: list[dict[str, Any]]) -> float:
     return round(bad / len(assessments), 4)
 
 
+def processing_rate_metrics(elapsed_sec: float, video_duration_sec: float) -> dict[str, float | None]:
+    if elapsed_sec is None or video_duration_sec is None or video_duration_sec <= 0:
+        return {"processing_sec_per_hour": None, "realtime_factor": None}
+    return {
+        "processing_sec_per_hour": round(float(elapsed_sec) * (3600.0 / float(video_duration_sec)), 2),
+        "realtime_factor": round(float(video_duration_sec) / max(float(elapsed_sec), 1e-9), 3),
+    }
+
+
 def evaluate_predictions(pred: dict[str, Any], gt: dict[str, Any]) -> dict[str, Any]:
     dur = float(gt.get("duration_sec") or pred.get("duration_sec") or 1.0)
+    rate = processing_rate_metrics(pred.get("elapsed_sec"), dur)
+    hourly = pred.get("processing_sec_per_hour")
+    if hourly is None:
+        hourly = rate["processing_sec_per_hour"]
     met = detection_metrics(pred.get("atomic_events", []), gt.get("atomic_events", []), dur,
                             tolerance_sec=float(gt.get("tolerance_sec", 0.25)))
     pack_refs = {r for p in pred.get("evidence_packs", []) for r in
@@ -114,7 +127,9 @@ def evaluate_predictions(pred: dict[str, Any], gt: dict[str, Any]) -> dict[str, 
         "evidence_ref_correctness": evidence_ref_correctness(
             {"l1_behavior": [{"ref_id": r} for r in pack_refs]}, pack_refs),
         "unsupported_inference_ratio": unsupported_inference_ratio(pred.get("assessments", [])),
-        "hourly_processing_sec": pred.get("processing_sec_per_hour"),
+        "hourly_processing_sec": hourly,
+        "processing_sec_per_hour": hourly,
+        "realtime_factor": rate["realtime_factor"],
         "peak_vram_mb": pred.get("peak_vram_mb"),
         "codex_pending_count": pred.get("codex_pending_count", 0),
         "missed_negative_sample_checked": gt.get("missed_negative_sample_checked"),

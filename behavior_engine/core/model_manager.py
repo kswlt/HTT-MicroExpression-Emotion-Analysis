@@ -86,24 +86,48 @@ class ModelManager:
             if model_key in self._loaded:
                 self._unload(model_key)
             t0 = time.time()
-            try:
-                backend = self._instantiate(loader, device, dtype)
-            except Exception as exc:
-                if device != "cpu" and (self.allow_cpu_fallback or self._is_oom(exc)):
+            dtypes = [dtype] + [d for d in self.dtype_options if d != dtype]
+            last_exc: Exception | None = None
+            backend = None
+            used_dtype = dtype if device != "cpu" else "cpu"
+            if device != "cpu":
+                # Try lower-precision dtypes on GPU OOM before falling back to CPU.
+                for attempt in dtypes:
+                    try:
+                        backend = self._instantiate(loader, device, attempt)
+                        used_dtype = attempt
+                        last_exc = None
+                        break
+                    except Exception as exc:
+                        last_exc = exc
+                        if self._is_oom(exc):
+                            self.audit.append({"model": model_key, "event": "gpu_load_dtype_failed",
+                                               "dtype": attempt,
+                                               "error": type(exc).__name__ + ": " + str(exc)[:250]})
+                            continue
+                        break
+            else:
+                try:
+                    backend = self._instantiate(loader, device, "cpu")
+                    used_dtype = "cpu"
+                except Exception as exc:
+                    last_exc = exc
+            if backend is None and last_exc is not None:
+                if device != "cpu" and (self.allow_cpu_fallback or self._is_oom(last_exc)):
                     self.audit.append({"model": model_key, "event": "gpu_load_failed_fallback_cpu",
-                                       "error": type(exc).__name__ + ": " + str(exc)[:300],
+                                       "error": type(last_exc).__name__ + ": " + str(last_exc)[:300],
                                        "load_sec": round(time.time() - t0, 3)})
                     device = "cpu"
-                    backend = self._instantiate(loader, device, dtype)
+                    used_dtype = "cpu"
+                    backend = self._instantiate(loader, device, "cpu")
                 else:
                     self.audit.append({"model": model_key, "event": "load_failed",
-                                       "error": type(exc).__name__ + ": " + str(exc)[:300]})
-                    raise
+                                       "error": type(last_exc).__name__ + ": " + str(last_exc)[:300]})
+                    raise last_exc
             self._loaded[model_key] = {"backend": backend, "device": device,
-                                       "dtype": dtype if device != "cpu" else "cpu",
-                                       "loaded_at": time.time()}
+                                       "dtype": used_dtype, "loaded_at": time.time()}
             self.audit.append({"model": model_key, "event": "load_ok", "device": device,
-                               "dtype": dtype if device != "cpu" else "cpu",
+                               "dtype": used_dtype,
                                "load_sec": round(time.time() - t0, 4)})
         return self._loaded[model_key]
 
