@@ -87,3 +87,26 @@ def test_audio_boundary_and_subtitle_timestamp(tmp_path):
     assert [r["segment"] for r in rows]==[None,0,None]
     assert [r["global_voice"] for r in rows]==[False,True,False]
     assert timestamp(802.48)=="00:13:22,480"
+
+
+def test_invalid_frames_break_runs():
+    from behavior_engine.v3.events import runs
+    import numpy as np
+    assert list(runs(np.array([.1,.6,.9,.5,np.nan,.8,.1]),.7,.4))==[(1,3),(5,5)]
+
+
+def test_cluster_cannot_mix_person_audio_or_windows():
+    from behavior_engine.v3.events import cluster
+    base=dict(window=1,person_id=PID,onset=2,onset_sec=.08,offset_sec=.2,version="v")
+    items=[dict(base,id="a"),dict(base,id="b",person_id="global_audio"),dict(base,id="c",window=2)]
+    assert len(cluster(items))==3
+
+
+def test_occluded_aperture_not_faked_as_blink():
+    from behavior_engine.v3.events import detect
+    rows=[dict(frame=i,pts=i/25,window=0,person_id=PID,version="test",rotation=None,voice=True,
+               person_speech="unknown",speaker="unknown",quality=.8,actions={"blink":v},
+               pose={},peers=None,body_sample=False,eye_ratio=.22 if i==20 else .04)
+          for i,v in enumerate([0]*20+[.8]+[0]*5+[.8]+[0]*10)]
+    events,_=detect(rows,25)
+    assert [e["apex"] for e in events]==[26]

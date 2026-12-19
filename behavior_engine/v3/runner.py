@@ -41,4 +41,7 @@ def main(argv):
     from .features import features
     features(store)
     if args.until=="stage1": return 0
+    from .events import stage2
+    stage2(store)
+    if args.until=="stage2": return 0
     return 0

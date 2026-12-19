@@ -30,12 +30,20 @@ def speaker_cues(rows,fps):
                 r["person_speech"]="possible_av_sync"
 
 
+def eye_ratio(lm):
+    def distance(a,b):
+        return float(np.linalg.norm(lm[a,:2]-lm[b,:2]))
+    return .5*(distance(159,145)/max(1,distance(33,133))+
+               distance(386,374)/max(1,distance(263,362)))
+
+
 def features(store):
     def run(d,version):
         pose=indexed(store,"body/pose.jsonl")
         hands=indexed(store,"body/hands.jsonl")
         macro=indexed(store,"macro/predictions.jsonl")
         peers=indexed(store,"peers/context.jsonl")
+        lm=np.load(store.root/"face/points.npy",mmap_mode="r")
         rows=[]
         for f,m,a in zip(lines(store.root/"face/observations.jsonl"),lines(store.root/"motion/flow.jsonl"),
                          lines(store.root/"audio/frames.jsonl"),strict=True):
@@ -59,6 +67,7 @@ def features(store):
                        hands={k:v["proximity"] for k,v in h.items()},peers=peers.get(i,{}).get("others"),
                        voice=a["global_voice"],rms_db=a["rms_db"],speaker=a["speaker"],
                        person_speech=a["person_speech"],segment=a["segment"])
+            frame["eye_ratio"]=eye_ratio(lm[f["landmark_index"]]) if valid else None
             rows.append(frame)
         speaker_cues(rows,store.fps)
         dump(d/"features.jsonl",rows)
