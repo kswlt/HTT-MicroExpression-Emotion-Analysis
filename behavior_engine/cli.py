@@ -127,6 +127,11 @@ def cmd_export_review(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import sys
+    tokens = argv if argv is not None else sys.argv[1:]
+    if tokens[:1] == ["v3"]:
+        from .v3.runner import main as run_v3
+        return run_v3(tokens[1:])
     ap = argparse.ArgumentParser(prog="behavior-engine")
     sub = ap.add_subparsers(dest="command", required=True)
 
