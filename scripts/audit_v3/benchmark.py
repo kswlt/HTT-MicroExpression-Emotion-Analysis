@@ -58,7 +58,7 @@ def main():
     e, g, packs = [list(rows(t/(k+'.jsonl'))) for k in ('atomic_events','event_clusters','evidence_packs')]
     atoms = {r['event_id']:r for r in e}
     assert len(atoms)==len(e) and Counter(k for c in g for k in c['atomic_event_ids'])==Counter(atoms.keys())
-    ui = _load_compact_data(args.root,n)
+    ui = _load_compact_data(args.root,n,neutral_sad_gain=.75)
     base = _load_compact_data(args.root,n,neutral_sad_gain=0)
     shift = ui['macro'][:,0]-base['macro'][:,0]
     valid = np.array([bool(r['valid_quality'] and r['detected'] and not r['interpolated']) for r in f])

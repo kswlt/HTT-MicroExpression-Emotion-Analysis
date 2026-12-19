@@ -33,3 +33,29 @@ def test_cache_lineage(tmp_path):
     (tmp_path/"events/data").write_text("bad")
     with pytest.raises(ValueError,match="corrupt"):
         store.stage("events",["face"],{},[],produce)
+
+
+def test_hand_association_and_speed():
+    import numpy as np
+    from behavior_engine.v3.body import associate
+    def hand(x):
+        return np.array([[x,10.]]*21)
+    points={"left_wrist":[20.,10.]}
+    box=[0,0,15,20]
+    a=associate([hand(20),hand(110)],points,40,box,{},0,.21)
+    assert list(a)==["left"] and a["left"]["speed"] is None
+    b=associate([hand(12)],points,40,box,a,.2,.21)
+    assert b["left"]["speed"]==1 and b["left"]["proximity"]=="overlap"
+    assert associate([hand(12)],points,40,box,a,.5,.21)["left"]["speed"] is None
+    assert not associate([hand(12)],{},40,box,a,.5,.21)
+
+
+def test_rotation_compensation():
+    import cv2 as cv
+    import numpy as np
+    from behavior_engine.v3.motion import registration
+    a=np.random.default_rng(0).uniform(5,120,(478,2)).astype(np.float32)
+    b=cv.transform(a[None],cv.getRotationMatrix2D((64,64),5,1.05))[0]
+    m,n=registration(a,b)
+    assert n>=15
+    np.testing.assert_allclose(cv.transform(b[None],m)[0],a,atol=.001)

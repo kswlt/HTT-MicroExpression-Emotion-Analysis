@@ -331,7 +331,7 @@ def _calibrate_macro_neutral_sad(macro: np.ndarray, actions: np.ndarray, gain: f
 
 
 def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
-                       macro_sigma: float = 3.0, neutral_sad_gain: float = 0.75) -> dict[str, Any]:
+                       macro_sigma: float = 3.0, neutral_sad_gain: float = 0.0) -> dict[str, Any]:
     s1 = v2_root / "stage1"
     meta = json.loads((s1 / "video_meta.json").read_text(encoding="utf-8"))
     fps = float(meta.get("fps_nominal") or FPS_DEFAULT)
@@ -634,7 +634,7 @@ def _paste_alpha(canvas: np.ndarray, img_bgr: np.ndarray, x: int, y: int, alpha:
 def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
               end: float | None = None, output_root: str | Path = "outputs",
               progress_every: int = 500, action_sigma: float = 1.6,
-              macro_sigma: float = 3.0, neutral_sad_gain: float = 0.75) -> Path:
+              macro_sigma: float = 3.0, neutral_sad_gain: float = 0.0) -> Path:
     v2_root = (Path(output_root) / video_name / "v2").resolve()
     s4 = v2_root / "stage4"
     timeline = json.loads((s4 / "timeline.json").read_text(encoding="utf-8"))
@@ -902,7 +902,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--end", type=float, default=None)
     ap.add_argument("--action-smooth-sigma", type=float, default=1.6)
     ap.add_argument("--macro-smooth-sigma", type=float, default=3.0)
-    ap.add_argument("--neutral-sad-calibration", type=float, default=0.75,
+    ap.add_argument("--neutral-sad-calibration", type=float, default=0.0,
                     help="display-only neutral/sadness confusion correction gain (0 disables)")
     args = ap.parse_args(argv)
     render_ui(args.video_name, args.out, start=args.start, end=args.end,

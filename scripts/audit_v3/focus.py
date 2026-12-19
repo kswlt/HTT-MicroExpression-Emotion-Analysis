@@ -29,7 +29,7 @@ def main(root, movie, transcript, out):
     e = [r for r in rows(root/'stage2/atomic_events.jsonl') if r['offset_sec']>=785]
     g = [r for r in rows(root/'stage2/event_clusters.jsonl') if r['time_range']['end_sec']>=785]
     words = list(rows(transcript))
-    data = _load_compact_data(root,len(f))
+    data = _load_compact_data(root,len(f),neutral_sad_gain=.75)
     base = _load_compact_data(root,len(f),neutral_sad_gain=0)
     select = {i:[] for i in range(first,len(f))}
     for r in rows(s/'frame_features.jsonl'):
