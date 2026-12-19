@@ -55,3 +55,9 @@ src=$(find ~/Downloads -maxdepth 1 -name '*御三家*.mp4' -print -quit)
 V3.2 `audio/attempts.json` 显示完整 108.68 秒音频转录子进程 CUDA 返回码 0，产出 ASR 与 Silero 时间戳；所有 speaker 均为 unknown，review=pending。ASR 为中文 large-v3-turbo，faster-whisper/ctranslate2 版本记录为 1.2.1/4.8.1。该结果证明转录执行成功，不代表词准确率或说话人正确。
 
 另用原片 790–808 秒音频按既有 worker 重跑 18 秒 CUDA 窗口。首次因未带 CUDA 库路径失败（libcublas.so.12 未找到）；使用 audio.py 相同的环境库路径后成功，输出 19 行（含 VAD/ASR）。nvidia-smi 每秒采样从空闲 23 MiB 上升至约 2,287 MiB，利用率峰样本 76%。这是 ASR 子进程单独的资源抽样，不包含视觉模型并行或显示占用，也不是整流程峰值。
+
+### V3.1/V3.2 事件回归与新增速度时刻复核
+
+在相同 2717 帧窗口比较 Stage2 汇总：V3.1 与 V3.2 均为 191 atoms、71 clusters；各触发器计数、candidate/confounded/context 数完全一致。新增速度数据未产生新增事件或改动事件边界。这说明此数据上规则检测无可见回归，不能证明检出率或准确度改善。
+
+新增三段速度关联均为间隔 0.4 秒的真实观测，原片全景复核时码 13:20.80（右手）、13:29.60（左手）、13:33.20（右手）。画面可见中右互动和道具线，手部靠近牌/线区域；没有将其解释为触碰或心理动作。手检测可能受混合人物手臂及道具影响，未来需要人工标注目标手归属。
