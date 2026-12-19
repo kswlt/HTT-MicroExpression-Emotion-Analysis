@@ -1,0 +1,4 @@
+# Four-stage pipeline extra dependencies (install after requirements.txt / requirements-v5.txt)
+PyYAML>=6.0
+openai>=1.0
+onnxruntime>=1.17
