@@ -236,7 +236,7 @@ def _make_base_canvas() -> np.ndarray:
     for i, (key, label) in enumerate(MACRO_ROWS):
         yy = macro_start + i * 42
         d.text((sx + 26, yy), label, font=_font(19), fill=INK)
-    d.text((sx + 30, sy + sh - 32), "画面分类分数，不代表真实情绪；候选不构成心理结论",
+    d.text((sx + 30, sy + sh - 32), "画面分类分数不代表真实情绪；条/曲线为显示平滑，原始值见数据文件",
            font=_font(13), fill=MUTED)
     # Bottom white card.
     bx, by, bw, bh = BOTTOM
@@ -263,7 +263,8 @@ def _load_macro_probs(row: dict[str, Any]) -> list[float] | None:
     return vals if any(v is not None for v in vals) else None
 
 
-def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
+def _load_compact_data(v2_root: Path, n_frames: int, action_sigma: float = 1.6,
+                       macro_sigma: float = 3.0) -> dict[str, Any]:
     s1 = v2_root / "stage1"
     meta = json.loads((s1 / "video_meta.json").read_text(encoding="utf-8"))
     fps = float(meta.get("fps_nominal") or FPS_DEFAULT)
@@ -314,6 +315,7 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
             except Exception:
                 pass
         focus_pid = [focus_label] * n_frames
+        macro_updates: list[tuple[int, list[float]]] = []
         with target_path.open("r", encoding="utf-8-sig") as f:
             for line in f:
                 if not line.strip():
@@ -332,15 +334,26 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
                 actions[fi] = [_num(act_d.get(k)) if _num(act_d.get(k)) is not None else np.nan for k, _ in ACTION_ROWS]
                 mac_d = row.get("macro") or {}
                 macro[fi] = [_num(mac_d.get(k)) if _num(mac_d.get(k)) is not None else np.nan for k, _ in MACRO_ROWS]
+                if row.get("macro_top1") is not None and mac_d:
+                    vals = [_num(mac_d.get(k)) for k, _ in MACRO_ROWS]
+                    if all(v is not None for v in vals):
+                        macro_updates.append((fi, [float(v) for v in vals]))
                 fl = _num(row.get("flow_mean"))
                 if fl is not None:
                     flow[fi] = fl
-        # Carry forward short missing gaps for UI continuity (target file already holds values on misses).
-        for arr in (actions, macro):
-            for fi in range(1, n_frames):
-                bad = ~np.isfinite(arr[fi])
-                if bad.any():
-                    arr[fi, bad] = arr[fi - 1, bad]
+        # Linearly interpolate HSEmotion between macro update frames (fixes 5-frame stepped bars).
+        if macro_updates:
+            macro_updates.sort(key=lambda x: x[0])
+            uf = np.array([x[0] for x in macro_updates], dtype=float)
+            uv = np.array([x[1] for x in macro_updates], dtype=float)
+            idx = np.arange(n_frames, dtype=float)
+            for j in range(len(MACRO_ROWS)):
+                macro[:, j] = np.interp(idx, uf, uv[:, j])
+        # UI-only temporal smoothing (raw per-frame values stay untouched in stage1 files).
+        actions = _smooth_matrix(actions, action_sigma)
+        macro = _smooth_matrix(macro, macro_sigma)
+        flow = _smooth_matrix(flow[:, None], 2.0)[:, 0]
+        rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
         return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
                 "focus_pid": focus_pid, "focus_label": focus_label, "target_mode": True,
                 "actions": actions, "macro": macro, "rms": rms, "flow": flow,
@@ -401,9 +414,34 @@ def _load_compact_data(v2_root: Path, n_frames: int) -> dict[str, Any]:
             pm = mp if mp is not None else last_macro_pid.get(pid, last_macro_global)
             if pm is not None:
                 macro[fi] = [v if v is not None else np.nan for v in pm]
+    actions = _smooth_matrix(actions, action_sigma)
+    macro = _smooth_matrix(macro, macro_sigma)
+    flow = _smooth_matrix(flow[:, None], 2.0)[:, 0]
+    rms = _smooth_matrix(rms[:, None], 2.0)[:, 0]
     return {"meta": meta, "fps": fps, "pts": pts, "focus_bbox": focus_bbox,
             "focus_pid": focus_pid, "actions": actions, "macro": macro,
             "rms": rms, "flow": flow, "source": Path(meta.get("source_path", ""))}
+
+
+def _smooth_matrix(arr: np.ndarray, sigma: float) -> np.ndarray:
+    if sigma is None or sigma <= 0:
+        return arr
+    try:
+        from scipy.ndimage import gaussian_filter1d
+    except Exception:
+        return arr
+    n, k = arr.shape
+    out = np.array(arr, dtype=float, copy=True)
+    idx = np.arange(n)
+    for j in range(k):
+        col = out[:, j].copy()
+        good = np.isfinite(col)
+        if not good.any():
+            continue
+        if not good.all():
+            col[~good] = np.interp(idx[~good], idx[good], col[good])
+        out[:, j] = gaussian_filter1d(col, sigma=float(sigma), mode="nearest")
+    return out
 
 
 def _fmt_pid(pid: str) -> str:
@@ -467,7 +505,7 @@ def _render_bottom_text(summary: dict[str, Any] | None) -> np.ndarray:
         for j, line in enumerate(lines2):
             d.text((18, 110 + j * 26), line, font=_font(17), fill=INK)
         d.text((18, 172), summary["meta"], font=_font(16), fill=PURPLE)
-        d.text((18, 198), "算法候选，不是情绪结论；需结合原声与人工复核", font=_font(14), fill=MUTED)
+        d.text((18, 198), "算法候选，不是情绪结论；UI 条/曲线已做显示平滑，原始逐帧值另存", font=_font(14), fill=MUTED)
     return cv.cvtColor(np.asarray(im), cv.COLOR_RGB2BGR)
 
 
@@ -506,7 +544,8 @@ def _paste_alpha(canvas: np.ndarray, img_bgr: np.ndarray, x: int, y: int, alpha:
 
 def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
               end: float | None = None, output_root: str | Path = "outputs",
-              progress_every: int = 500) -> Path:
+              progress_every: int = 500, action_sigma: float = 1.6,
+              macro_sigma: float = 3.0) -> Path:
     v2_root = (Path(output_root) / video_name / "v2").resolve()
     s4 = v2_root / "stage4"
     timeline = json.loads((s4 / "timeline.json").read_text(encoding="utf-8"))
@@ -521,7 +560,8 @@ def render_ui(video_name: str, out_path: str | Path, *, start: float = 0.0,
     src_w, src_h = int(vmeta.get("width") or 1280), int(vmeta.get("height") or 720)
     duration = float(vmeta.get("duration_sec") or 0.0)
     # frame count from video meta or pts
-    data = _load_compact_data(v2_root, int(vmeta.get("frame_count") or 0))
+    data = _load_compact_data(v2_root, int(vmeta.get("frame_count") or 0),
+                              action_sigma=action_sigma, macro_sigma=macro_sigma)
     pts = data["pts"]
     n_frames = len(pts)
     if end is None:
@@ -705,8 +745,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--end", type=float, default=None)
+    ap.add_argument("--action-smooth-sigma", type=float, default=1.6)
+    ap.add_argument("--macro-smooth-sigma", type=float, default=3.0)
     args = ap.parse_args(argv)
-    render_ui(args.video_name, args.out, start=args.start, end=args.end, output_root=args.output_root)
+    render_ui(args.video_name, args.out, start=args.start, end=args.end,
+              output_root=args.output_root, action_sigma=args.action_smooth_sigma,
+              macro_sigma=args.macro_smooth_sigma)
     return 0
 
 
