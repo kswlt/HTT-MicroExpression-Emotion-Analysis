@@ -1,0 +1,21 @@
+{
+  "cloud-cpu": {
+    "device": "cpu", "gpu_index": null, "au_device": "cpu", "asr_device": "cpu",
+    "asr_compute_type": "int8", "whisper": "whisper-tiny", "llm": null, "vlm": null,
+    "min_free_mib": 0, "dynamic": "trial-only", "status": "cloud_development"
+  },
+  "local-8gb": {
+    "device": "cuda", "gpu_index": 0, "au_device": "cuda", "asr_device": "cuda",
+    "asr_compute_type": "int8_float16", "whisper": "whisper-small",
+    "llm": "qwen3-4b", "llm_gpu_layers": 99, "llm_context": 4096,
+    "vlm": "qwen25-vl-3b", "vlm_gpu_layers": 99, "vlm_context": 3072, "vlm_projector_cuda": true,
+    "min_free_mib": 5000, "dynamic": "trial-only", "status": "gpu_acceptance_pending"
+  },
+  "local-8gb-large": {
+    "device": "cuda", "gpu_index": 0, "au_device": "cuda", "asr_device": "cuda",
+    "asr_compute_type": "int8_float16", "whisper": "whisper-small",
+    "llm": "qwen3-8b", "llm_gpu_layers": 24, "llm_context": 3072,
+    "vlm": "qwen25-vl-7b", "vlm_gpu_layers": 20, "vlm_context": 3072, "vlm_projector_cuda": false,
+    "min_free_mib": 6000, "dynamic": "trial-only", "status": "gpu_acceptance_pending_partial_offload"
+  }
+}

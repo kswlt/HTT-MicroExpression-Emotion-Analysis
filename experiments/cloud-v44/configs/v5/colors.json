@@ -1,0 +1,28 @@
+{
+  "paper": "#f8f5f5",
+  "white": "#ffffff",
+  "ink": "#281b36",
+  "muted": "#756d82",
+  "wine": "#a11852",
+  "pink": "#e3356b",
+  "lilac": "#7054db",
+  "line": "#e7e1eb",
+  "track": "#efebf2",
+  "teal": "#1f9d8f",
+  "panel": "#331f3b",
+  "themes": [
+    ["#39317b", "#6048b7", "#b695ff"],
+    ["#92184c", "#d62661", "#ff9993"],
+    ["#4c2755", "#824276", "#ee98b8"],
+    ["#234a62", "#2e7d86", "#99e5dd"]
+  ],
+  "actions": {
+    "smile": "#e3356b",
+    "squint": "#7054db",
+    "press": "#b06a2e",
+    "blink": "#7054db",
+    "jaw": "#1f9d8f",
+    "brow_down": "#a11852",
+    "asym": "#9265c2"
+  }
+}

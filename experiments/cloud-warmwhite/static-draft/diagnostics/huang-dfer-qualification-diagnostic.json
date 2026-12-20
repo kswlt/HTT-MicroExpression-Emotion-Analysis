@@ -1,0 +1,170 @@
+{
+  "schema": "huang_dfer_AU_and_global_VAD_overlap_offline_posthoc",
+  "source_sha256": "fa2eefb6a0419b2dee39cd97c30dc068868362a4e9a7854e2f4f43729ab47ba2",
+  "measurement": "no additional model inference; input evidence checksums verified; frame co-timing not actor linkage",
+  "input_sha256": {
+    "models/dfer-clip-observed-grid.json": "f7f48b96da823f386cddd4d57a359908c766af26723cd5d525e4777422236462",
+    "models/s2d-observed-grid.json": "07d84ad8230acb46e7e6fc2ceb8723a9c52b250c75201eb44831608b68708611",
+    "aus/face_au_availability.jsonl": "5f76819cbd23817ef2ad05f03425d005e24a7f6a47b5b3493452e65dc2da4aae",
+    "aus/face_au.jsonl": "ba56d7bdb0bb4a51f29d0501e04101d2c07fc15d9e1948aa843213a113fe69eb",
+    "reasoning/reasoning-final.jsonl": "3b5c616d0f4653fc1aa0891741423d9072dc144051930c348a3d70cb807e93c8"
+  },
+  "global_mixed_audio_vad_ranges_s": [
+    [
+      53.936,
+      64.528
+    ]
+  ],
+  "limitation": "global VAD unbound to any person; separate AU and DFER tracks; no paired quiet-label truth",
+  "windows": [
+    {
+      "window_s": [
+        57.2,
+        58.24
+      ],
+      "dfer_status": "cpu_forward_completed",
+      "selected_frames": [
+        1716,
+        1719,
+        1720,
+        1722,
+        1724,
+        1726,
+        1728,
+        1730,
+        1733,
+        1735,
+        1737,
+        1739,
+        1741,
+        1743,
+        1745,
+        1747
+      ],
+      "AU_availability_on_exact_frames": {
+        "face_yaw_outside_gate": 7,
+        "measured": 9
+      },
+      "sole_qualified_AU_rows": 9,
+      "AU_median_0_to_5": {
+        "AU01": 0.0,
+        "AU02": 0.0,
+        "AU05": 0.0,
+        "AU06": 0.022,
+        "AU12": 0.039,
+        "AU25": 1.699,
+        "AU26": 1.097
+      },
+      "AU_only_candidate_frame_count_in_window": 20,
+      "AU_only_slots_before_first_unresolvable": 0,
+      "frozen_frame": 1733,
+      "freeze_pts": 57.766667,
+      "freeze_frame_AU_status": "measured",
+      "dfer_clip_live_top": "neutral",
+      "s2d_live_top": "neutral",
+      "cross_model_live_total_variation": 0.124
+    },
+    {
+      "window_s": [
+        59.1,
+        60.14
+      ],
+      "dfer_status": "cpu_forward_completed",
+      "selected_frames": [
+        1773,
+        1775,
+        1777,
+        1779,
+        1781,
+        1783,
+        1786,
+        1788,
+        1790,
+        1792,
+        1794,
+        1797,
+        1798,
+        1800,
+        1802,
+        1804
+      ],
+      "AU_availability_on_exact_frames": {
+        "measured": 6,
+        "face_yaw_outside_gate": 10
+      },
+      "sole_qualified_AU_rows": 6,
+      "AU_median_0_to_5": {
+        "AU01": 0.061,
+        "AU02": 0.0,
+        "AU05": 0.0,
+        "AU06": 0.116,
+        "AU12": 0.223,
+        "AU25": 0.9,
+        "AU26": 1.039
+      },
+      "AU_only_candidate_frame_count_in_window": 11,
+      "AU_only_slots_before_first_unresolvable": 3,
+      "frozen_frame": 1790,
+      "freeze_pts": 59.666667,
+      "freeze_frame_AU_status": "face_yaw_outside_gate",
+      "dfer_clip_live_top": "neutral",
+      "s2d_live_top": "neutral",
+      "cross_model_live_total_variation": 0.097
+    },
+    {
+      "window_s": [
+        61.76,
+        62.8
+      ],
+      "dfer_status": "cpu_forward_completed",
+      "selected_frames": [
+        1853,
+        1855,
+        1858,
+        1859,
+        1861,
+        1863,
+        1865,
+        1867,
+        1869,
+        1871,
+        1872,
+        1875,
+        1877,
+        1879,
+        1881,
+        1883
+      ],
+      "AU_availability_on_exact_frames": {
+        "measured": 7,
+        "face_yaw_outside_gate": 9
+      },
+      "sole_qualified_AU_rows": 7,
+      "AU_median_0_to_5": {
+        "AU01": 0.0,
+        "AU02": 0.101,
+        "AU05": 0.164,
+        "AU06": 0.0,
+        "AU12": 0.076,
+        "AU25": 1.855,
+        "AU26": 1.348
+      },
+      "AU_only_candidate_frame_count_in_window": 15,
+      "AU_only_slots_before_first_unresolvable": 3,
+      "frozen_frame": 1869,
+      "freeze_pts": 62.3,
+      "freeze_frame_AU_status": "face_yaw_outside_gate",
+      "dfer_clip_live_top": "surprise",
+      "s2d_live_top": "neutral",
+      "cross_model_live_total_variation": 0.312
+    },
+    {
+      "window_s": [
+        82.0,
+        83.04
+      ],
+      "dfer_status": "rejected",
+      "conclusion": "not a forward or valid quiet control"
+    }
+  ]
+}

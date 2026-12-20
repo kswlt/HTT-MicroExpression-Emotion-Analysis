@@ -1,0 +1,6 @@
+# Install requirements.lock and the project first; install the published CPU
+# torch/torchvision wheels from the official PyTorch index as described in docs.
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+onnxruntime==1.32.0
+timm==1.0.15

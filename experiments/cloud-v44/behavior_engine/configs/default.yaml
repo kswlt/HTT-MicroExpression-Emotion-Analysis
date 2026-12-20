@@ -1,0 +1,266 @@
+# Behavior Engine V2.0 default configuration (no cloud LLM required)
+pipeline:
+  resume: true
+  cache: true
+  output_root: outputs
+  log_level: INFO
+
+media:
+  # Always use real PTS seconds as the unified timeline; no frame/fps-only assumptions.
+  timebase: pts
+  preserve_original: true
+  vfr_policy: pts_passthrough
+  fps_fallback: 30.0
+
+shots:
+  enabled: true
+  threshold: 0.34
+  pixel_diff_weight: 0.55
+  histogram_weight: 0.45
+  min_shot_frames: 6
+
+speech:
+  sample_rate: 16000
+  noise_floor_percentile: 10
+  noise_floor_window_sec: 10.0
+  speech_margin_db: 10.0
+  rms_smoothing_frames: 3
+  min_pause_sec: 0.167
+  min_speech_sec: 0.10
+  bridge_short_gaps: true
+
+tracking:
+  enabled: true
+  backend: yolo_bytetrack
+  model_path: models/yolo11n.pt
+  confidence: 0.25
+  iou_threshold: 0.25
+  max_missed_frames: 8
+  fallback_backend: opencv_hog
+  hog_max_width: 480
+  hog_interval_frames: 3
+  cross_shot_identity: uncertain_keep_separate
+
+stage2:
+  baseline_min_samples: 8
+  baseline_min_face_quality: 0.25
+  rolling_window_sec: 30.0
+  clusters:
+    relation: proximity_plus_evidence_graph
+    preserve_atomic_boundaries: true
+    max_gap_sec: 1.2
+    dialogue_gap_sec: 3.0
+    max_span_sec: 8.0
+  evidence:
+    pad_before_sec: 2.5
+    pad_after_sec: 2.5
+    l1_clip_min_sec: 5.0
+    l1_clip_max_sec: 10.0
+    l2_context_sec: [20, 60]
+
+face:
+  enabled: true
+  backend: mediapipe
+  fallback_backend: opencv_haar
+  model_path: models/face_landmarker.task
+  min_detection_confidence: 0.35
+  max_faces: 3
+  # Optional OpenFace FACS AU channel (separate from MediaPipe blendshapes).
+  openface_enabled: false
+  openface_binary: ""
+  openface_csv: ""
+  openface_frame_offset: 0
+  quality:
+    min_face_px: 60.0
+    max_abs_yaw: 35.0
+    min_laplacian_var: 35.0
+  blendshapes_are_facs: false
+
+optical_flow:
+  enabled: true
+  primary: dis
+  refinement: raft_small
+  align_size: 128
+  raft_weights: ""
+  raft_gpu: false
+  use_raft_in_scan: false
+  regions: [brow_left, brow_right, glabella, eyelid_left, eyelid_right,
+            nose, cheek_left, cheek_right, mouth_corner_left, mouth_corner_right,
+            lips, chin]
+
+pose:
+  enabled: true
+  backend: rtmpose
+  fallback_backend: mediapipe_pose
+  frame_stride: 1
+
+hands:
+  enabled: true
+  backend: mediapipe_hands
+  face_contact_distance_ratio: 0.35
+  frame_stride: 1
+
+audio:
+  enabled: true
+  vad_backend: silero_vad
+  silero_model_path: ""
+  asr_backend: faster_whisper
+  whisper_model_path: ""
+  speaker_diarization: true
+  diarization_model_path: ""
+  acoustic_backend: opensmile_egemaps
+  f0_backend: parselmouth
+  person_speech_assignment: uncertain_unknown
+  active_speaker:
+    enabled: true
+    min_corr: 0.25
+    min_frames: 15
+    min_speech_frames: 5
+    multi_person_min_margin: 0.12
+
+macro_expression:
+  enabled: true
+  backend: hsemotion_b2
+  role: window_context_only
+  model_path: ../Kahuang-V54/models/enet_b2_7.onnx
+  frame_stride: 1
+  mirror_tta: true
+  input_size: 260
+
+reasoning:
+  rules_enabled: true
+  local_llm_enabled: false
+  local_vlm_enabled: false
+  codex_review_enabled: true
+  cloud_api_enabled: false
+  rules:
+    quality_min: 0.25
+    min_baseline_reliability: 0.25
+  router:
+    quality_uncertain_threshold: 0.45
+    quality_low_threshold: 0.25
+  local_llm:
+    backend: llama_cpp
+    model_path: ""
+    model_name: "local-llm"
+    api_base: "http://127.0.0.1:11434"
+    quantization: q4_k_m
+    max_context_tokens: 8192
+    max_output_tokens: 1200
+    temperature: 0.0
+  local_vlm:
+    backend: openai_compatible_local
+    model_path: ""
+    model_name: "local-vlm"
+    api_base: "http://127.0.0.1:8080"
+    quantization: q4_k_m
+    max_frames_per_event: 8
+    max_output_tokens: 1200
+    temperature: 0.0
+  codex_bridge:
+    queue_dir: review_queue
+    require_schema_validation: true
+
+model_manager:
+  device: cuda
+  vram_budget_gb: 8.0
+  serial_gpu: true
+  unload_after_stage: true
+  allow_cpu_fallback: true
+  dtype_options: [fp16, int8, int4]
+  adaptive_batch_size: true
+  initial_batch_size: 8
+  min_batch_size: 1
+
+review:
+  auto_export: true
+  export_uncertain: true
+  export_conflicts: true
+
+report:
+  markdown: true
+  html: true
+  preserve_rejected_events: true
+
+stage1:
+  feature_format: parquet_preferred
+  explicit_missing: true
+  feature_tracks: [raw, detect, smooth]
+
+# Optional targeted focus extraction (ROI crop + upscale + bbox reacquisition) for wide shots.
+target:
+  enabled: false
+  roi_norm: [0.08, 0.10, 0.44, 0.85]
+  upscale: 1.6
+  min_detection_confidence: 0.15
+  min_presence_confidence: 0.20
+  macro_stride: 5
+  mirror_tta: true
+  compute_flow: true
+  frame_stride: 1
+  label: "目标人物"
+
+# Targeted body/hand gesture extraction around the target focus bbox.
+target_body:
+  enabled: true
+  frame_stride: 5
+  upper_body_expand: {x: 2.2, y_top: 0.3, y_bottom: 4.0}
+
+triggers:
+  quality_min_face: 0.25
+  face:
+    enabled: true
+    min_duration_ms: 30
+    max_duration_ms: 4000
+    metrics:
+      browDown: {delta: 0.06, vel: 0.15}
+      browUp: {delta: 0.09, vel: 0.22}
+      blink: {delta: 0.16, vel: 0.35}
+      squint: {delta: 0.08, vel: 0.18}
+      smile: {delta: 0.10, vel: 0.22}
+      press: {delta: 0.10, vel: 0.22}
+      frown: {delta: 0.08, vel: 0.18}
+      stretch: {delta: 0.08, vel: 0.18}
+      jaw: {delta: 0.08, vel: 0.18}
+  optical_flow:
+    enabled: true
+    min_duration_ms: 30
+    metrics:
+      raw_flow_motion_mean: {delta: 0.04, vel: 0.12}
+      raw_flow_motion_max: {delta: 0.15, vel: 0.40}
+      raw_flow_symmetry_abs: {delta: 0.15, vel: 0.35}
+  head:
+    enabled: true
+    min_duration_ms: 40
+    metrics:
+      raw_face_yaw: {delta: 8.0, vel: 25.0}
+      raw_face_pitch: {delta: 6.0, vel: 20.0}
+      raw_face_roll: {delta: 6.0, vel: 20.0}
+  pose:
+    enabled: true
+    min_duration_ms: 60
+    metrics:
+      raw_pose_torso_lean_deg: {delta: 6.0, vel: 18.0}
+      raw_pose_head_turn_deg: {delta: 8.0, vel: 25.0}
+      raw_pose_shoulder_raise: {delta: 0.04, vel: 0.12}
+      raw_pose_arm_span_ratio: {delta: 0.15, vel: 0.45}
+      raw_pose_hands_to_torso_ratio: {delta: 0.12, vel: 0.35}
+  gesture:
+    enabled: true
+    motion_speed_delta: 3.0
+    motion_speed_vel: 8.0
+    face_touch_transitions: true
+  audio:
+    enabled: true
+    metrics:
+      raw_rms_db: {delta: 6.0, vel: 20.0}
+      raw_f0_hz: {delta: 25.0, vel: 80.0}
+  speech:
+    enabled: true
+    min_pause_sec: 0.25
+  dialogue:
+    enabled: true
+  interaction:
+    enabled: true
+    window_sec: 2.0
+    response_window_sec: 5.0

@@ -1,0 +1,37 @@
+{
+  "run_id": "20261217_0450_li_core",
+  "target": "李艺彤",
+  "source_title": "恋综观察第一期 cut · 90 秒分析素材",
+  "data_dir": "output/20261216_142907_li90c",
+  "audio_wav": "tmp/liVoice.wav",
+  "output_dir": "output/V5/20261217_0450_li_core",
+  "publish_dir": "publish/V5/preview",
+  "fps": 30,
+  "n_frames": 2700,
+  "core_window": [34.0, 52.0],
+  "contrast_window": [78.0, 81.0],
+  "event_exclude": [[1200, 1400], [2340, 2430]],
+  "known_questions": [
+    {"id": "Q1", "start": 34.8, "end": 37.57, "speaker": "靳梦佳", "text": "这个“小白”到底有多么小白", "source": "前轮听校/原片字幕；audio_analysis 用能量/音高细化到 34.80–37.57，词级边界仍近似"},
+    {"id": "Q2", "start": 42.13, "end": 42.93, "speaker": "靳梦佳", "text": "你谈过恋爱吗", "source": "前轮听校/原片字幕；audio_analysis 细化到 42.13–42.93，词级边界仍近似"}
+  ],
+  "known_dialogue": [
+    {"id": "D1", "start": 34.8, "end": 37.57, "speaker": "靳梦佳", "text": "这个“小白”到底有多么小白", "kind": "question", "confidence": "approximate_from_existing_review_audio_refined"},
+    {"id": "D2", "start": 40.37, "end": 42.03, "speaker": "李艺彤", "text": "嗯……就是……", "kind": "answer_hesitation", "confidence": "approximate_from_existing_review_audio_refined"},
+    {"id": "D3", "start": 42.13, "end": 42.93, "speaker": "靳梦佳", "text": "你谈过恋爱吗", "kind": "question", "confidence": "approximate_from_existing_review_audio_refined"},
+    {"id": "D4", "start": 45.73, "end": 47.97, "speaker": "现场/旁观者", "text": "这个能问吗（原字幕标给常雷，未做声纹确认）", "kind": "aside", "confidence": "speaker_uncertain"},
+    {"id": "D5", "start": 48.1, "end": 49.4, "speaker": "李艺彤", "text": "面露难色", "kind": "self_description", "confidence": "approximate_from_existing_review_audio_refined"},
+    {"id": "D6", "start": 49.57, "end": 50.93, "speaker": "李艺彤", "text": "但是我不想总是提这个事情", "kind": "answer", "confidence": "approximate_from_existing_review_audio_refined"},
+    {"id": "D7", "start": 51.47, "end": 52.0, "speaker": "李艺彤", "text": "（接着解释顾虑；句尾截断）", "kind": "answer", "confidence": "segment_context_only"}
+  ],
+  "baseline_states": {
+    "quiet_listen": {"kind": "windows", "windows": [[1108, 1168], [1720, 1780], [1979, 2061], [2220, 2268], [2440, 2461]], "note": "前轮听校的安静听人说话窗口；画面可能偏小，仅作动作/基线参考。"},
+    "ordinary_answer": {"kind": "windows", "windows": [[650, 718], [786, 846], [1548, 1603], [2461, 2615]], "note": "前轮听校的正常回答窗口。"},
+    "stable_neutral": {"kind": "auto", "smile_max": 0.10, "blink_max": 0.25, "abs_yaw_max": 25.0, "face_px_min": 60.0, "exclude_event_windows": true, "note": "自动筛选：低嘴角、低闭眼、正面、较大脸，且避开核心/对照事件窗。"},
+    "big_laugh": {"kind": "windows", "windows": [[2356, 2406]], "note": "对照明显笑容，仅作可见动作参考，不等于真实快乐。"},
+    "slight_smile": {"kind": "auto", "smile_min": 0.15, "smile_max": 0.45, "face_px_min": 60.0, "abs_yaw_max": 35.0, "exclude_event_windows": true, "note": "自动筛选的轻微笑意外观，不预设心理含义。"},
+    "head_down": {"kind": "windows", "windows": [[1316, 1340]], "note": "低头/闭眼近景（本身属于待分析事件，只作状态参照）。"},
+    "frontal": {"kind": "auto", "abs_yaw_max": 15.0, "face_px_min": 60.0, "exclude_event_windows": true},
+    "profile": {"kind": "auto", "abs_yaw_min": 30.0, "face_px_min": 60.0, "exclude_event_windows": true}
+  }
+}

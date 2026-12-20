@@ -1,0 +1,168 @@
+# 四阶段离线解耦流水线配置
+# 输出根目录固定为 outputs/<video_name>/，所有中间结果落盘，stage2-4 不重跑视觉提取。
+
+pipeline:
+  output_root: outputs
+  cache_stage1: true
+
+# 自动切镜检测（可在命令行用 --shots 手动覆盖）
+shots:
+  enabled: true
+  # 相邻帧直方图/像素差联合切镜分数阈值（0-1）
+  threshold: 0.34
+  pixel_diff_weight: 0.55
+  histogram_weight: 0.45
+  min_shot_frames: 6
+
+# 人脸质量门控；不满足条件的帧标记 invalid，不参与基线和触发
+quality:
+  min_face_px: 60.0
+  max_abs_yaw: 35.0
+  # 人脸区域 Laplacian 方差低于该值视为模糊帧
+  min_laplacian_var: 35.0
+  # 质量分由偏航/脸宽/清晰度综合得到
+  score_weights:
+    face_px: 0.35
+    yaw: 0.35
+    blur: 0.30
+
+# 基线：按 shot_id 使用有效平静帧的中位数
+baseline:
+  min_frames_per_shot: 8
+  fallback_to_global: true
+  calm:
+    require_not_speaking: true
+    max_smile: 0.18
+    max_press: 0.18
+    max_jaw: 0.10
+    max_blink: 0.28
+    max_brow_down: 0.06
+    max_brow_up: 0.50
+
+# 轻平滑仅用于可视化与宏表情趋势，不用于 stage2 触发
+smoothing:
+  method: savgol
+  window: 9
+  polyorder: 2
+
+# 说话掩码：优先音轨能量 VAD，无音轨时回退到张嘴度特征
+speech:
+  prefer_audio_vad: true
+  sample_rate: 16000
+  noise_floor_percentile: 10
+  noise_floor_window_sec: 10.0
+  speech_margin_db: 10.0
+  rms_smoothing_frames: 3
+  min_pause_sec: 0.167
+  min_speech_sec: 0.10
+  bridge_short_gaps: true
+  # 无音轨回退
+  mouth_fallback:
+    jaw_threshold: 0.08
+    lip_gap_threshold: 0.055
+
+# HSEmotion B2 七分类：只输出宏表情概率分布，供后续窗口基调使用
+hsemotion:
+  enabled: true
+  model_path: ../Kahuang-V54/models/enet_b2_7.onnx
+  input_size: 260
+  mirror_tta: true
+  intra_op_threads: 4
+  inter_op_threads: 1
+  classes: [anger, disgust, fear, happiness, neutral, sadness, surprise]
+  # 可选镜像 TTA 后缓存；模型哈希写入 manifest
+  expected_sha256: null
+  ort_extra_path: .venv/ort54
+
+# Stage2：未平滑 delta_*/vel_* 的 Onset -> Apex -> Offset 尖峰与证据包
+triggers:
+  # 每组指标相对基线的 delta 阈值
+  delta_thresholds:
+    browDown: 0.060
+    browUp: 0.090
+    browGap: 0.015
+    squint: 0.080
+    blink: 0.160
+    ear: 0.045
+    smile: 0.100
+    press: 0.100
+    stretch: 0.080
+    frown: 0.080
+    jaw: 0.080
+    asym: 0.080
+    lipGap: 0.050
+  # 一阶差分速度阈值（单位：系数/秒，或由 delta 阈值推导时使用）
+  velocity_thresholds:
+    browDown: 0.150
+    browUp: 0.220
+    browGap: 0.035
+    squint: 0.180
+    blink: 0.350
+    ear: 0.100
+    smile: 0.220
+    press: 0.220
+    stretch: 0.180
+    frown: 0.180
+    jaw: 0.180
+    asym: 0.180
+    lipGap: 0.120
+  # 侧脸/嘴部等分区划分
+  upper_metrics: [browDown, browUp, browGap, squint, blink, ear]
+  lower_metrics: [smile, press, stretch, frown, jaw, asym, lipGap]
+  # 说话状态下降低下半脸权重，提高上半脸权重；话后停顿窗提权
+  weights:
+    upper_default: 1.00
+    lower_default: 1.00
+    upper_speaking: 1.35
+    lower_speaking: 0.35
+    upper_after_speech: 1.35
+    lower_after_speech: 1.10
+    mismatch_boost: 1.60
+  after_speech_pause_sec: 0.60
+  # 尖峰形态约束
+  spike:
+    min_rise_frames: 2
+    min_fall_frames: 2
+    min_duration_ms: 80
+    max_duration_ms: 3500
+    # 低于峰值的该比例视为回到基线（Onset/Offset 边界）
+    base_fraction: 0.20
+    min_peak_prominence_ratio: 0.45
+    min_peak_frames: 2
+  # 宏-微反差：HSEmotion 偏 Neutral/Happiness，但瞬时出现眉部下压/压唇等
+  mismatch:
+    macro_labels: [neutral, happiness]
+    min_macro_prob: 0.40
+    micro_metrics: [browDown, press, frown, stretch, squint]
+  # 合并相邻事件窗的间隔（秒）
+  merge_gap_sec: 3.0
+  # 前后扩窗缓冲（秒），默认 2.5s
+  pad_before_sec: 2.5
+  pad_after_sec: 2.5
+  clip_min_sec: 5.0
+  clip_max_sec: 10.0
+
+# Stage3：GPT-6.3 Astra 研判
+astra:
+  model: gpt-6.3-astra
+  # true=优先 Batch API；false=标准 API
+  use_batch_api: true
+  batch_completion_window: 24h
+  batch_poll_interval_sec: 10
+  batch_timeout_sec: 7200
+  # 单请求 token 预算保护（远低于 272k 阶梯线）
+  max_input_tokens: 24000
+  image_detail: low
+  attach_video_clip: false
+  temperature: 0.0
+  max_output_tokens: 1600
+  api_base_env: ASTRA_API_BASE
+  api_key_env: ASTRA_API_KEY
+  fallback_api_base_env: OPENAI_BASE_URL
+  fallback_api_key_env: OPENAI_API_KEY
+  timeout_sec: 120
+
+# Stage4：Markdown 复核报告
+report:
+  fold_false_positives: true
+  include_audit: true

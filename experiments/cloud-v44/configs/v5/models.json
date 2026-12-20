@@ -1,0 +1,27 @@
+{
+  "fer": {
+    "path": "models/fer_v3.onnx",
+    "role": "auxiliary_appearance_classifier",
+    "source": "OpenCV Zoo facial_expression_recognition (Progressive Teacher / MobileFaceNet, 2022july)",
+    "source_url": "https://github.com/opencv/opencv_zoo/tree/main/models/facial_expression_recognition",
+    "license": "Apache-2.0 (OpenCV Zoo repository LICENSE)",
+    "sha256": "4f61307602fc089ce20488a31d4e4614e3c9753a7d6c41578c854858b183e1a9",
+    "size_bytes": 4791892,
+    "input_size": [112, 112],
+    "classes": ["angry", "disgust", "fearful", "happy", "neutral", "sad", "surprised"],
+    "display_names_zh": ["愤怒", "厌恶", "恐惧", "喜悦", "中性", "悲伤", "惊讶"],
+    "license_file": "LICENSES/OpenCV-Zoo-LICENSE.txt",
+    "smoothing": {"kind": "gaussian", "sigma_frames": 1.65, "radius_frames": 4, "scope": "same shot, contiguous valid run only"},
+    "mirror_tta": true,
+    "calibrated": false,
+    "not_used": ["models/fer.onnx"]
+  },
+  "face_landmarker": {
+    "path": "models/face_landmarker.task",
+    "role": "478 landmarks + 52 blendshapes + facial transformation matrix",
+    "source": "MediaPipe Face Landmarker (official model card)",
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "size_bytes": 3758596,
+    "caveat": "Blendshape coefficients are model outputs, not validated FACS action units."
+  }
+}

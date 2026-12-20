@@ -1,0 +1,188 @@
+{
+  "window_s": [
+    57.0,
+    63.3
+  ],
+  "reference_count": 4,
+  "unique_event_count": 3,
+  "counts_by_kind": {
+    "bilateral_wrist_opening_projection": 3
+  },
+  "events": [
+    {
+      "event_id": "lab42_000020",
+      "kind": "bilateral_wrist_opening_projection",
+      "actor_id": "body_s017_001",
+      "shot_id": 17,
+      "identity_scope": "whole_picture_pose_within_shot_only",
+      "source_interval_s": [
+        58.0,
+        58.6
+      ],
+      "source_frames": [
+        1740,
+        1758,
+        1758
+      ],
+      "right_censored": true,
+      "children": [
+        {
+          "summary_row_id": "evidence44_000003",
+          "summary_interval_s": [
+            58.0,
+            59.0
+          ],
+          "display_interval_s": [
+            58.0,
+            58.6
+          ]
+        }
+      ],
+      "independent_hand_corroboration": {
+        "status": "both_endpoints",
+        "scope": "independent hand detections, endpoints only, no ownership or negative-motion inference",
+        "endpoints": {
+          "start": {
+            "frame_index": 1740,
+            "hand_detections": 2,
+            "status": "corroborated",
+            "distances_shoulder_widths": [
+              0.032,
+              0.023
+            ],
+            "margin": 1.871
+          },
+          "peak": {
+            "frame_index": 1758,
+            "hand_detections": 2,
+            "status": "corroborated",
+            "distances_shoulder_widths": [
+              0.119,
+              0.035
+            ],
+            "margin": 2.719
+          }
+        }
+      }
+    },
+    {
+      "event_id": "lab42_000026",
+      "kind": "bilateral_wrist_opening_projection",
+      "actor_id": "body_s017_001",
+      "shot_id": 17,
+      "identity_scope": "whole_picture_pose_within_shot_only",
+      "source_interval_s": [
+        60.9,
+        61.1
+      ],
+      "source_frames": [
+        1827,
+        1833,
+        1833
+      ],
+      "right_censored": true,
+      "children": [
+        {
+          "summary_row_id": "evidence44_000008",
+          "summary_interval_s": [
+            60.0,
+            61.0
+          ],
+          "display_interval_s": [
+            60.9,
+            61.0
+          ]
+        },
+        {
+          "summary_row_id": "evidence44_000011",
+          "summary_interval_s": [
+            61.0,
+            62.0
+          ],
+          "display_interval_s": [
+            61.0,
+            61.1
+          ]
+        }
+      ],
+      "independent_hand_corroboration": {
+        "status": "partial_endpoint_support",
+        "scope": "independent hand detections, endpoints only, no ownership or negative-motion inference",
+        "endpoints": {
+          "start": {
+            "frame_index": 1827,
+            "hand_detections": 3,
+            "status": "ambiguous_or_too_far",
+            "distances_shoulder_widths": [
+              0.49,
+              0.039
+            ],
+            "margin": 0.022
+          },
+          "peak": {
+            "frame_index": 1833,
+            "hand_detections": 2,
+            "status": "corroborated",
+            "distances_shoulder_widths": [
+              0.032,
+              0.049
+            ],
+            "margin": 2.494
+          }
+        }
+      }
+    },
+    {
+      "event_id": "lab42_000028",
+      "kind": "bilateral_wrist_opening_projection",
+      "actor_id": "body_s017_001",
+      "shot_id": 17,
+      "identity_scope": "whole_picture_pose_within_shot_only",
+      "source_interval_s": [
+        62.1,
+        62.5
+      ],
+      "source_frames": [
+        1863,
+        1875,
+        1875
+      ],
+      "right_censored": true,
+      "children": [
+        {
+          "summary_row_id": "evidence44_000014",
+          "summary_interval_s": [
+            62.0,
+            63.0
+          ],
+          "display_interval_s": [
+            62.1,
+            62.5
+          ]
+        }
+      ],
+      "independent_hand_corroboration": {
+        "status": "partial_endpoint_support",
+        "scope": "independent hand detections, endpoints only, no ownership or negative-motion inference",
+        "endpoints": {
+          "start": {
+            "frame_index": 1863,
+            "hand_detections": 2,
+            "status": "corroborated",
+            "distances_shoulder_widths": [
+              0.071,
+              0.09
+            ],
+            "margin": 2.533
+          },
+          "peak": {
+            "frame_index": 1875,
+            "hand_detections": 1,
+            "status": "missing_second_detection"
+          }
+        }
+      }
+    }
+  ],
+  "source_sha256": "fa2eefb6a0419b2dee39cd97c30dc068868362a4e9a7854e2f4f43729ab47ba2"
+}

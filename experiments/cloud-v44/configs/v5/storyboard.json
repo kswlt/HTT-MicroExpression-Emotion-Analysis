@@ -1,0 +1,159 @@
+{
+  "title": "李艺彤｜你谈过恋爱吗：两次闭眼，两次笑意",
+  "note": "文案由编辑根据结构化事件撰写；花括号字段在渲染前由 storyboard.py 用实际测量值填入。观感词是编辑解读，不是心理测量。",
+  "blocks": [
+    {
+      "id": "intro",
+      "kind": "live",
+      "source": [1020, 1058, 1],
+      "audio": "original",
+      "event_id": "E00_pre_question_smile",
+      "beats": [
+        {"src": 1020, "theme": 1, "word": "先别急着问", "tell": "她本来就带着笑意"},
+        {"src": 1028, "theme": 0, "word": "先听问题", "tell": "“小白”到底有多么小白"}
+      ],
+      "copy": {
+        "card_id": "intro",
+        "headline": "她本来就带着笑",
+        "l1": "问题还没问，嘴角上提已经到 {e00.smile_peak:.2f}。",
+        "l2": "靳梦佳先问：这个“小白”到底有多么小白。"
+      }
+    },
+    {
+      "id": "E01",
+      "kind": "live",
+      "source": [1204, 1253, 1],
+      "audio": "original",
+      "event_id": "E01_short_close",
+      "beats": [
+        {"src": 1204, "theme": 0, "word": "专注", "tell": "看向提问者"},
+        {"src": 1224, "theme": 2, "word": "短暂停顿", "tell": "歪头，眼睛合上"},
+        {"src": 1230, "theme": 0, "word": "回神", "tell": "眼睛睁开，头还歪着"}
+      ],
+      "copy": {
+        "card_id": "E01",
+        "headline": "第一次闭眼，发生在追问之前",
+        "l1": "歪头时合眼 {e01.close_frames} 帧，约 {e01.close_duration:.2f} 秒；睁眼后嘴角轻扬到 {e01.after_smile_peak:.2f}。",
+        "l2": "追问，是在这之后才来的。"
+      }
+    },
+    {
+      "id": "E02",
+      "kind": "live",
+      "source": [1253, 1305, 1],
+      "audio": "original",
+      "event_id": "E02_long_close",
+      "beats": [
+        {"src": 1253, "theme": 0, "word": "听追问", "tell": "眼睛还睁着"},
+        {"src": 1285, "theme": 2, "word": "迟疑", "tell": "眼睛慢慢合上"}
+      ],
+      "copy": {
+        "card_id": "E02",
+        "headline": "追问来了，眼睛先闭上",
+        "l1": "第二次闭眼从 42.83 秒开始；切镜前已 {e02.pre_cut_frames} 帧。",
+        "l2": "她还没开口，嘴角也还没动。"
+      }
+    },
+    {
+      "id": "E03a",
+      "kind": "slow",
+      "source": [1305, 1335, 2],
+      "audio": "bridge",
+      "event_id": "E03_complex_smile",
+      "beats": [
+        {"src": 1305, "theme": 1, "word": "复杂笑意", "tell": "眼睛闭着，嘴角才动"},
+        {"src": 1316, "theme": 1, "word": "复杂笑意", "tell": "笑意升到峰值"},
+        {"src": 1334, "theme": 2, "word": "收住笑意", "tell": "双唇压紧"}
+      ],
+      "copy": {
+        "card_id": "E03",
+        "headline": "笑意慢了半拍，又收得很快",
+        "l1": "闭眼 {e03.eye_to_smile_lag:.2f} 秒后，嘴角才明显上扬；峰值 {e03.smile_peak:.2f}。",
+        "l2": "随后双唇压紧到 {e03.press_peak:.2f}，嘴角掉回 {e03.smile_end:.2f}。"
+      }
+    },
+    {
+      "id": "E03b",
+      "kind": "live",
+      "source": [1335, 1365, 1],
+      "audio": "original",
+      "event_id": "E03_complex_smile",
+      "beats": [
+        {"src": 1335, "theme": 2, "word": "收住笑意", "tell": "双唇压紧，嘴角回落"},
+        {"src": 1354, "theme": 2, "word": "收住笑意", "tell": "笑意基本退去"}
+      ],
+      "copy": {
+        "card_id": "E03",
+        "headline": "笑意慢了半拍，又收得很快",
+        "l1": "闭眼 {e03.eye_to_smile_lag:.2f} 秒后，嘴角才明显上扬；峰值 {e03.smile_peak:.2f}。",
+        "l2": "随后双唇压紧到 {e03.press_peak:.2f}，嘴角掉回 {e03.smile_end:.2f}。"
+      }
+    },
+    {
+      "id": "E04",
+      "kind": "live",
+      "source": [1439, 1548, 1],
+      "audio": "original",
+      "event_id": "E04_self_description",
+      "beats": [
+        {"src": 1439, "theme": 2, "word": "表情收敛", "tell": "面露难色"},
+        {"src": 1462, "theme": 1, "word": "带笑自述", "tell": "“面露难色”"},
+        {"src": 1488, "theme": 0, "word": "解释", "tell": "“不想总是提”"},
+        {"src": 1519, "theme": 0, "word": "强调", "tell": "手收回身前"}
+      ],
+      "copy": {
+        "card_id": "E04",
+        "headline": "“面露难色”，是她自己说的",
+        "l1": "托着下巴说“面露难色”，嘴角短暂扬到 {e04.brief_smile_peak:.2f}。",
+        "l2": "说到“不想总是提”，她把手掌向外摆了摆。"
+      }
+    },
+    {
+      "id": "E05",
+      "kind": "live",
+      "source": [2356, 2412, 1],
+      "audio": "original",
+      "event_id": "E05_contrast_laugh",
+      "beats": [
+        {"src": 2356, "theme": 0, "word": "专注", "tell": "眼睛还睁着"},
+        {"src": 2360, "theme": 1, "word": "明显笑意", "tell": "嘴角一下展开"},
+        {"src": 2400, "theme": 2, "word": "收住", "tell": "坐直，笑意回落"}
+      ],
+      "copy": {
+        "card_id": "E05",
+        "headline": "这一次，笑开得很快",
+        "l1": "10%→90% 只需 {e05.rise_time:.2f} 秒；峰值 {e05.smile_peak:.2f}，眼睛还睁着。",
+        "l2": "下颌张开 {e05.jaw_at_apex:.2f}，双唇没有先压紧。"
+      }
+    },
+    {
+      "id": "compare",
+      "kind": "compare",
+      "left": 1309,
+      "right": 2368,
+      "audio": "bridge",
+      "event_id": "E06_compare",
+      "beats": [{"at": 0, "theme": 3, "word": "对照", "tell": "两次笑意，起点不同"}],
+      "copy": {
+        "card_id": "E06",
+        "headline": "同样上扬，顺序不同",
+        "l1": "43.63：闭眼 {cmp.left_blink:.2f}，嘴角 {cmp.left_smile:.2f}，双唇压紧 {cmp.left_press:.2f}，下颌 {cmp.left_jaw:.2f}。",
+        "l2": "78.93：闭眼 {cmp.right_blink:.2f}，嘴角 {cmp.right_smile:.2f}，双唇压紧 {cmp.right_press:.2f}，下颌 {cmp.right_jaw:.2f}。"
+      }
+    },
+    {
+      "id": "end",
+      "kind": "freeze",
+      "still": 1519,
+      "audio": "bridge",
+      "event_id": "closing",
+      "beats": [{"at": 0, "theme": 2, "word": "回到她的话", "tell": "“不想总是提”"}],
+      "copy": {
+        "card_id": "end",
+        "headline": "回到她自己的话",
+        "l1": "她担心以后真想谈恋爱，别人反而觉得奇怪。",
+        "l2": "谈没谈过，这段里没有明确回答。"
+      }
+    }
+  ]
+}
