@@ -26,6 +26,8 @@
 
 横屏 CPU 渲染 5:04.30、峰值 RSS 1,852,728 KB、无 swap；竖屏 4:44.70、峰值 RSS 1,947,128 KB、无 swap。时间日志见 `outputs/huang_v35e/warmwhite_landscape.time.log` 和 `warmwhite_portrait.time.log`。编码使用 libx264 CPU；V3.5 这次没有加载视觉 GPU 模型。当前机器 RTX 4060 Laptop 8 GiB；全片渲染后 `nvidia-smi` 报告约 23 MiB used，但这不能替代视觉分析阶段峰值显存采样。
 
+补充进行了 5.48 秒本地 ASR CUDA 探针（原片 828.50 秒附近）。本机 faster-whisper 1.2.1 / CTranslate2 4.8.1、large-v3-turbo，模型加载加推理 4.312 秒；100ms 采样的设备总显存由 23 MiB 升至 2,287 MiB，随后回到 23 MiB。完整采样和机器转录保存在 `outputs/huang_v35e/perf/asr_probe.json` 与 `asr_probe_nvidia_smi.csv`。这只是短探针，不是全片 ASR 峰值上界；监控为设备级而非按进程归属。该裁切探针与全片上下文转录在断句/省略词上有差异，所有文本仍待人工听审。当前主 `.venv` 的 ONNX Runtime 可用 provider 仅为 Azure/CPU，宏表情适配器显式指定 `CPUExecutionProvider`；本轮视觉模型阶段无 GPU 推理峰值数据。
+
 姿态重算本身用时 39.985 秒；缓存核验、姿态、Stage1–3 命令共 52.85 秒，最大 RSS 576,024 KB，无 swap。脸/宏表情/光流/同框人物/音频来自已校验上游，没有重新加载这些模型或重跑 ASR。
 
 原生完整 Stage4 渲染耗时 51.76 秒，峰值 RSS 997,860 KB，无 swap；计时数据见 `outputs/huang_v35e/stage4.time.log`。以上显存描述仅覆盖该轮已记录的渲染后 GPU 状态，未记录视觉模型推理期间的显存峰值。
