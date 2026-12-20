@@ -24,6 +24,9 @@ output/V52/
 output/V53/
 output/V54/
 models/enet_b2_7.onnx
+models/face_landmarker.task
+models/fer_v3.onnx
+docs/HANDOVER_ASSETS.local.json
 output/20261216_*/
 output/20261217_*/
 output/*/source.mp4
@@ -50,3 +53,10 @@ models/fer.onnx
 .DS_Store
 Thumbs.db
 *.log
+.venv-asr/
+.venv-gpu/
+models/large-v3-turbo/
+models/*.gguf
+models/*.safetensors
+models/*.pth
+models/*.pt

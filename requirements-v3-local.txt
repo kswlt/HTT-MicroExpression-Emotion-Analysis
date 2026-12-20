@@ -1,0 +1,9 @@
+# Minimal tested CPU visual/runtime environment for behavior_engine V3.
+# Python 3.11; this does not install CUDA, Torch, ASR, or any cloud client.
+numpy==1.26.4
+scipy==1.15.3
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+onnxruntime==1.32.0
+Pillow==11.3.0
+PyYAML==6.0.5

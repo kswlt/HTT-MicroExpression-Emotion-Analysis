@@ -1,0 +1,4 @@
+# Separate local speech environment; keep it isolated from the vision env.
+# Install a matching CUDA CTranslate2 build only after checking local CUDA libraries.
+faster-whisper==1.2.1
+ctranslate2==4.8.1
