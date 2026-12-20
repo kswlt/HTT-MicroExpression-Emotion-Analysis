@@ -43,6 +43,8 @@ def server(out,label,weights=WEIGHTS):
          "-ngl","99","-c","4096","-np","1","--no-webui","--threads","4"]
     if len(paths)==2:
         cmd.extend(["--mmproj",paths[1]])
+        if label!="blind":
+            cmd.extend(["--image-min-tokens","1024"])
     env=dict(os.environ,GGML_BACKEND_PATH=str((ll/"libggml-cuda.so").resolve()))
     url=f"http://127.0.0.1:{port}"
     http=urllib.request.build_opener(urllib.request.ProxyHandler({}))
