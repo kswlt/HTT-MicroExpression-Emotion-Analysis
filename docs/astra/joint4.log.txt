@@ -1,0 +1,37 @@
+0 structured stop 545
+0 vision stop 3356
+0 hybrid stop 3776
+0 reverse stop 3356
+1 structured stop 522
+1 vision length 3356
+1 hybrid stop 3753
+1 reverse stop 3356
+2 structured stop 496
+2 vision stop 3358
+2 hybrid stop 3727
+2 reverse stop 3358
+3 structured stop 692
+3 vision stop 3325
+3 hybrid stop 3923
+	User time (seconds): 161.93
+	System time (seconds): 14.71
+	Percent of CPU this job got: 217%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:21.09
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4456640
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 11615
+	Minor (reclaiming a frame) page faults: 2140920
+	Voluntary context switches: 79163
+	Involuntary context switches: 75484
+	Swaps: 0
+	File system inputs: 11546296
+	File system outputs: 128
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
