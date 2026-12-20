@@ -25,6 +25,12 @@
 
 门控后 UI 在样例 13:25.00 展示“左不可用 / 右 167°”，同框抬手动作和原事件区间仍保留；原画面、两位同框人物及转录语境仍完整，没有用 0°替代缺测。面板数值是二维姿态模型估计，不证明三维关节角。
 
+## Stage2 事件分布与抬手片段
+
+Stage2 的 184 条原子事件中，47 条 `candidate`、111 条 `context`、26 条 `confounded`。按指标计数：blink 79（全部 context）、flow 18（16 confounded、2 context）、jaw 15（全部 context）、yaw 14、pitch 12、speech_pause 12、smile 7、browUp 7、roll 6、browDown 4、press 3、left_proximity 3、arm_span_ratio 2、torso_lean_deg 1、hand_speed 1。上述为事件产出分布，不是准确率或人工真值统计。
+
+在原片约 13:24.6–13:33.4 可见的两次左手到耳侧/头发动作附近，Stage2 保留 left_proximity 原子事件约 0.8 秒和 0.2 秒、一个 0.8 秒 hand_speed 候选及两个 arm_span_ratio 候选；系统没有产出“整理头发”语义分类，且 proximity 只代表二维接近本人脸部投影。这个片段说明当前身体/手部轨可提示运动，但动作语义和真实接触均未识别。更多手部/腕部事件及人员归属仍需有人工时码标注的正负片段验收。
+
 ## 语音状态与转录边界
 
 - faster-whisper 本地尝试记录显示 `device=cuda`、返回码 0；ASR 产生 39 段带时间戳中文转录，Silero VAD 产生 13 个全局语音区间。转录均标为 `review=pending`，说话人均 unknown。
