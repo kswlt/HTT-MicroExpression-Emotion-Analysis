@@ -17,6 +17,7 @@ macro_model="${KAHUANG_MACRO_MODEL:-$repo/models/enet_b2_7.onnx}"
 asr_python="${KAHUANG_ASR_PYTHON:-$HOME/luyin/.venv/bin/python}"
 asr_model="${KAHUANG_ASR_MODEL:-$HOME/luyin/models/large-v3-turbo}"
 encoder="${KAHUANG_ENCODER:-libx264}"
+ort_provider="${KAHUANG_ORT_PROVIDER:-auto}"
 
 for file in "$source_video" "$windows" "$python_bin" "$macro_model" "$asr_python"; do
   if [[ ! -e "$file" ]]; then echo "Required input not found: $file" >&2; exit 2; fi
@@ -32,4 +33,5 @@ cd "$repo"
 "$python_bin" -m behavior_engine v3 "$source_video" "$out_dir" \
   --windows "$windows" --macro-model "$macro_model" \
   --asr-python "$asr_python" --asr-model "$asr_model" --encoder "$encoder" \
+  --ort-provider "$ort_provider" \
   2>&1 | tee "$out_dir/run.log"

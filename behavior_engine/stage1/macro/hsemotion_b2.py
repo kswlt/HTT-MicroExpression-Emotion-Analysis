@@ -13,6 +13,22 @@ from ...core.config import REPO_ROOT
 DEFAULT_CLASSES = ["anger", "disgust", "fear", "happiness", "neutral", "sadness", "surprise"]
 
 
+def select_ort_providers(requested: str, available: list[str]) -> list[str]:
+    if requested == "cpu":
+        if "CPUExecutionProvider" not in available:
+            raise RuntimeError("ONNX Runtime CPUExecutionProvider is unavailable")
+        return ["CPUExecutionProvider"]
+    if requested == "cuda" and "CUDAExecutionProvider" not in available:
+        raise RuntimeError("CUDA requested but ONNX Runtime CUDAExecutionProvider is unavailable")
+    ordered = ("CUDAExecutionProvider", "CPUExecutionProvider") if requested in ("auto", "cuda") else None
+    if ordered is None:
+        raise ValueError(f"unknown ONNX Runtime provider mode: {requested}")
+    providers = [name for name in ordered if name in available]
+    if not providers:
+        raise RuntimeError("No supported ONNX Runtime execution provider is available")
+    return providers
+
+
 def _crop(im: np.ndarray, landmarks: np.ndarray, size: int = 260, scale: float = 1.08) -> np.ndarray:
     xy = np.asarray(landmarks)[:468, :2]
     a, b = xy.min(0), xy.max(0)
@@ -41,6 +57,7 @@ class MacroExpressionPerceiver:
         self.reason = None
         self.net = None
         self.sha256 = None
+        self.providers = []
         if not self.enabled:
             self.reason = "disabled"
             return
@@ -70,7 +87,18 @@ class MacroExpressionPerceiver:
             if expected and self.sha256 != expected:
                 self.reason = f"sha256_mismatch:{self.sha256}"
                 return
-            self.net = rt.InferenceSession(content, opt, providers=["CPUExecutionProvider"])
+            requested_provider = m.get("provider", "auto")
+            self.providers = select_ort_providers(requested_provider, rt.get_available_providers())
+            if "CUDAExecutionProvider" in self.providers and hasattr(rt, "preload_dlls"):
+                rt.preload_dlls(directory="")
+            try:
+                self.net = rt.InferenceSession(content, opt, providers=self.providers)
+            except Exception as cuda_error:
+                if requested_provider != "auto" or "CUDAExecutionProvider" not in self.providers:
+                    raise
+                self.reason = f"cuda_unavailable_fallback:{type(cuda_error).__name__}:{cuda_error}"
+                self.net = rt.InferenceSession(content, opt, providers=["CPUExecutionProvider"])
+            self.providers = self.net.get_providers()
             self.available = True
         except Exception as exc:
             self.reason = f"unavailable:{type(exc).__name__}:{exc}"
@@ -105,6 +133,7 @@ class MacroExpressionPerceiver:
 
     def info(self) -> dict[str, Any]:
         return {"enabled": self.enabled, "available": self.available,
+                "providers": self.providers,
                 "backend": "hsemotion_b2", "reason": self.reason,
                 "model_path": str(self.path) if self.path else None,
                 "sha256": self.sha256, "classes": self.classes,

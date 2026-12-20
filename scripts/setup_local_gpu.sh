@@ -9,7 +9,13 @@ if ! command -v "$python_cmd" >/dev/null 2>&1; then
 fi
 if [[ ! -x .venv/bin/python ]]; then "$python_cmd" -m venv .venv; fi
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements-v3-local.txt
+if [[ "${KAHUANG_ENABLE_ORT_GPU:-0}" == "1" ]]; then
+  .venv/bin/python -m pip install -r requirements-v3-local.txt
+  .venv/bin/python -m pip uninstall -y onnxruntime
+  .venv/bin/python -m pip install -r requirements-v3-gpu.txt
+else
+  .venv/bin/python -m pip install -r requirements-v3-local.txt
+fi
 .venv/bin/python -m pip install -r requirements-v3-test.txt
 if [[ "${KAHUANG_INSTALL_ASR:-0}" == "1" ]]; then
   if [[ ! -x .venv-asr/bin/python ]]; then "$python_cmd" -m venv .venv-asr; fi

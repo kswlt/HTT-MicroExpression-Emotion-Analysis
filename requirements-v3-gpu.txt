@@ -1,0 +1,3 @@
+# CUDA 13 + cuDNN 9 runtime libraries are installed inside .venv by the extra.
+# Requires a compatible NVIDIA driver; this tested host advertises CUDA 13.2.
+onnxruntime-gpu[cuda,cudnn]==1.32.0

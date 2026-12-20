@@ -18,6 +18,8 @@ def main(argv):
     p.add_argument("--macro-model",default=os.getenv("KAHUANG_MACRO_MODEL","../Kahuang-V54/models/enet_b2_7.onnx"),
                    help="Local HSEmotion ONNX checkpoint; relative paths resolve from the repository root")
     p.add_argument("--encoder",choices=["h264_nvenc","libx264"],default="h264_nvenc")
+    p.add_argument("--ort-provider",choices=["auto","cpu","cuda"],default="auto",
+                   help="HSEmotion inference provider selection (auto prefers CUDA when available)")
     args=p.parse_args(argv)
     import fcntl
     args.output.mkdir(exist_ok=True, parents=True)
@@ -31,7 +33,7 @@ def main(argv):
     body(store)
     if args.until=="body": return 0
     from .macro import macro
-    macro(store,args.macro_model)
+    macro(store,args.macro_model,args.ort_provider)
     if args.until=="macro": return 0
     from .motion import motion
     motion(store)
