@@ -129,11 +129,11 @@ def render(video,out,aspect,start=795,end=810):
                         say(x+164,y+43,desc,22,TEAL,"bold",width-165)
                         start=y+82
                     else:
-                        pic(im[64:352,cx-178:cx+178],x,y,210,170)
-                        say(x+237,y+16,name,41,INK,"serif")
-                        say(x+237,y+89,desc,26,TEAL,"bold",width-238)
-                        if corroborated:say(x+237,y+136,"多模型支持笑容",22,PURPLE,"bold")
-                        start=y+212
+                        pic(im[64:300,cx-178:cx+178],x,y,160,112)
+                        say(x+177,y+7,name,34,INK,"serif")
+                        say(x+177,y+56,desc,22,TEAL,"bold",width-178)
+                        if corroborated:say(x+177,y+91,"AU 与两模型支持",18,PURPLE,"bold")
+                        start=y+116
                     slot=(i//10)*10
                     dynamic=dfer[k].get(slot)
                     scores=None if not dynamic or dynamic.get("missing") else dynamic.get("dfer")
@@ -168,8 +168,8 @@ def render(video,out,aspect,start=795,end=810):
                                 say(bx+bw+4,yy,f"{val*100:.0f}%",13,INK)
                             sy+=max(1,len(top))*22+2
                         curve(k,x,sy,width-20,"AU12",PURPLE,"face")
-                        curve(k,x,sy+45,width-20,"头姿偏航",TEAL,"yaw")
-                        curve(k,x,sy+90,width-20,"左腕高度",TEAL,"arm")
+                        curve(k,x,sy+39,width-20,"头姿偏航",TEAL,"yaw")
+                        curve(k,x,sy+78,width-20,"左腕高度",TEAL,"arm")
                 if vertical:
                     pic(im,0,0,1080,608)
                     say(46,646,tc(t),31,TEAL,"bold")
@@ -207,9 +207,15 @@ def render(video,out,aspect,start=795,end=810):
                                 hh=min(30,round(v*210))
                                 line(wx+q*ww//n,wy+5-hh,wx+q*ww//n,wy+5+hh,"#B47C48",2)
                     seat(0,1380,22,502)
-                    line(1380,520,1883,520)
-                    seat(1,1380,540,502)
-                    line(1380,1030,1883,1030)
+                    line(1380,490,1883,490)
+                    seat(1,1380,510,502)
+                    line(1380,1010,1883,1010)
+                    say(1380,1018,"双人事件序列",18,TEAL,"bold")
+                    events=[n for n in g["nodes"] if n["window"]==1 and n["person"] in ("huang","li") and t<=n["peak"]<=t+5 and n["kind"] in ("wrist_left","look_R","corner_support")]
+                    for q,evt in enumerate(events[:3]):
+                        px=1380+q*166
+                        line(px,1050,px+145,1050,RULE,2)
+                        draw.ellipse((px+min(140,max(0,int((evt["peak"]-t)*28))),1045,px+min(148,max(8,int((evt["peak"]-t)*28)+8)),1053),fill=PURPLE if evt["person"]=="huang" else TEAL)
                 proc.stdin.write(canvas.tobytes())
                 if i%125==0:print(aspect,i,flush=True)
         finally:
