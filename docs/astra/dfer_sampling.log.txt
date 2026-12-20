@@ -1,0 +1,80 @@
+dfer f8107cc439e5e924ea566f92905dd5ba05a0eaefdb449ae8f9dadd1eb519a385 153416449
+still_lips 778 1 neutral 0
+still_lips 778 2 neutral 0
+still_lips 778 3 neutral 0
+still_lips 821.92 1 neutral 0
+still_lips 821.92 2 neutral 0
+still_lips 821.92 3 neutral 0
+still_lips 866 1 neutral 0
+still_lips 866 2 neutral 0
+still_lips 866 3 neutral 0
+lid 770.76 1 neutral 0
+lid 770.76 2 neutral 0
+lid 770.76 3 neutral 0
+lid 774.32 1 neutral 0
+lid 774.32 2 neutral 0
+lid 774.32 3 neutral 0
+lid 842.36 1 neutral 0
+lid 842.36 2 neutral 0
+lid 842.36 3 neutral 0
+mouth_motion 788.52 1 neutral 0
+mouth_motion 788.52 2 neutral 0
+mouth_motion 788.52 3 neutral 0
+mouth_motion 809.24 1 happy 0
+mouth_motion 809.24 2 happy 0
+mouth_motion 809.24 3 happy 0
+mouth_motion 811.2 1 happy 0
+mouth_motion 811.2 2 happy 0
+mouth_motion 811.2 3 happy 0
+mouth_motion 837.48 1 neutral 0
+mouth_motion 837.48 2 neutral 0
+mouth_motion 837.48 3 neutral 0
+mouth_motion 856 1 neutral 0
+mouth_motion 856 2 neutral 0
+mouth_motion 856 3 neutral 0
+smile 783.96 1 happy 0
+smile 783.96 2 happy 0
+smile 783.96 3 happy 0
+smile 796.08 1 happy 0
+smile 796.08 2 happy 0
+smile 796.08 3 happy 0
+smile 831.48 1 happy 0
+smile 831.48 2 happy 0
+smile 831.48 3 happy 0
+smile 849.36 1 happy 0
+smile 849.36 2 happy 0
+smile 849.36 3 happy 0
+head_motion 781.56 1 happy 0
+head_motion 781.56 2 happy 0
+head_motion 781.56 3 happy 0
+head_motion 804.44 1 neutral 0
+head_motion 804.44 2 neutral 0
+head_motion 804.44 3 neutral 0
+head_motion 807.36 1 None 8
+head_motion 807.36 2 None 8
+head_motion 807.36 3 None 6
+head_motion 813.4 1 None 16
+head_motion 813.4 2 None 15
+head_motion 813.4 3 None 11
+	User time (seconds): 289.39
+	System time (seconds): 4.51
+	Percent of CPU this job got: 362%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:21.03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1651368
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 553
+	Minor (reclaiming a frame) page faults: 501197
+	Voluntary context switches: 43033
+	Involuntary context switches: 54155
+	Swaps: 0
+	File system inputs: 1423792
+	File system outputs: 216
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

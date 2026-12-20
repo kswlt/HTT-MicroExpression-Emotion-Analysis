@@ -9,7 +9,7 @@ from scipy.spatial.transform import Rotation
 def main():
     out=Path(sys.argv[3])
     video=out/"holdout.mp4"
-    if sha(video)!="64070cbf86fd1453fa392976bb51996c17c8627861f5e57510c296d87c89d92d":raise ValueError("external SHA")
+    if sha(video)!="e9290821ac0e0a186e8f5cae5e3b56e8062921642d46a5f65f1ca5b311811fc5":raise ValueError("external SHA")
     det=vision.FaceLandmarkerOptions(base_options=mp.tasks.BaseOptions(model_asset_path=sys.argv[4]),
         num_faces=2,output_facial_transformation_matrixes=True,output_face_blendshapes=True)
     cap=cv.VideoCapture(str(video))
