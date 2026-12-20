@@ -1,0 +1,135 @@
+{
+  "source": "/home/kswlt/Downloads/SNH48总决选御三家专访完整版 Big磅来了：总选以来的感受及对未来的期望【冯薪朵 李艺彤 黄婷婷】.mp4",
+  "source_sha256": "82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e",
+  "source_offset_seconds": 770.0,
+  "files": {
+    "short_landscape_1250_1308_r2.mp4": {
+      "sha256": "958a67a9146735c439f341813029520889225356a038fb405380646a56fd7af2",
+      "bytes": 3940144,
+      "duration_seconds": 18.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999743458939196
+        },
+        {
+          "source_time_seconds": 779.0,
+          "output_time_seconds": 9.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999935323350884
+        },
+        {
+          "source_time_seconds": 786.0,
+          "output_time_seconds": 16.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999932903727115
+        }
+      ]
+    },
+    "short_portrait_1250_1308_r2.mp4": {
+      "sha256": "6aa1fc611cce492586006b885d5b0ff0e5d2c7632cc7ab1338ee1a8b9c10f9c0",
+      "bytes": 3219996,
+      "duration_seconds": 18.0,
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999743458939196
+        },
+        {
+          "source_time_seconds": 779.0,
+          "output_time_seconds": 9.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999935323350884
+        },
+        {
+          "source_time_seconds": 786.0,
+          "output_time_seconds": 16.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999932903727115
+        }
+      ]
+    },
+    "full_landscape_1250_tail.mp4": {
+      "sha256": "e2af4c028792f43310480b82b4e0c5cd9bded52045323696af1a07fcc3a927f1",
+      "bytes": 28776502,
+      "duration_seconds": 108.68,
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999884537500117
+        },
+        {
+          "source_time_seconds": 824.0,
+          "output_time_seconds": 54.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999895271079389
+        },
+        {
+          "source_time_seconds": 874.6800000000001,
+          "output_time_seconds": 104.68,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999857460993872
+        }
+      ]
+    },
+    "full_portrait_1250_tail.mp4": {
+      "sha256": "e915d9faac1a141b544fe0b9fb0677d03289db8c7bf8d318c51aa449dc2a7346",
+      "bytes": 23190785,
+      "duration_seconds": 108.68,
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999884537500117
+        },
+        {
+          "source_time_seconds": 824.0,
+          "output_time_seconds": 54.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999895271079389
+        },
+        {
+          "source_time_seconds": 874.6800000000001,
+          "output_time_seconds": 104.68,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999857460993872
+        }
+      ]
+    }
+  }
+}

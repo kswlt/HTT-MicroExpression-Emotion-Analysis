@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄婷婷专项｜V2 / V3.3 暖白横屏对照</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7f4;--ink:#24242b;--violet:#6957a5;--line:#d9d8d1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 sans-serif}
+header,main{max-width:1440px;margin:auto;padding:20px}h1{font-size:24px;margin:0 0 4px}p{margin:4px 0 12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,a{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:4px;text-decoration:none;cursor:pointer}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:18px}.players section{min-width:0}.players h2{font-size:17px;margin:0 0 6px}video{display:block;width:100%;background:#19191d;aspect-ratio:16/9}
+.note{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:#5d5b62}.accent{color:var(--violet)}
+@media(max-width:800px){.players{grid-template-columns:1fr}header,main{padding:12px}h1{font-size:20px}}
+</style>
+<header>
+  <h1>黄婷婷专项｜V2 / V3.3 同源时间对照</h1>
+  <p>左侧 V2 原成片按节目时码播放；右侧 V3.3 从原片 <span class="accent">12:50.00</span> 起。自动转录待人工核听；说话人未知。面部条为 Blendshape 映射系数，不是 AU 或情绪概率。</p>
+  <div class="tools">
+    <button id="pair" type="button">双路播放</button>
+    <button type="button" data-source="770">12:50.00</button>
+    <button type="button" data-source="785">13:05.00</button>
+    <button type="button" data-source="802.48">13:22.48</button>
+    <button type="button" data-source="807.76">13:27.76</button>
+    <button type="button" data-source="849.36">14:09.36</button>
+    <button type="button" data-source="878">14:38.00</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+</header>
+<main>
+  <div class="players">
+    <section><h2>V2｜原 UI 成片（静音对照）</h2><video id="old" muted preload="metadata" src="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=770"></video></section>
+    <section><h2>V3.3｜暖白面部动作与姿态（原声）</h2><video id="now" controls preload="metadata" src="full_landscape_1250_tail.mp4"></video></section>
+  </div>
+  <details class="note"><summary>脚本不可用时，分别按原片时码打开单路视频</summary>
+    <ul>
+      <li>12:50.00：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=770">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=0">V3.3</a></li>
+      <li>13:05.00：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=785">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=15">V3.3</a></li>
+      <li>13:22.48：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=802.48">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=32.48">V3.3</a></li>
+      <li>13:27.76：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=807.76">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=37.76">V3.3</a></li>
+      <li>14:09.36：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=849.36">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=79.36">V3.3</a></li>
+      <li>14:38.00：<a target="_blank" rel="noopener" href="../SNH48御三家_V2_UI/SNH48御三家_带分析UI.mp4#t=878">V2</a> · <a target="_blank" rel="noopener" href="full_landscape_1250_tail.mp4#t=108">V3.3</a></li>
+    </ul>
+  </details>
+  <p class="note">对照使用原片时码偏移 770 秒。V3.3 不覆盖 V2 成片；颜色条和数字来自对应原始观测，低质或缺测按不可用显示。对照操作受浏览器本地视频解码和播放策略影响。</p>
+  <p><a href="../../docs/HUANG_V33_WARMWHITE_DELIVERY.md">验收报告</a>　<a href="../../outputs/huang_v33/audio/zh.srt">完整区间自动转录字幕</a>　<a href="../../outputs/huang_v33/stage2/atomic_events.jsonl">V3.3 原子事件数据</a></p>
+</main>
+<script>
+(()=>{
+ const sourceOffset=770,modernVideo=document.querySelector('#now'),legacyVideo=document.querySelector('#old');
+ const statusLine=document.querySelector('#status'),pairButton=document.querySelector('#pair');
+ function synchronize(tolerance=.08){if(legacyVideo.readyState>=1&&!legacyVideo.seeking&&Math.abs(legacyVideo.currentTime-(sourceOffset+modernVideo.currentTime))>tolerance)legacyVideo.currentTime=sourceOffset+modernVideo.currentTime}
+ function pausePair(){modernVideo.pause();legacyVideo.pause()}
+ pairButton.addEventListener('click',()=>{if(!modernVideo.paused){pausePair();return}synchronize();legacyVideo.muted=true;Promise.all([legacyVideo.play(),modernVideo.play()]).then(()=>statusLine.textContent='').catch(e=>statusLine.textContent='浏览器未允许双路播放：'+e.name)});
+ document.querySelectorAll('[data-source]').forEach(button=>button.addEventListener('click',()=>{const sourceTime=Number(button.dataset.source);pausePair();modernVideo.currentTime=sourceTime-sourceOffset;if(legacyVideo.readyState>=1)legacyVideo.currentTime=sourceTime;statusLine.textContent='已定位原片 '+button.textContent}));
+ modernVideo.addEventListener('timeupdate',()=>{if(!modernVideo.paused&&!modernVideo.seeking)synchronize()});
+ modernVideo.addEventListener('seeking',()=>{if(legacyVideo.readyState>=1)legacyVideo.currentTime=sourceOffset+modernVideo.currentTime});
+ modernVideo.addEventListener('play',()=>{pairButton.textContent='暂停双路';legacyVideo.muted=true;legacyVideo.play().catch(e=>statusLine.textContent='V2 对照未能播放：'+e.name)});
+ modernVideo.addEventListener('pause',()=>{legacyVideo.pause();pairButton.textContent='双路播放';synchronize()});
+ modernVideo.addEventListener('ratechange',()=>legacyVideo.playbackRate=modernVideo.playbackRate);
+ legacyVideo.addEventListener('error',()=>statusLine.textContent='V2 文件未能解码，请用本机 H.264 播放器打开');
+ modernVideo.addEventListener('error',()=>statusLine.textContent='V3 文件未能解码，请用本机 H.264 播放器打开');
+ statusLine.textContent='双路同步控制已就绪';
+})();
+</script>
+</html>

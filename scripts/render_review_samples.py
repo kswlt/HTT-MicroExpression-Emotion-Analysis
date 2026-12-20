@@ -34,6 +34,15 @@ def sample_status(row,sample):
         return '本帧实测 '+when
     return f'最近实测 {when} · {round(age*1000)}ms'
 
+def body_values(pose,hand_speed):
+    lean=pose.get('torso_lean_deg')
+    span=pose.get('arm_span_ratio')
+    return [
+        ('躯干侧倾',None if lean is None else f'{lean:+.1f}°'),
+        ('双腕间距',None if span is None else f'{span:.2f} 肩宽'),
+        ('手部速度',None if hand_speed is None else f'{hand_speed:.2f} 肩宽/秒'),
+    ]
+
 def render(src,root,dest,orient,lo,hi):
     screen=Screen(SimpleNamespace(root=Path(root),fps=25))
     cap=cv.VideoCapture(str(src));cap.set(cv.CAP_PROP_POS_FRAMES,lo)
@@ -53,6 +62,7 @@ def render(src,root,dest,orient,lo,hi):
           page.paste(Image.fromarray(rgb).resize((1320,743)),(580,36))
           label(page,'黄婷婷｜面部动作与姿态',(42,42),35,'#24242B',True)
           label(page,'原片 '+clock(i/25),(42,91),27,'#6957A5',True)
+          label(page,'Blendshape映射系数 · 非AU/情绪概率',(42,128),18,'#77747C')
           row=screen.rows[i]; sample=screen.samples[i]
           names=[('嘴角上扬',row['actions'].get('smile'),'#6957A5'),('眼睑闭合',row['actions'].get('blink'),'#6957A5'),('下颌张开',row['actions'].get('jaw'),'#6957A5'),('双唇压紧',row['actions'].get('press'),'#6957A5'),('眉部上移',row['actions'].get('browUp'),'#6957A5'),('眉部下移',row['actions'].get('browDown'),'#6957A5')]
           d=ImageDraw.Draw(page)
@@ -65,8 +75,8 @@ def render(src,root,dest,orient,lo,hi):
           pose=sample['pose'] if fresh else {}
           label(page,'身体与手部',(44,568),26,'#257E88',True)
           label(page,sample_status(row,sample),(245,574),17,'#77747C')
-          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if fresh else None)]
-          for j,(name,val) in enumerate(body):label(page,name+'   '+('不可用' if val is None else f'{val:.2f}'),(45,620+j*46),22,'#257E88')
+          body=body_values(pose,sample.get('hand_speed') if fresh else None)
+          for j,(name,val) in enumerate(body):label(page,name+'   '+(val or '不可用'),(45,620+j*46),22,'#257E88')
           d.line((40,790,510,790),fill='#DAD8D1',width=2)
           label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None
@@ -84,6 +94,7 @@ def render(src,root,dest,orient,lo,hi):
           row=screen.rows[i];sample=screen.samples[i];d=ImageDraw.Draw(page)
           label(page,'黄婷婷｜可见动作观察',(40,648),36,'#24242B',True)
           label(page,'原片 '+clock(i/25),(40,700),29,'#6957A5',True)
+          label(page,'Blendshape映射系数 · 非AU/情绪概率',(42,748),22,'#77747C')
           for j,(name,key) in enumerate([('嘴角上扬','smile'),('眼睑闭合','blink'),('下颌张开','jaw'),('双唇压紧','press'),('眉部上移','browUp'),('眉部下移','browDown')]):
             y=785+j*78;val=row['actions'].get(key)
             label(page,name,(42,y),27,'#42414A');d.rounded_rectangle((310,y+7,822,y+23),8,fill='#E9E7E1')
@@ -93,8 +104,8 @@ def render(src,root,dest,orient,lo,hi):
           pose=sample['pose'] if fresh else {}
           label(page,'身体与手部',(42,1285),30,'#257E88',True)
           label(page,sample_status(row,sample),(350,1290),21,'#77747C')
-          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if fresh else None)]
-          for j,(name,val) in enumerate(body):label(page,name+'    '+('不可用' if val is None else f'{val:.2f}'),(42,1345+j*58),26,'#257E88')
+          body=body_values(pose,sample.get('hand_speed') if fresh else None)
+          for j,(name,val) in enumerate(body):label(page,name+'    '+(val or '不可用'),(42,1345+j*58),26,'#257E88')
           label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None
           if seg:

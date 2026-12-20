@@ -1,0 +1,346 @@
+{
+  "source": {
+    "path": "/home/kswlt/Downloads/SNH48总决选御三家专访完整版 Big磅来了：总选以来的感受及对未来的期望【冯薪朵 李艺彤 黄婷婷】.mp4",
+    "sha256": "82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e",
+    "start_sec": 770.0,
+    "end_sec": 878.68,
+    "frames": 2717,
+    "fps": 25.0
+  },
+  "pipeline": "Kahuang behavior_engine V3.3",
+  "feature_store": "outputs/huang_v33",
+  "stage_lineage": {
+    "face": {
+      "version": "9f0e0cdcb59a233fa7efd52159d3ab4bac4e83e2bd47f2c546a6b15bd6a9c572",
+      "elapsed_seconds": 76.418
+    },
+    "body": {
+      "version": "60d86debb347f6b360a27b20be57b19caa07bfd44193f36df9485b19fd6a69de",
+      "elapsed_seconds": 39.336
+    },
+    "macro": {
+      "version": "b7bd71c3fbfc14624f6c104eed8cfa93ac2b1dcfd8251aad0836dc4a812b39c0",
+      "elapsed_seconds": 39.985
+    },
+    "motion": {
+      "version": "a9ce372a31f22311124080274ce543ed8b241eaa2b41df357eb228572415abe1",
+      "elapsed_seconds": 18.464
+    },
+    "peers": {
+      "version": "cb94a432e03ffe80a858e0f526e37924a7f1b509f9da303a37b859cf2468ddeb",
+      "elapsed_seconds": 10.851
+    },
+    "audio": {
+      "version": "10e68dc68fcfc0c599e886af0e89f13d2816b9083df811eed0117f30b24fda6d",
+      "elapsed_seconds": 10.131
+    },
+    "stage1": {
+      "version": "3fc636c6ce621c8c54a9a7b506dc8aeff12724f6c1769036080da71b00383225",
+      "elapsed_seconds": 0.596
+    },
+    "stage2": {
+      "version": "1ed49691957ec227b20548d82db375db7e83ab696e29b8581bd9ea5d0e516ba4",
+      "elapsed_seconds": 0.141
+    },
+    "stage3": {
+      "version": "4ac771496de06c600ce8499a6ae69d9040e5fec76d5cb072aa19fa01fddbf5fe",
+      "elapsed_seconds": 7.325
+    },
+    "stage4": {
+      "version": "ab9f7546abe4b2e6df2e5f1cd71e3524b2740d69824c47341e482e43b4c2d8e4",
+      "elapsed_seconds": 46.262
+    }
+  },
+  "summary": {
+    "valid_target_frames": 2702,
+    "frames": 2717,
+    "hand_speed_frames": 31,
+    "macro_samples": 539,
+    "atomic_events": 184,
+    "candidate": 50,
+    "context": 108,
+    "confounded": 26,
+    "asr_segments": 39,
+    "all_asr_speakers_unknown": true,
+    "all_asr_pending_review": true
+  },
+  "samples": {
+    "short_landscape_1250_1308_r2.mp4": {
+      "sha256": "958a67a9146735c439f341813029520889225356a038fb405380646a56fd7af2",
+      "size_bytes": 3940144,
+      "duration_seconds": 18.0,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "full_decode": "passed"
+    },
+    "short_portrait_1250_1308_r2.mp4": {
+      "sha256": "6aa1fc611cce492586006b885d5b0ff0e5d2c7632cc7ab1338ee1a8b9c10f9c0",
+      "size_bytes": 3219996,
+      "duration_seconds": 18.0,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "full_decode": "passed"
+    }
+  },
+  "full_outputs": {
+    "full_landscape_1250_tail.mp4": {
+      "sha256": "e2af4c028792f43310480b82b4e0c5cd9bded52045323696af1a07fcc3a927f1",
+      "size_bytes": 28776502,
+      "duration_seconds": 108.68,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "full_decode": "passed"
+    },
+    "full_portrait_1250_tail.mp4": {
+      "sha256": "e915d9faac1a141b544fe0b9fb0677d03289db8c7bf8d318c51aa449dc2a7346",
+      "size_bytes": 23190785,
+      "duration_seconds": 108.68,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1080,
+          "height": 1920,
+          "r_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "full_decode": "passed"
+    }
+  },
+  "audio_sync": {
+    "sample_short_start": {
+      "offset_seconds": 0,
+      "correlation": 0.99998981
+    },
+    "full_landscape_offsets_seconds": [
+      0,
+      0,
+      0
+    ],
+    "full_portrait_offsets_seconds": [
+      0,
+      0,
+      0
+    ],
+    "full_correlations": [
+      0.99998845,
+      0.99998953,
+      0.99998575
+    ],
+    "source_times_seconds": [
+      770,
+      824,
+      874.68
+    ]
+  },
+  "limitations": [
+    "No human frame-level behavior labels; accuracy/recall unverified.",
+    "ASR segments pending human listening review; all speakers unknown.",
+    "No professional FACS AU model outputs in this run.",
+    "Macros are not used as inner-emotion probabilities."
+  ],
+  "test_results": {
+    "python_behavior_engine": "59 passed",
+    "review_sample_labels": "2 passed",
+    "comparison_page_sync_node": "2 passed",
+    "ffmpeg_full_decode": "passed",
+    "media_verification_script": "passed for all four H/V files",
+    "comparison_page_browser": "passed seek and paired playback"
+  },
+  "render_tool": "scripts/render_review_samples.py",
+  "verification_tool": "scripts/verify_warmwhite_delivery.py",
+  "verification_command": ".venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V33_WarmWhite",
+  "verification_artifact": "publish/Huang_V33_WarmWhite/verification.json",
+  "verification_summary": {
+    "short_landscape_1250_1308_r2.mp4": {
+      "sha256": "958a67a9146735c439f341813029520889225356a038fb405380646a56fd7af2",
+      "bytes": 3940144,
+      "duration_seconds": 18.0,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999743458939196
+        },
+        {
+          "source_time_seconds": 779.0,
+          "output_time_seconds": 9.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999935323350884
+        },
+        {
+          "source_time_seconds": 786.0,
+          "output_time_seconds": 16.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999932903727115
+        }
+      ]
+    },
+    "short_portrait_1250_1308_r2.mp4": {
+      "sha256": "6aa1fc611cce492586006b885d5b0ff0e5d2c7632cc7ab1338ee1a8b9c10f9c0",
+      "bytes": 3219996,
+      "duration_seconds": 18.0,
+      "resolution": [
+        1080,
+        1920
+      ],
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999743458939196
+        },
+        {
+          "source_time_seconds": 779.0,
+          "output_time_seconds": 9.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999935323350884
+        },
+        {
+          "source_time_seconds": 786.0,
+          "output_time_seconds": 16.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999932903727115
+        }
+      ]
+    },
+    "full_landscape_1250_tail.mp4": {
+      "sha256": "e2af4c028792f43310480b82b4e0c5cd9bded52045323696af1a07fcc3a927f1",
+      "bytes": 28776502,
+      "duration_seconds": 108.68,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999884537500117
+        },
+        {
+          "source_time_seconds": 824.0,
+          "output_time_seconds": 54.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999895271079389
+        },
+        {
+          "source_time_seconds": 874.6800000000001,
+          "output_time_seconds": 104.68,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999857460993872
+        }
+      ]
+    },
+    "full_portrait_1250_tail.mp4": {
+      "sha256": "e915d9faac1a141b544fe0b9fb0677d03289db8c7bf8d318c51aa449dc2a7346",
+      "bytes": 23190785,
+      "duration_seconds": 108.68,
+      "resolution": [
+        1080,
+        1920
+      ],
+      "full_decode": "passed",
+      "audio_sync": [
+        {
+          "source_time_seconds": 770.0,
+          "output_time_seconds": 0.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999884537500117
+        },
+        {
+          "source_time_seconds": 824.0,
+          "output_time_seconds": 54.0,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999895271079389
+        },
+        {
+          "source_time_seconds": 874.6800000000001,
+          "output_time_seconds": 104.68,
+          "offset_seconds": 0.0,
+          "normalized_correlation": 0.9999857460993872
+        }
+      ]
+    }
+  },
+  "comparison_page_browser_check": {
+    "result": "passed",
+    "media": {
+      "v2": "H.264 decoded and seekable through 878.6988s",
+      "v3.3": "H.264 decoded and seekable through 108.68s"
+    },
+    "seek_test": {
+      "source_time_seconds": 807.76,
+      "v2_time_seconds": 807.76,
+      "v3_time_seconds": 37.76
+    },
+    "paired_playback": {
+      "source_time_seconds": 808.67,
+      "v2_time_seconds": 808.67,
+      "v3_time_seconds": 38.61,
+      "offset_error_seconds": 0.06,
+      "v2_muted": true,
+      "v3_original_audio": true
+    },
+    "server_requirements": "HTTP Range and UTF-8 path decoding"
+  }
+}
