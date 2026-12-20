@@ -4,7 +4,9 @@ const {test} = require('node:test');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('publish/Huang_V33_WarmWhite/compare.html', 'utf8');
+const html34 = fs.readFileSync('publish/Huang_V34_WarmWhite/compare.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script34 = html34.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 class Element {
   constructor(dataset = {}) {
@@ -24,17 +26,17 @@ class Element {
   play() { this.paused = false; return Promise.resolve(); }
 }
 
-function fixture() {
+function fixture(js = script, times = [770, 785, 802.48, 807.76, 849.36, 878]) {
   const now = new Element();
   const old = new Element();
   const status = new Element();
   const pair = new Element();
-  const jumps = [770, 785, 802.48, 807.76, 849.36, 878].map(t => new Element({source: String(t)}));
+  const jumps = times.map(t => new Element({source: String(t)}));
   const document = {
     querySelector(selector) { return ({'#now': now, '#old': old, '#status': status, '#pair': pair})[selector]; },
     querySelectorAll(selector) { return selector === '[data-source]' ? jumps : []; },
   };
-  vm.runInNewContext(script, {document, Number, Promise});
+  vm.runInNewContext(js, {document, Number, Promise});
   return {now, old, status, pair, jumps};
 }
 
@@ -52,4 +54,13 @@ test('V2 follows V3 playback time with the 770 second source offset', () => {
   now.paused = false;
   now.fire('timeupdate');
   assert.equal(old.currentTime, 808.0);
+});
+
+test('V3.4 hair-proximity cue seeks original and focus video at the same source time', () => {
+  assert.match(html34, /不能证明对他人接触/);
+  assert.match(html34, /data-source="804\.6"/);
+  const {now, old, jumps} = fixture(script34, [770, 804.6, 808.4, 810.4, 878]);
+  jumps[1].fire('click');
+  assert.ok(Math.abs(now.currentTime - 34.6) < 1e-8);
+  assert.ok(Math.abs(old.currentTime - 804.6) < 1e-8);
 });

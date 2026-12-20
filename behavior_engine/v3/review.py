@@ -8,8 +8,8 @@ from ..stage3.codex_bridge import CodexBridge
 
 LABELS={"blink":"眼裂变窄","jaw":"下颌张开","smile":"嘴角上扬","press":"双唇压紧",
         "browDown":"眉部下移","browUp":"眉部上移","pitch":"头部俯仰","roll":"头部侧倾",
-        "yaw":"头部转向","flow":"局部运动","left_proximity":"左手靠近脸部投影",
-        "right_proximity":"右手靠近脸部投影","hand_speed":"手部移动","speech_pause":"全局语音间隔",
+        "yaw":"头部转向","flow":"局部运动","left_proximity":"左手靠近本人脸部投影",
+        "right_proximity":"右手靠近本人脸部投影","hand_speed":"手部移动","speech_pause":"全局语音间隔",
         "torso_lean_deg":"躯干侧倾","arm_span_ratio":"双腕间距变化"}
 
 
@@ -100,7 +100,9 @@ def stage3(store,plugin=None):
             if e["modality"]=="audio":
                 text=f"全局语音间隔约 {e['offset_sec']-e['onset_sec']+1/store.fps:.2f} 秒"
             if "proximity" in e["metric"]:
-                text="手与脸框投影重叠，接触待核" if e["peak"]==2 else "手靠近脸框"
+                side="左手" if e["metric"].startswith("left_") else "右手"
+                text=(f"{side}与本人脸框投影重叠，接触待核" if e["peak"]==2
+                      else f"{side}靠近本人脸框投影")
             priority=(e["interaction_cue"] or "proximity" in e["metric"] or
                       (e["modality"]=="audio" and issues) or
                       (e["role"]=="candidate" and e["multi_peak"] and e["metric"]=="smile") or

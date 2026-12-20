@@ -126,6 +126,17 @@ def test_no_positive_contact_from_projection():
     assert "不能证明" in msg[0]
 
 
+def test_face_proximity_is_context_and_remains_visible_for_review():
+    from behavior_engine.v3.events import event_role
+    from behavior_engine.v3.render import choose,event_display
+    assert event_role("left_proximity") == "context"
+    assert event_role("right_proximity") == "context"
+    e=dict(role="context",metric="left_proximity",person_id=PID,onset=10,offset=20,
+           onset_sec=.4,offset_sec=.8)
+    assert choose([e],15)==e
+    assert event_display(e)==("动作观察","左手靠近本人脸部投影 · 二维不证明接触")
+
+
 def test_ui_exact_clock_and_scope():
     from behavior_engine.v3.render import choose,clock
     assert clock(785)=="13:05.00"

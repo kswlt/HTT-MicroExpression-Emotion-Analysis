@@ -9,10 +9,22 @@ import numpy as np
 
 
 FILES = {
-    "short_landscape_1250_1308_r2.mp4": (1920, 1080, 18.0, 770.0, [0.0, 9.0, 16.0]),
-    "short_portrait_1250_1308_r2.mp4": (1080, 1920, 18.0, 770.0, [0.0, 9.0, 16.0]),
-    "full_landscape_1250_tail.mp4": (1920, 1080, 108.68, 770.0, [0.0, 54.0, 104.68]),
-    "full_portrait_1250_tail.mp4": (1080, 1920, 108.68, 770.0, [0.0, 54.0, 104.68]),
+    "v33": {
+        "short_landscape_1250_1308_r2.mp4": (1920, 1080, 18.0, 770.0, [0.0, 9.0, 16.0]),
+        "short_portrait_1250_1308_r2.mp4": (1080, 1920, 18.0, 770.0, [0.0, 9.0, 16.0]),
+        "full_landscape_1250_tail.mp4": (1920, 1080, 108.68, 770.0, [0.0, 54.0, 104.68]),
+        "full_portrait_1250_tail.mp4": (1080, 1920, 108.68, 770.0, [0.0, 54.0, 104.68]),
+    },
+    "v34_samples": {
+        "short_landscape_1250_1308_r2.mp4": (1920, 1080, 18.0, 770.0, [0.0, 9.0, 16.0]),
+        "short_portrait_1250_1308_r2.mp4": (1080, 1920, 18.0, 770.0, [0.0, 9.0, 16.0]),
+        "short_landscape_1320_1338.mp4": (1920, 1080, 18.0, 800.0, [0.0, 9.0, 16.0]),
+        "short_portrait_1320_1338.mp4": (1080, 1920, 18.0, 800.0, [0.0, 9.0, 16.0]),
+    },
+    "v34_full": {
+        "full_landscape_1250_tail.mp4": (1920, 1080, 108.68, 770.0, [0.0, 54.0, 104.68]),
+        "full_portrait_1250_tail.mp4": (1080, 1920, 108.68, 770.0, [0.0, 54.0, 104.68]),
+    },
 }
 
 
@@ -69,11 +81,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--profile", choices=FILES, default="v33")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = {"source": str(args.source.resolve()), "source_sha256": sha256(args.source),
               "source_offset_seconds": 770.0, "files": {}}
-    for name, (width, height, duration, source_start, offsets) in FILES.items():
+    for name, (width, height, duration, source_start, offsets) in FILES[args.profile].items():
         path = args.directory / name
         info = probe(path)
         streams = info["streams"]
@@ -97,7 +110,7 @@ def main():
             "audio_sample_rate": int(sound["sample_rate"]),
             "full_decode": "passed", "audio_sync": sync,
         }
-    output = args.output or args.directory / "verification.json"
+    output = args.output or args.directory / f"verification_{args.profile}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(output.resolve())

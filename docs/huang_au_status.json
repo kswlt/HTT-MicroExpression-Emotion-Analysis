@@ -24,5 +24,27 @@
       "bytes": 4791892
     }
   ],
-  "conclusion": "The V3.3 run contains MediaPipe Blendshape-derived actions only. It has no FACS AU output and no configured OpenFace binary/CSV. This is an absence of FACS computation, not a sparse AU series with missing frames. Do not interpret Blendshape channels as AU values."
+  "conclusion": "The V3.3 run contains MediaPipe Blendshape-derived actions only. It has no FACS AU output and no configured OpenFace binary/CSV. This is an absence of FACS computation, not a sparse AU series with missing frames. Do not interpret Blendshape channels as AU values. Alternatives were reviewed but none installed: project-specific FACS inference remains unavailable and no substitute was validated.",
+  "alternative_checks": [
+    {
+      "model": "OpenFace 2.x",
+      "result": "not_installed_or_run",
+      "evidence": "No FeatureExtraction binary or weights in the project or adjacent local caches. Official OpenFace license is limited to noncommercial internal research; applicability to this project is unresolved."
+    },
+    {
+      "model": "Py-Feat Detectorv2",
+      "result": "not_installed_or_run",
+      "evidence": "Official docs expose 20-AU multitask output but list model weights as noncommercial research. uv dry-run resolved 78 packages, would download 63 and install 65 including torch, torchvision, triton and NVIDIA CUDA 13 packages; no dependencies or weights were installed."
+    },
+    {
+      "model": "Py-Feat Detectorv1 xgb_au",
+      "result": "not_installed_or_run",
+      "evidence": "Official model card retains MIT metadata, while current licensing notice says the trained parameter and dataset permission scope is unresolved and must be assessed checkpoint-by-checkpoint. The package dependency dry-run was too broad for the requested small controlled probe."
+    },
+    {
+      "model": "LibreFace 2.0",
+      "result": "not_installed_or_run",
+      "evidence": "Official project advertises AU intensity and detection. No local package/weights are present; the legacy LibreFace license is research/nonprofit-only, and applicability of the current 2.0 package and checkpoint terms was not established in this audit."
+    }
+  ]
 }

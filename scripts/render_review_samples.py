@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from behavior_engine.v3.render import Screen, put, clock, caption, MUTED, VIOLET, WHITE, INK
+from behavior_engine.v3.render import (Screen, put, clock, caption, event_display,
+                                       MUTED, VIOLET, WHITE, INK)
 
 FREG='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 FBOLD='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
@@ -77,17 +78,26 @@ def render(src,root,dest,orient,lo,hi):
           label(page,sample_status(row,sample),(245,574),17,'#77747C')
           body=body_values(pose,sample.get('hand_speed') if fresh else None)
           for j,(name,val) in enumerate(body):label(page,name+'   '+(val or '不可用'),(45,620+j*46),22,'#257E88')
-          d.line((40,790,510,790),fill='#DAD8D1',width=2)
-          label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88',True)
+          event=screen.shown.get(i)
+          if event:
+            kind,text=event_display(event)
+            label(page,kind,(44,750),18,'#B56D54',True)
+            label(page,fit(text,18,460),(150,750),18,'#42414A')
+            label(page,'原片 '+clock(event['onset_sec'])+'–'+clock(event['offset_sec']),(44,778),16,'#77747C')
+          else:
+            label(page,'动作观察',(44,750),18,'#257E88',True)
+            label(page,'当前无持续候选动作',(150,750),18,'#77747C')
+          d.line((40,802,510,802),fill='#DAD8D1',width=2)
+          label(page,'全局语音转录｜说话人未确认',(42,824),23,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None
           if seg:
             text,uncertain=caption(seg,i/25)
-            label(page,fit(text,21,462),(42,852),21,'#24242B')
-            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,884),18,'#8A6574')
+            label(page,fit(text,21,462),(42,856),21,'#24242B')
+            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,888),18,'#8A6574')
           else:
-            label(page,'当前时刻没有转录片段',(42,852),20,'#5D5B62')
-          label(page,'说话人未知；不归属黄婷婷',(42,914),20,'#5D5B62')
-          label(page,'可见动作记录；不推断心理动机',(42,952),20,'#42414A')
+            label(page,'当前时刻没有转录片段',(42,856),20,'#5D5B62')
+          label(page,'说话人未知；不归属黄婷婷',(42,920),20,'#5D5B62')
+          label(page,'可见动作记录；不推断心理动机',(42,958),20,'#42414A')
         else:
           page=Image.new('RGB',(1080,1920),'#F7F7F4')
           page.paste(Image.fromarray(rgb).resize((1080,608)),(0,0))
@@ -106,16 +116,24 @@ def render(src,root,dest,orient,lo,hi):
           label(page,sample_status(row,sample),(350,1290),21,'#77747C')
           body=body_values(pose,sample.get('hand_speed') if fresh else None)
           for j,(name,val) in enumerate(body):label(page,name+'    '+(val or '不可用'),(42,1345+j*58),26,'#257E88')
-          label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88',True)
+          event=screen.shown.get(i)
+          if event:
+            kind,text=event_display(event)
+            label(page,kind,(42,1510),23,'#B56D54',True)
+            label(page,fit(text,23,970),(42,1544),23,'#42414A')
+            label(page,'原片 '+clock(event['onset_sec'])+'–'+clock(event['offset_sec']),(42,1576),18,'#77747C')
+          else:
+            label(page,'动作观察｜当前无持续候选动作',(42,1510),23,'#257E88',True)
+          label(page,'全局转录｜说话人未确认',(42,1610),26,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None
           if seg:
             text,uncertain=caption(seg,i/25)
-            label(page,fit(text,25,990),(42,1620),25,'#24242B')
-            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,1662),21,'#8A6574')
+            label(page,fit(text,25,990),(42,1650),25,'#24242B')
+            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,1692),21,'#8A6574')
           else:
-            label(page,'当前时刻没有转录片段',(42,1620),22,'#5D5B62')
-          label(page,'说话人未知；不归属黄婷婷',(42,1700),22,'#5D5B62')
-          label(page,'动作仅作画面观察，不推断心理动机',(42,1750),22,'#42414A')
+            label(page,'当前时刻没有转录片段',(42,1650),22,'#5D5B62')
+          label(page,'说话人未知；不归属黄婷婷',(42,1730),22,'#5D5B62')
+          label(page,'动作仅作画面观察，不推断心理动机',(42,1780),22,'#42414A')
         arr=np.asarray(page)
         p.stdin.write(arr.tobytes())
     cap.release()

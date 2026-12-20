@@ -88,10 +88,19 @@ def background():
 
 
 def choose(events,frame):
-    valid=[e for e in events if e["person_id"]==PID and e["role"]=="candidate" and
+    valid=[e for e in events if e["person_id"]==PID and
+           (e["role"]=="candidate" or e["metric"].endswith("_proximity")) and
            e["metric"] in ORDER and e["onset"]<=frame<=e["offset"] and
            e["offset_sec"]-e["onset_sec"]>=.24]
     return min(valid,key=lambda e:ORDER.index(e["metric"]),default=None)
+
+
+def event_display(e):
+    """Short, observable UI wording; proximity is geometry, not contact."""
+    if e["metric"].endswith("_proximity"):
+        side="左手" if e["metric"].startswith("left_") else "右手"
+        return "动作观察",f"{side}靠近本人脸部投影 · 二维不证明接触"
+    return "动作候选",LABELS[e["metric"]]
 
 
 def crop(im,points,ids,width):
@@ -191,8 +200,8 @@ class Screen:
         if e:
             name=LABELS[e["metric"]]
             if "proximity" in e["metric"]:
-                name="手靠近头部 · 接触待核"
-            put(out,"动作候选",544,1006,23,PINK,True)
+                name+=" · 二维不代表接触"
+            put(out,"动作观察" if "proximity" in e["metric"] else "动作候选",544,1006,23,PINK,True)
             put(out,name,682,1006,29,INK,True,limit=470)
             put(out,clock(e["onset_sec"])+" – "+clock(e["offset_sec"]),1512,1006,21,MUTED,right=True)
         else:
