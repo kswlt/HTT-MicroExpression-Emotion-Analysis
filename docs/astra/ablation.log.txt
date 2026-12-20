@@ -1,0 +1,45 @@
+770 neutral neutral 0.6426 neutral neutral 0.02292 0.01281 0.0175
+770.76 neutral neutral 0.6683 neutral neutral 0.09447 0.0277 0.02439
+772.28 neutral neutral 0.8375 neutral neutral 0.02038 0.01036 0.01597
+774.32 neutral neutral 0.7574 neutral neutral 0.14553 0.00802 0.01596
+778 neutral neutral 0.7603 neutral neutral 0.00965 0.00919 0.00617
+781.56 neutral happy 0.7062 happy happy 0.14873 0.20697 0.15639
+783.96 disgust happy 0.9913 happy happy 0.00166 0.00089 0.00066
+788.52 neutral neutral 0.5944 neutral neutral 0.07641 0.16825 0.11359
+796.08 happiness happy 0.9927 happy happy 0.00115 0.00083 0.00033
+802 neutral neutral 0.4722 neutral neutral 0.00808 0.0569 0.11603
+804.44 neutral neutral 0.5479 neutral neutral 0.21383 0.13887 0.0391
+809.24 neutral happy 0.3025 surprise disgust 0.28856 0.10549 0.10409
+811.2 neutral happy 0.5959 neutral happy 0.3811 0.24288 0.29032
+821.92 neutral neutral 0.7302 neutral neutral 0.02589 0.00975 0.01553
+831.48 happiness happy 0.9965 happy happy 0.00408 8e-05 0.00016
+837.48 neutral neutral 0.6858 neutral neutral 0.18282 0.07075 0.17378
+842.36 neutral neutral 0.6829 neutral neutral 0.07955 0.05668 0.01043
+849.36 happiness happy 0.9957 happy happy 0.00118 0.00076 0.00014
+856 neutral neutral 0.7124 neutral neutral 0.03067 0.04542 0.03058
+866 neutral neutral 0.7147 neutral neutral 0.02159 0.01325 0.01587
+frozen {'top_changed': 2, 'median_tv': 0.02828}
+reverse {'top_changed': 1, 'median_tv': 0.020475}
+mouth_fixed {'top_changed': 2, 'median_tv': 0.016735}
+	User time (seconds): 1.26
+	System time (seconds): 1.62
+	Percent of CPU this job got: 452%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 72520
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 11516
+	Voluntary context switches: 37
+	Involuntary context switches: 564
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
