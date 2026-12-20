@@ -63,7 +63,9 @@ def features(store):
                        pitch=f.get("pitch") if valid else None,roll=f.get("roll") if valid else None,
                        flow=movement,flow_reason=m["reason"],rotation=m.get("angular_speed"),
                        macro=macro[i]["probabilities"] if i in macro and valid else None,
-                       body_sample=i in pose,pose=p,hand_speed=max(speed) if speed else None,
+                       body_sample=i in pose,pose=p,
+                       pose_quality_flags=pose.get(i,{}).get("pose_quality_flags",[]),
+                       hand_speed=max(speed) if speed else None,
                        hands={k:v["proximity"] for k,v in h.items()},peers=peers.get(i,{}).get("others"),
                        voice=a["global_voice"],rms_db=a["rms_db"],speaker=a["speaker"],
                        person_speech=a["person_speech"],segment=a["segment"])

@@ -76,7 +76,7 @@ def background():
     for j,(_,name) in enumerate(TRACKS):
         put(out,name,48,348+j*57,23)
     put(out,"身体与手部",48,735,27,INK,True)
-    for j,name in enumerate(("躯干侧倾","双腕间距","手部速度")):
+    for j,name in enumerate(("躯干侧倾","双腕间距","手部速度","肘角（左/右）")):
         put(out,name,48,788+49*j,23)
     put(out,"观测说明",48,965,20,VIOLET,True)
     put(out,"动作系数范围 0–1，非情绪概率",48,1001,20,MUTED)
@@ -182,9 +182,12 @@ class Screen:
         sample=self.samples[i]
         put(out,clock(sample["pts"])+" 采样" if sample["body_sample"] and sample["valid"] else "不可用",456,734,19,TEAL,right=True)
         p=sample["pose"] if sample["valid"] else {}
+        left,right=p.get("left_elbow"),p.get("right_elbow")
+        elbows="左 "+("不可用" if left is None else f"{left:.0f}°")+" / 右 "+("不可用" if right is None else f"{right:.0f}°")
         for j,(v,fmt) in enumerate([(p.get("torso_lean_deg"),"{:+.1f}°"),
                                    (p.get("arm_span_ratio"),"{:.2f} 肩宽"),
-                                   (sample["hand_speed"] if sample["valid"] else None,"{:.2f} 肩宽/秒")]):
+                                   (sample["hand_speed"] if sample["valid"] else None,"{:.2f} 肩宽/秒"),
+                                   (elbows,"{}")]):
             put(out,fmt.format(v) if v is not None else "不可用",456,788+49*j,22,TEAL if v is not None else MUTED,right=True)
         seg=self.text[f["segment"]] if f["segment"] is not None else None
         if seg:

@@ -38,10 +38,14 @@ def sample_status(row,sample):
 def body_values(pose,hand_speed):
     lean=pose.get('torso_lean_deg')
     span=pose.get('arm_span_ratio')
+    left=pose.get('left_elbow')
+    right=pose.get('right_elbow')
+    elbows='左 '+('不可用' if left is None else f'{left:.0f}°')+' / 右 '+('不可用' if right is None else f'{right:.0f}°')
     return [
         ('躯干侧倾',None if lean is None else f'{lean:+.1f}°'),
         ('双腕间距',None if span is None else f'{span:.2f} 肩宽'),
         ('手部速度',None if hand_speed is None else f'{hand_speed:.2f} 肩宽/秒'),
+        ('肘角（左/右）',elbows),
     ]
 
 def render(src,root,dest,orient,lo,hi):
@@ -77,7 +81,7 @@ def render(src,root,dest,orient,lo,hi):
           label(page,'身体与手部',(44,568),26,'#257E88',True)
           label(page,sample_status(row,sample),(245,574),17,'#77747C')
           body=body_values(pose,sample.get('hand_speed') if fresh else None)
-          for j,(name,val) in enumerate(body):label(page,name+'   '+(val or '不可用'),(45,620+j*46),22,'#257E88')
+          for j,(name,val) in enumerate(body):label(page,name+'   '+(val or '不可用'),(45,610+j*38),21,'#257E88')
           event=screen.shown.get(i)
           if event:
             kind,text=event_display(event)
@@ -115,7 +119,7 @@ def render(src,root,dest,orient,lo,hi):
           label(page,'身体与手部',(42,1285),30,'#257E88',True)
           label(page,sample_status(row,sample),(350,1290),21,'#77747C')
           body=body_values(pose,sample.get('hand_speed') if fresh else None)
-          for j,(name,val) in enumerate(body):label(page,name+'    '+(val or '不可用'),(42,1345+j*58),26,'#257E88')
+          for j,(name,val) in enumerate(body):label(page,name+'    '+(val or '不可用'),(42,1345+j*46),25,'#257E88')
           event=screen.shown.get(i)
           if event:
             kind,text=event_display(event)
@@ -123,7 +127,7 @@ def render(src,root,dest,orient,lo,hi):
             label(page,fit(text,23,970),(42,1544),23,'#42414A')
             label(page,'原片 '+clock(event['onset_sec'])+'–'+clock(event['offset_sec']),(42,1576),18,'#77747C')
           else:
-            label(page,'动作观察｜当前无持续候选动作',(42,1510),23,'#257E88',True)
+            label(page,'动作观察｜当前无持续候选动作',(42,1550),23,'#257E88',True)
           label(page,'全局转录｜说话人未确认',(42,1610),26,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None
           if seg:

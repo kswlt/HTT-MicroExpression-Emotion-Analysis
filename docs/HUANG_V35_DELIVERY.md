@@ -1,0 +1,47 @@
+# 黄婷婷专项 V3.5 暖白交付
+
+## 范围
+
+原片时码 12:50.00–14:38.68，源 SHA-256 `82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e`。本版沿用 V3.4 的可校验脸、宏表情、光流、同框人物和音频缓存，仅重算姿态质量门控及下游 Stage1–3；姿态轨道由每 5 帧采样的 MediaPipe pose 产生。完整数据目录 `outputs/huang_v35e/`，原版及 V3.4 均保留。
+
+## 新成片和入口
+
+- 短横屏语境 12:50–13:08：`publish/Huang_V35_PoseGate/short_landscape_1250_1308.mp4`
+- 短竖屏语境 12:50–13:08：`publish/Huang_V35_PoseGate/short_portrait_1250_1308.mp4`
+- 重点横屏动作 13:20–13:38：`publish/Huang_V35_PoseGate/short_landscape_1320_1338.mp4`
+- 重点竖屏动作 13:20–13:38：`publish/Huang_V35_PoseGate/short_portrait_1320_1338.mp4`
+- 全范围横屏：`publish/Huang_V35_PoseGate/full_landscape_1250_tail.mp4`
+- 全范围竖屏：`publish/Huang_V35_PoseGate/full_portrait_1250_tail.mp4`
+- V2/V3.5 同源时码对照：`publish/Huang_V35_PoseGate/compare.html`
+- 短片验证：`publish/Huang_V35_PoseGate/verification_samples.json`
+- 全片验证：`publish/Huang_V35_PoseGate/verification.json`
+
+全片验证清单 `verification.json` 显示横屏 29,105,738 字节、1920×1080；竖屏 23,599,888 字节、1080×1920。均为 H.264/AAC、25 fps、108.68 秒，SHA-256 分别为 `2c0876916aef6aab6c5441f1c103ee6113ee2e2f20aea83436db66ad6a0ae5c5` 和 `0a0794af4568a8955a9735f3e004b214fa7ff82f933843c75b3d51f9c61cb68e`。短片全解码、全片两视频完整 FFmpeg 解码均通过。
+
+横竖全片各在源片 770.00、824.00、874.68 秒（输出 0、54、104.68 秒）抽样，最佳偏移均为 0 秒，归一化相关系数范围 `0.9999857–0.9999895`。短片另抽查源片 770/779/786 秒和 800/809/816 秒，也全部 0 秒偏移。结果由 [短片验证](../publish/Huang_V35_PoseGate/verification_samples.json) 与 [全片验证](../publish/Huang_V35_PoseGate/verification.json) 记录。
+
+四支短片文件分别为 3,978,379、3,265,322、6,857,647、5,497,366 字节（按上述顺序），均小于 7 MB。
+
+横屏 CPU 渲染 5:04.30、峰值 RSS 1,852,728 KB、无 swap；竖屏 4:44.70、峰值 RSS 1,947,128 KB、无 swap。时间日志见 `outputs/huang_v35e/warmwhite_landscape.time.log` 和 `warmwhite_portrait.time.log`。编码使用 libx264 CPU；V3.5 这次没有加载视觉 GPU 模型。当前机器 RTX 4060 Laptop 8 GiB；全片渲染后 `nvidia-smi` 报告约 23 MiB used，但这不能替代视觉分析阶段峰值显存采样。
+
+姿态重算本身用时 39.985 秒；缓存核验、姿态、Stage1–3 命令共 52.85 秒，最大 RSS 576,024 KB，无 swap。脸/宏表情/光流/同框人物/音频来自已校验上游，没有重新加载这些模型或重跑 ASR。
+
+V2/V3.5 对照页在本机浏览器实际打开。点击 13:24.60 后 V3.5 定位到片内 00:34.60，V2 定位到节目时码 13:24.60；窄屏下两视频纵向排列，同一三人场景可见。21 个本地视频、报告及数据链接均 HEAD 检查成功。桌面大窗口并排布局未实测。
+
+## V3.5 的可复用改动
+
+左肘二维夹角小于 20°的值现在会显示不可用并记录 `*_elbow_implausible_2d_angle`，不填零。该门控降低姿态投影/关键点塌缩导致的伪精确值；不能区分真实侧向投影和模型关键点错误，故没有解释为真实三维角度。短片和主 Stage4 单帧均抽查 13:25.00；数据从左侧 1.26°旧值变为缺测，右侧 167°保留，手速、抬手事件和画面继续展示。[改动前后数据与回归报告](HUANG_V35_POSEGATE_REVIEW.md) · [Stage4 代表帧](huang_v35_stage4_frame_1325.jpg) · [暖白样片对照帧](huang_v35_posegate_comparison.jpg)。
+
+对照 benchmark 验证 33 个左肘极端二维角置为缺测，右肘值不变；人脸有效帧、手速帧、身份字段和 184 条事件的边界/角色保持不变。没有人工逐帧标注，不能称作精度提升。当前没有 FACS AU 计算或权重；ASR 39 段、13 个 Silero VAD 全局语音区间仍待人工核听，说话人 unknown。52 个 `possible_av_sync` 只是唇动与音量相关性的复核线索，不是人物级说话判断。
+
+## 检查和复现
+
+```bash
+.venv/bin/python scripts/benchmark_huang_pose_gate.py outputs/huang_v34c outputs/huang_v35e outputs/huang_v35e/pose_gate_benchmark.json
+.venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_samples --output publish/Huang_V35_PoseGate/verification_samples.json
+.venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_full --output publish/Huang_V35_PoseGate/verification.json
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q tests/behavior_engine
+node --test tests/behavior_engine/compare_page.test.cjs
+```
+
+经核验的全片/短片音频偏移、视频解码、编码和运行性能须以对应 JSON/计时日志为准。无 AU 真值、无 ASR 人工听审、无全片人工行为真值，因此 AU 质量、词错率、人物级说话准确率、行为准确率与召回率都未验证。离线视频理解工具会上传本机视频到远端，本轮未使用；没有声音人工核听。

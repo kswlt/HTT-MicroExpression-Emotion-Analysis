@@ -50,6 +50,15 @@ def test_hand_association_and_speed():
     assert not associate([hand(12)],{},40,box,a,.5,.21)
 
 
+def test_implausible_2d_elbow_angle_is_unavailable_with_reason():
+    from behavior_engine.v3.body import gate_pose_quality
+    clean, flags=gate_pose_quality({"left_elbow":1.26,"right_elbow":42.0,"torso_lean_deg":3.0})
+    assert clean=={"left_elbow":None,"right_elbow":42.0,"torso_lean_deg":3.0}
+    assert flags==["left_elbow_implausible_2d_angle"]
+    clean, flags=gate_pose_quality({"left_elbow":20.0})
+    assert clean["left_elbow"]==20.0 and flags==[]
+
+
 def test_rotation_compensation():
     import cv2 as cv
     import numpy as np

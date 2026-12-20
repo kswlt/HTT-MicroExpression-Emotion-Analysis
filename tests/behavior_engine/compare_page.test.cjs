@@ -5,8 +5,10 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync('publish/Huang_V33_WarmWhite/compare.html', 'utf8');
 const html34 = fs.readFileSync('publish/Huang_V34_WarmWhite/compare.html', 'utf8');
+const html35 = fs.readFileSync('publish/Huang_V35_PoseGate/compare.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const script34 = html34.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script35 = html35.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 class Element {
   constructor(dataset = {}) {
@@ -60,6 +62,17 @@ test('V3.4 hair-proximity cue seeks original and focus video at the same source 
   assert.match(html34, /不能证明对他人接触/);
   assert.match(html34, /data-source="804\.6"/);
   const {now, old, jumps} = fixture(script34, [770, 804.6, 808.4, 810.4, 878]);
+  jumps[1].fire('click');
+  assert.ok(Math.abs(now.currentTime - 34.6) < 1e-8);
+  assert.ok(Math.abs(old.currentTime - 804.6) < 1e-8);
+});
+
+test('V3.5 compare page links its own outputs and preserves source-time seeking', () => {
+  assert.match(html35, /V2 \/ V3\.5/);
+  assert.match(html35, /HUANG_V35_DELIVERY\.md/);
+  assert.match(html35, /outputs\/huang_v35e\/stage2\/atomic_events\.jsonl/);
+  assert.match(html35, /不能证明对他人接触/);
+  const {now, old, jumps} = fixture(script35, [770, 804.6, 808.4, 810.4, 878]);
   jumps[1].fire('click');
   assert.ok(Math.abs(now.currentTime - 34.6) < 1e-8);
   assert.ok(Math.abs(old.currentTime - 804.6) < 1e-8);

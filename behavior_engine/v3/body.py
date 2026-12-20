@@ -45,6 +45,19 @@ def associate(hands, points, scale, box, previous, t, dt_limit):
     return found
 
 
+def gate_pose_quality(features, minimum_elbow_angle=20.0):
+    """Null anatomically implausible 2D elbow collapses, retaining the audit reason."""
+    clean = dict(features)
+    flags = []
+    for side in ("left", "right"):
+        key = f"{side}_elbow"
+        angle = clean.get(key)
+        if angle is not None and float(angle) < minimum_elbow_angle:
+            clean[key] = None
+            flags.append(f"{key}_implausible_2d_angle")
+    return clean, flags
+
+
 def body(store):
     import mediapipe as mp
     from pathlib import Path
@@ -84,10 +97,10 @@ def body(store):
                         if {"nose","left_shoulder","right_shoulder"}<=pts.keys() and x<=pts["nose"][0]<=r and y<=pts["nose"][1]<=b:
                             width=float(np.linalg.norm(np.subtract(pts["left_shoulder"][:2],pts["right_shoulder"][:2])))
                             if .65*span<width<2.8*span:
-                                feats=compute_pose_features(pts)
+                                feats, pose_flags=gate_pose_quality(compute_pose_features(pts))
                                 if not {"left_hip","right_hip"}<=pts.keys():
                                     feats["hands_to_torso_ratio"]=feats["arms_folded_hint"]=None
-                                rec.update(points=pts,pose=feats,scale=width)
+                                rec.update(points=pts,pose=feats,pose_quality_flags=pose_flags,scale=width)
                 yield rec
         with mp.solutions.pose.Pose(model_complexity=1,min_detection_confidence=.5,
                                    min_tracking_confidence=.5) as model:

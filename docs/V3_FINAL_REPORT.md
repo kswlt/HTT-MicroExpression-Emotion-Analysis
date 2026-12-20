@@ -2,6 +2,8 @@
 
 V3.3 后续暖白版横竖屏样片、12:50 至片尾专项成片、音画同步检查与对照页见 [黄婷婷专项暖白版交付报告](HUANG_V33_WARMWHITE_DELIVERY.md)。增量修正三条“手靠近本人脸部投影”候选语义及 V3.4 暖白交付见 [V3.4 复核和交付记录](HUANG_V34_DELIVERY.md)。
 
+V3.5 又增加二维肘角质量门控和含新肘角展示的暖白横竖版输出；全片编码与最终验证记录见 [V3.5 交付报告](HUANG_V35_DELIVERY.md) 及 [姿态门控复核](HUANG_V35_POSEGATE_REVIEW.md)。
+
 **按最终范围，仅交付原片 13:05.00 至 14:38.68。** 原帧区间 [19625,21967)，播放从 00:00.00 开始，片内标原片时间。没有生成全长 V3。保留 V2、既有基准和中间结果。无云端调用或远程推送。
 
 [发布版 MP4](../publish/SNH48御三家_V3_UI/SNH48御三家_左侧人物_13分05秒至片尾_V3.mp4) · [V2/V3 同时码对照](../outputs/SNH48_v3_1305/compare.html) · [验证记录](../outputs/SNH48_v3_1305/validation.json) · [原片时间轴字幕](../outputs/SNH48_v3_1305/audio/zh.srt) · [分段和词级转录](../outputs/SNH48_v3_1305/audio/transcript.jsonl) · [规则和起峰末证据](../outputs/SNH48_v3_1305/stage3/assessments.jsonl) · [人工复核队列](../outputs/SNH48_v3_1305/stage3/review_queue/pending) · [逐阶段记录](V3_LOG.md)
