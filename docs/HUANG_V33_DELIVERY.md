@@ -14,6 +14,8 @@ V3.2→V3.3 的比较脚本输出在 [`v32_v33_benchmark.json`](v32_v33_benchmar
 
 ## V3.3 视频
 
+V3.3 四阶段分析数据：[`outputs/huang_v33`](../outputs/huang_v33)。本地 ASR 的完整自动转录：[SRT](../outputs/huang_v33/audio/zh.srt) · [词级 JSONL](../outputs/huang_v33/audio/transcript.jsonl)；39段均为自动生成、说话人 unknown，待人工核字。
+
 短样片：[横屏](../publish/huang_v31_samples/review_landscape_v33_stamped.mp4) · [竖屏](../publish/huang_v31_samples/review_portrait_v33_stamped.mp4)，取原片 13:10–13:28，18 秒、450帧。全段：[横屏](../publish/huang_v31_samples/full_landscape_v33_stamped.mp4) · [竖屏](../publish/huang_v31_samples/full_portrait_v33_stamped.mp4)，取原片 12:50–片尾，108.68秒、2717帧。所有片段保留原声，身体/手部栏显示最近实测时码及年龄；超过0.24秒显示不可用。
 
 完整片均通过 FFmpeg 全片解码。横屏 1920×1080，28,779,632 字节；竖屏 1080×1920，23,168,705 字节。两者 H.264/AAC、25 fps。各自与源片对应音轨均为869,440个8 kHz单声道样本，零延迟相关系数0.999991915。抽查 V3.3 短片13:27.84以及完整片代表帧；移动/姿态面板、自动转录待核提示、人物画面和原片时间均可见。未做实体手机试播或全片逐帧人工观看。
