@@ -1,0 +1,33 @@
+0.01.707.755 I srv  llama_server: initializing ...
+0.01.707.885 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.01.710.612 I srv  init_listene: The UI is disabled
+0.01.710.620 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.01.718.031 I srv    load_model: loading model 'outputs/astra/weights/Qwen3VL-2B-Instruct-Q4_K_M.gguf'
+0.02.669.437 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.647.233 I cmn          init: llama threadpool init, n_threads = 4
+0.03.817.740 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.03.817.746 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+
+0.03.817.755 W load_hparams: image max tokens is capped to 2116 by default, the model supports up to 4096
+0.03.817.756 W load_hparams: use --image-max-tokens to raise it, this needs more memory
+0.04.368.436 I srv    load_model: loaded multimodal model, 'outputs/astra/weights/mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf'
+0.04.386.481 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.04.386.527 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.04.404.963 I srv  server_run_i: model loaded
+0.05.129.674 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.129.856 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.144.456 I slot print_timing: id  0 | task 0 | prompt eval time =     773.13 ms /   939 tokens (    0.82 ms per token,  1214.55 tokens per second)
+0.06.144.477 I slot print_timing: id  0 | task 0 |        eval time =     241.13 ms /    27 tokens (    9.27 ms per token,   107.83 tokens per second)
+0.06.144.480 I slot print_timing: id  0 | task 0 |       total time =    1014.26 ms /   966 tokens
+0.06.144.497 I slot print_timing: id  0 | task 0 |    graphs reused =         26
+0.06.144.499 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.06.144.606 I slot      release: id  0 | task 0 | stop processing: n_tokens = 965, truncated = 0
+0.06.278.497 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 965, t_last = 2900630345
+0.06.352.981 I slot launch_slot_: id  0 | task 34 | processing task, is_child = 0
+0.06.798.209 I slot print_timing: id  0 | task 34 | prompt eval time =     388.96 ms /   935 tokens (    0.42 ms per token,  2403.82 tokens per second)
+0.06.798.227 I slot print_timing: id  0 | task 34 |        eval time =      56.20 ms /     8 tokens (    8.03 ms per token,   124.56 tokens per second)
+0.06.798.230 I slot print_timing: id  0 | task 34 |       total time =     445.16 ms /   943 tokens
+0.06.798.232 I slot print_timing: id  0 | task 34 |    graphs reused =         32
+0.06.798.234 I slot print_timing: id  0 | task 34 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.06.798.378 I slot      release: id  0 | task 34 | stop processing: n_tokens = 946, truncated = 0
+0.06.800.219 I srv    operator(): operator(): cleaning up before exit...
