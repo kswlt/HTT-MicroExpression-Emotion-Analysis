@@ -1,0 +1,43 @@
+program calibration ends 19273 82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e
+program 0
+program 250
+program 500
+program 750
+program 1000
+program 1250
+program 1500
+program 1750
+program 2000
+program 2250
+program 2500
+program b855f0c8ea2a7b1d440f4e8355061c1aba76e2f93283ab1f387814b597a57b5e
+intel calibration ends 23 e9290821ac0e0a186e8f5cae5e3b56e8062921642d46a5f65f1ca5b311811fc5
+intel 0
+intel 250
+intel 750
+intel 1000
+intel 1250
+intel 1500
+intel ee2dbaea3564a0899bb19798abca1876b2a57f94648fd6a71242bd154bf2411b
+	User time (seconds): 880.45
+	System time (seconds): 81.68
+	Percent of CPU this job got: 381%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:12.50
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 803524
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 27193
+	Minor (reclaiming a frame) page faults: 23306690
+	Voluntary context switches: 49805
+	Involuntary context switches: 125383
+	Swaps: 0
+	File system inputs: 986456
+	File system outputs: 8304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
