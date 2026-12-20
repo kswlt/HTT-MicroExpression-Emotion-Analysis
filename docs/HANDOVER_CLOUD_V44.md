@@ -45,3 +45,5 @@ bash scripts/deploy44.sh run /绝对路径/短片.mp4 ./runs/huang-01 --profile 
 ## 本次归档复验
 
 本机 FFmpeg 4.4 不识别云端归档旧版的 `-fps_mode passthrough`。交接改为等价的 `-vsync 0`，解码失败时关闭管道并给子进程关闭时限，防止挂住。原云端归档 ZIP 保持不变。在快照目录中用本机 Python 3.11 运行 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest --import-mode=importlib -p no:cacheprovider -q tests/behavior_engine tests/v4`，129 项通过，含横竖版尺寸和 AAC 音频检查。这不代表真实模型已通过本机 GPU 验收。静态草图的参考画面不放 Git，可从私有「暖白科学纪录片-源码与诊断.zip」获取；原包 SHA-256 为 `70c88a2ebd36dedccd0448f8064c5d2e468b2e81211820de0e063726ca631888`。
+
+补充：根目录 `scripts/fetch_v3_asr_model.py` 使用公开 deepdml CTranslate2 仓库的固定版本。联网阶段用 ASR Python 3.11 运行 `python scripts/fetch_v3_asr_model.py models/large-v3-turbo`；在原本机可对已有目录传入 `--check`，不联网、不覆盖。已对照公开 LFS 元数据并计算本机文件的 SHA-256，确认主 `model.bin` 一致。本机旧环境的配置和 tokenizer 文件不等于这次固定版本的公开快照，因此新下载的整套目录需要重新跑短段，不能宣称严格复现原转录。脚本验证本机二进制和旁文件存在，正式长段验证另做。
