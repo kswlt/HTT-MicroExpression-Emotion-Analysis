@@ -42,11 +42,14 @@ V2/V3.5 对照页在本机浏览器实际打开。点击 13:24.60 后 V3.5 定�
 
 人工查看原片 13:48.60–13:53.80 连续 5fps 帧：[三人原片帧表](huang_1350_av_sync_5fps.jpg)。可见右侧人物持续有口型变化；目标人物也在约 13:51.52 低头时露出笑容、口部张开。仅凭该视觉和全局混合音轨不能区分发声者、笑声反应或重叠发言；speaker 继续保持 unknown。该时段是相关性线索的冲突/歧义例，不作为确认说话人的证据。
 
+同一 13:50–13:54 区间的非目标脸上下文每 0.2 秒采样：21 帧中有 12 帧至少检出一张其他脸，只有 3 帧同时检出两张；九帧没有其他脸记录。逐帧输出仅按 x 坐标排序，没有跨帧 peer ID。可由 `scripts/audit_huang_peer_context.py outputs/huang_v35e/peers/context.jsonl 830 834 outputs/huang_v35e/peer_coverage_1350.json` 重算。此稀疏覆盖也不足以做连续三人说话人比较。
+
 ## 检查和复现
 
 ```bash
 .venv/bin/python scripts/benchmark_huang_pose_gate.py outputs/huang_v34c outputs/huang_v35e outputs/huang_v35e/pose_gate_benchmark.json
 .venv/bin/python scripts/audit_huang_av_sync.py outputs/huang_v35e/stage1/features.jsonl outputs/huang_v35e/audio/frames.jsonl outputs/huang_v35e/av_sync_audit.json
+.venv/bin/python scripts/audit_huang_peer_context.py outputs/huang_v35e/peers/context.jsonl 830 834 outputs/huang_v35e/peer_coverage_1350.json
 .venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_samples --output publish/Huang_V35_PoseGate/verification_samples.json
 .venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_full --output publish/Huang_V35_PoseGate/verification.json
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q tests/behavior_engine
