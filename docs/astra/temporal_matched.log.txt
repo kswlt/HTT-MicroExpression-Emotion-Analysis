@@ -1,0 +1,23 @@
+{'blink': {'old': 79, 'short': 67, 'convergent': 55, 'outside_old': [792.4]}, 'jaw': {'old': 15, 'short': 16, 'convergent': 3, 'outside_old': []}, 'smile': {'old': 7, 'short': 3, 'convergent': 0, 'outside_old': []}} [('target_focus.left.lift.20135', 805.4, 4), ('target_focus.left.lift.20220', 808.8, 4)]
+	User time (seconds): 4.90
+	System time (seconds): 1.85
+	Percent of CPU this job got: 328%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 159512
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 5
+	Minor (reclaiming a frame) page faults: 29388
+	Voluntary context switches: 86
+	Involuntary context switches: 2855
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 72
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

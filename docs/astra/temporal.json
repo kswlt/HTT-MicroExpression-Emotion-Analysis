@@ -1,0 +1,1265 @@
+{
+  "track": "7e8f8c472a23f96abd98a33eaca3da160e7c7ecc9a9452b0edb5d81fd81db7af",
+  "summary": {
+    "blink": {
+      "old": 79,
+      "short": 67,
+      "convergent": 55,
+      "outside_old": [
+        792.4
+      ]
+    },
+    "jaw": {
+      "old": 15,
+      "short": 16,
+      "convergent": 3,
+      "outside_old": []
+    },
+    "smile": {
+      "old": 7,
+      "short": 3,
+      "convergent": 0,
+      "outside_old": []
+    }
+  },
+  "lifts": [
+    {
+      "id": "target_focus.left.lift.20135",
+      "side": "left",
+      "start": 804.8,
+      "apex": 805.4,
+      "end": 806.0,
+      "observed": [
+        {
+          "t": 804.8,
+          "frame": 20120,
+          "above": 0.03608933269267851,
+          "elbow_rel": 0.8896453167349242,
+          "ear_d": 0.6271086568969331,
+          "hand": 0.1102
+        },
+        {
+          "t": 805.0,
+          "frame": 20125,
+          "above": 0.10510104981886138,
+          "elbow_rel": 0.8135400125497451,
+          "ear_d": 0.5209814169529186,
+          "hand": 0.0976
+        },
+        {
+          "t": 805.2,
+          "frame": 20130,
+          "above": 0.20100589172402267,
+          "elbow_rel": 0.7216890666371327,
+          "ear_d": 0.4294752020301256,
+          "hand": 0.0965
+        },
+        {
+          "t": 805.4,
+          "frame": 20135,
+          "above": 0.25694287837668545,
+          "elbow_rel": 0.6161525649599591,
+          "ear_d": 0.3800597136721071,
+          "hand": 0.0862
+        },
+        {
+          "t": 805.6,
+          "frame": 20140,
+          "above": 0.27804938537653623,
+          "elbow_rel": 0.5468936340710109,
+          "ear_d": 0.3830691488252222,
+          "hand": null
+        },
+        {
+          "t": 805.8,
+          "frame": 20145,
+          "above": 0.15421759003644567,
+          "elbow_rel": 0.6891488512594491,
+          "ear_d": 0.5217430518925001,
+          "hand": null
+        },
+        {
+          "t": 806.0,
+          "frame": 20150,
+          "above": 0.08663158851050659,
+          "elbow_rel": 0.640524288911469,
+          "ear_d": 0.6338527668194777,
+          "hand": null
+        }
+      ],
+      "hand_support": [
+        804.8,
+        805.0,
+        805.2,
+        805.4
+      ],
+      "previous": {
+        "t": 804.6,
+        "frame": 20115,
+        "above": -0.008677354949022267,
+        "elbow_rel": 0.9839317738026764,
+        "ear_d": 0.6781629190711165,
+        "hand": 0.0628
+      },
+      "following": {
+        "t": 806.2,
+        "frame": 20155,
+        "above": -0.879269048332959,
+        "elbow_rel": 0.8988280015387416,
+        "ear_d": 1.5082243114197282,
+        "hand": null
+      },
+      "complete": true,
+      "elbow_up": 0.273
+    },
+    {
+      "id": "target_focus.left.lift.20220",
+      "side": "left",
+      "start": 808.4,
+      "apex": 808.8,
+      "end": 809.0,
+      "observed": [
+        {
+          "t": 808.4,
+          "frame": 20210,
+          "above": 0.09296376439897656,
+          "elbow_rel": 0.8874720201795446,
+          "ear_d": 0.6272052553212437,
+          "hand": 0.0559
+        },
+        {
+          "t": 808.6,
+          "frame": 20215,
+          "above": 0.1874341730035623,
+          "elbow_rel": 0.6355403983245542,
+          "ear_d": 0.4812750552749883,
+          "hand": 0.0177
+        },
+        {
+          "t": 808.8,
+          "frame": 20220,
+          "above": 0.19555712083857166,
+          "elbow_rel": 0.6541747098411921,
+          "ear_d": 0.4483500924871008,
+          "hand": 0.0234
+        },
+        {
+          "t": 809.0,
+          "frame": 20225,
+          "above": 0.04792539366750906,
+          "elbow_rel": 0.7731720667104018,
+          "ear_d": 0.5470853860979316,
+          "hand": 0.0595
+        }
+      ],
+      "hand_support": [
+        808.4,
+        808.6,
+        808.8,
+        809.0
+      ],
+      "previous": {
+        "t": 808.2,
+        "frame": 20205,
+        "above": -0.4889973528379668,
+        "elbow_rel": 0.9317227380123189,
+        "ear_d": 1.1744308013138673,
+        "hand": null
+      },
+      "following": {
+        "t": 809.2,
+        "frame": 20230,
+        "above": -0.05644842833274248,
+        "elbow_rel": 0.8886343773551789,
+        "ear_d": 0.6495493895979573,
+        "hand": 0.0802
+      },
+      "complete": true,
+      "elbow_up": 0.233
+    }
+  ],
+  "spots": [
+    {
+      "id": "target_focus.blink.19276",
+      "key": "blink",
+      "start": 771.0,
+      "apex": 771.04,
+      "end": 771.12,
+      "frames": 4,
+      "contrast": 0.9665135145187378,
+      "independent_delta": 0.2591036680124929,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19313",
+      "key": "blink",
+      "start": 772.48,
+      "apex": 772.52,
+      "end": 772.56,
+      "frames": 3,
+      "contrast": 0.7653712034225464,
+      "independent_delta": 0.18665299270572744,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.19317",
+      "key": "jaw",
+      "start": 772.68,
+      "apex": 772.68,
+      "end": 772.84,
+      "frames": 5,
+      "contrast": 0.17875347286462784,
+      "independent_delta": -0.04010581970214844,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19365",
+      "key": "blink",
+      "start": 774.56,
+      "apex": 774.6,
+      "end": 774.64,
+      "frames": 3,
+      "contrast": 0.6135239601135254,
+      "independent_delta": 0.2020468356329583,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19402",
+      "key": "blink",
+      "start": 776.08,
+      "apex": 776.08,
+      "end": 776.16,
+      "frames": 3,
+      "contrast": 0.9358474910259247,
+      "independent_delta": 0.17666724776416587,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19429",
+      "key": "blink",
+      "start": 777.12,
+      "apex": 777.16,
+      "end": 777.2,
+      "frames": 3,
+      "contrast": 0.8561294078826904,
+      "independent_delta": 0.17985974619510808,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19477",
+      "key": "blink",
+      "start": 779.04,
+      "apex": 779.08,
+      "end": 779.12,
+      "frames": 3,
+      "contrast": 0.623371034860611,
+      "independent_delta": 0.20259290227845103,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19508",
+      "key": "blink",
+      "start": 780.28,
+      "apex": 780.32,
+      "end": 780.36,
+      "frames": 3,
+      "contrast": 0.7360667884349823,
+      "independent_delta": 0.2075638352813861,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19615",
+      "key": "blink",
+      "start": 784.56,
+      "apex": 784.6,
+      "end": 784.64,
+      "frames": 3,
+      "contrast": 0.7105292081832886,
+      "independent_delta": 0.0983755051744129,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.19617",
+      "key": "jaw",
+      "start": 784.64,
+      "apex": 784.68,
+      "end": 784.72,
+      "frames": 3,
+      "contrast": -0.01573411375284195,
+      "independent_delta": 0.014395952224731445,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19633",
+      "key": "blink",
+      "start": 785.32,
+      "apex": 785.32,
+      "end": 785.4,
+      "frames": 3,
+      "contrast": 1.4675309360027313,
+      "independent_delta": 0.15875500712492835,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19694",
+      "key": "blink",
+      "start": 787.72,
+      "apex": 787.76,
+      "end": 787.8,
+      "frames": 3,
+      "contrast": 1.8985563218593597,
+      "independent_delta": 0.16555463873091572,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19721",
+      "key": "blink",
+      "start": 788.84,
+      "apex": 788.84,
+      "end": 788.92,
+      "frames": 3,
+      "contrast": 1.3379635512828827,
+      "independent_delta": 0.13176779553147758,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.19723",
+      "key": "jaw",
+      "start": 788.84,
+      "apex": 788.92,
+      "end": 789.04,
+      "frames": 6,
+      "contrast": 0.2937382459640503,
+      "independent_delta": -0.04129838943481445,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19777",
+      "key": "blink",
+      "start": 790.96,
+      "apex": 791.08,
+      "end": 791.12,
+      "frames": 5,
+      "contrast": null,
+      "independent_delta": 0.21460560608042967,
+      "confounds": [
+        "flow_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19797",
+      "key": "blink",
+      "start": 791.8,
+      "apex": 791.88,
+      "end": 791.92,
+      "frames": 4,
+      "contrast": 0.821644514799118,
+      "independent_delta": 0.2600455771522372,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19810",
+      "key": "blink",
+      "start": 792.4,
+      "apex": 792.4,
+      "end": 792.4,
+      "frames": 1,
+      "contrast": 0.2978909909725189,
+      "independent_delta": 0.07519753262919818,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19848",
+      "key": "blink",
+      "start": 793.88,
+      "apex": 793.92,
+      "end": 793.96,
+      "frames": 3,
+      "contrast": null,
+      "independent_delta": 0.15412304613313776,
+      "confounds": [
+        "flow_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19874",
+      "key": "blink",
+      "start": 794.92,
+      "apex": 794.96,
+      "end": 795.0,
+      "frames": 3,
+      "contrast": 0.16477841138839722,
+      "independent_delta": 0.2128210662719457,
+      "confounds": [
+        "AU_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.19916",
+      "key": "blink",
+      "start": 796.64,
+      "apex": 796.64,
+      "end": 796.72,
+      "frames": 3,
+      "contrast": 1.0906485319137573,
+      "independent_delta": 0.1687164104804273,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.19956",
+      "key": "blink",
+      "start": 798.2,
+      "apex": 798.24,
+      "end": 798.32,
+      "frames": 4,
+      "contrast": 1.0312238931655884,
+      "independent_delta": 0.20001501438170752,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20006",
+      "key": "blink",
+      "start": 800.24,
+      "apex": 800.24,
+      "end": 800.32,
+      "frames": 3,
+      "contrast": 1.149264633655548,
+      "independent_delta": 0.17290818544991965,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20025",
+      "key": "blink",
+      "start": 800.96,
+      "apex": 801.0,
+      "end": 801.04,
+      "frames": 3,
+      "contrast": null,
+      "independent_delta": 0.18385177136713574,
+      "confounds": [
+        "flow_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20040",
+      "key": "blink",
+      "start": 801.52,
+      "apex": 801.6,
+      "end": 801.6,
+      "frames": 3,
+      "contrast": 0.0031597018241882324,
+      "independent_delta": 0.19286666248182646,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20085",
+      "key": "blink",
+      "start": 803.4,
+      "apex": 803.4,
+      "end": 803.48,
+      "frames": 3,
+      "contrast": 1.3492905497550964,
+      "independent_delta": 0.1333350911578325,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20168",
+      "key": "blink",
+      "start": 806.68,
+      "apex": 806.72,
+      "end": 806.76,
+      "frames": 3,
+      "contrast": null,
+      "independent_delta": 0.18450852565572676,
+      "confounds": [
+        "flow_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20242",
+      "key": "jaw",
+      "start": 809.64,
+      "apex": 809.68,
+      "end": 809.72,
+      "frames": 3,
+      "contrast": null,
+      "independent_delta": -0.13409829139709473,
+      "confounds": [
+        "flow_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.smile.20280",
+      "key": "smile",
+      "start": 811.04,
+      "apex": 811.2,
+      "end": 811.32,
+      "frames": 8,
+      "contrast": 0.13387972116470337,
+      "independent_delta": -0.02898840606212616,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20289",
+      "key": "blink",
+      "start": 811.52,
+      "apex": 811.56,
+      "end": 811.6,
+      "frames": 3,
+      "contrast": 0.3839626908302307,
+      "independent_delta": 0.2572002990010438,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20290",
+      "key": "jaw",
+      "start": 811.56,
+      "apex": 811.6,
+      "end": 811.64,
+      "frames": 3,
+      "contrast": 0.4235532283782959,
+      "independent_delta": -0.2767223119735718,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20296",
+      "key": "jaw",
+      "start": 811.8,
+      "apex": 811.84,
+      "end": 811.84,
+      "frames": 2,
+      "contrast": 0.6470382437109947,
+      "independent_delta": 0.024796247482299805,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.20308",
+      "key": "jaw",
+      "start": 812.32,
+      "apex": 812.32,
+      "end": 812.36,
+      "frames": 2,
+      "contrast": 0.6861032843589783,
+      "independent_delta": -0.1580214500427246,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20310",
+      "key": "blink",
+      "start": 812.36,
+      "apex": 812.4,
+      "end": 812.44,
+      "frames": 3,
+      "contrast": 0.2820082902908325,
+      "independent_delta": 0.23435011659434016,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.smile.20326",
+      "key": "smile",
+      "start": 813.04,
+      "apex": 813.04,
+      "end": 813.28,
+      "frames": 7,
+      "contrast": 1.3085489869117737,
+      "independent_delta": null,
+      "confounds": [
+        "AU_gap",
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20373",
+      "key": "blink",
+      "start": 814.88,
+      "apex": 814.92,
+      "end": 814.96,
+      "frames": 3,
+      "contrast": 1.1794597804546356,
+      "independent_delta": 0.09645868098364672,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20394",
+      "key": "blink",
+      "start": 815.76,
+      "apex": 815.76,
+      "end": 815.88,
+      "frames": 4,
+      "contrast": 1.0976837873458862,
+      "independent_delta": 0.20249064664141067,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.20417",
+      "key": "jaw",
+      "start": 816.64,
+      "apex": 816.68,
+      "end": 816.8,
+      "frames": 5,
+      "contrast": 0.3103879392147064,
+      "independent_delta": -0.0254669189453125,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20432",
+      "key": "blink",
+      "start": 817.2,
+      "apex": 817.28,
+      "end": 817.36,
+      "frames": 5,
+      "contrast": 1.9636762142181396,
+      "independent_delta": 0.17324053220564356,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20456",
+      "key": "blink",
+      "start": 818.24,
+      "apex": 818.24,
+      "end": 818.32,
+      "frames": 3,
+      "contrast": 1.4564871490001678,
+      "independent_delta": 0.2394295553041515,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20513",
+      "key": "blink",
+      "start": 820.48,
+      "apex": 820.52,
+      "end": 820.56,
+      "frames": 3,
+      "contrast": 1.0590929985046387,
+      "independent_delta": 0.21257991879392957,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20542",
+      "key": "blink",
+      "start": 821.64,
+      "apex": 821.68,
+      "end": 821.76,
+      "frames": 4,
+      "contrast": 0.675341784954071,
+      "independent_delta": 0.2421310186298813,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20588",
+      "key": "blink",
+      "start": 823.44,
+      "apex": 823.52,
+      "end": 823.56,
+      "frames": 4,
+      "contrast": 0.997430145740509,
+      "independent_delta": 0.26876763991543157,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20605",
+      "key": "blink",
+      "start": 824.16,
+      "apex": 824.2,
+      "end": 824.24,
+      "frames": 3,
+      "contrast": 0.9171557724475861,
+      "independent_delta": 0.2555402698786574,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20639",
+      "key": "blink",
+      "start": 825.52,
+      "apex": 825.56,
+      "end": 825.6,
+      "frames": 3,
+      "contrast": 0.7733032703399658,
+      "independent_delta": 0.18637166135286784,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20658",
+      "key": "blink",
+      "start": 826.28,
+      "apex": 826.32,
+      "end": 826.36,
+      "frames": 3,
+      "contrast": 1.0437735617160797,
+      "independent_delta": 0.2250428706707767,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20680",
+      "key": "blink",
+      "start": 827.2,
+      "apex": 827.2,
+      "end": 827.28,
+      "frames": 3,
+      "contrast": 1.3225020319223404,
+      "independent_delta": 0.23153783221969493,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20736",
+      "key": "blink",
+      "start": 829.16,
+      "apex": 829.44,
+      "end": 829.52,
+      "frames": 10,
+      "contrast": 0.33701807260513306,
+      "independent_delta": 0.08379204147029663,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20783",
+      "key": "jaw",
+      "start": 831.2,
+      "apex": 831.32,
+      "end": 831.32,
+      "frames": 4,
+      "contrast": -0.02801595628261566,
+      "independent_delta": -0.05978727340698242,
+      "confounds": [
+        "av_cue"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20790",
+      "key": "jaw",
+      "start": 831.52,
+      "apex": 831.6,
+      "end": 831.76,
+      "frames": 7,
+      "contrast": 0.18550503253936768,
+      "independent_delta": 0.0850377082824707,
+      "confounds": [
+        "av_cue"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20823",
+      "key": "jaw",
+      "start": 832.92,
+      "apex": 832.92,
+      "end": 832.92,
+      "frames": 1,
+      "contrast": -0.07884897291660309,
+      "independent_delta": null,
+      "confounds": [
+        "AU_gap"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20831",
+      "key": "jaw",
+      "start": 833.2,
+      "apex": 833.24,
+      "end": 833.28,
+      "frames": 3,
+      "contrast": 0.04662192612886429,
+      "independent_delta": -0.19853496551513672,
+      "confounds": [
+        "head_motion",
+        "av_cue"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.jaw.20873",
+      "key": "jaw",
+      "start": 834.84,
+      "apex": 834.92,
+      "end": 834.96,
+      "frames": 4,
+      "contrast": 0.0724143236875534,
+      "independent_delta": -0.05320024490356445,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.20878",
+      "key": "blink",
+      "start": 835.12,
+      "apex": 835.12,
+      "end": 835.16,
+      "frames": 2,
+      "contrast": 0.7727528512477875,
+      "independent_delta": 0.18145337903559677,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20905",
+      "key": "blink",
+      "start": 836.16,
+      "apex": 836.2,
+      "end": 836.24,
+      "frames": 3,
+      "contrast": 1.1153357028961182,
+      "independent_delta": 0.15941065623330944,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20929",
+      "key": "blink",
+      "start": 837.16,
+      "apex": 837.16,
+      "end": 837.24,
+      "frames": 3,
+      "contrast": 1.1566937565803528,
+      "independent_delta": 0.1909078964793477,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.20948",
+      "key": "jaw",
+      "start": 837.88,
+      "apex": 837.92,
+      "end": 837.96,
+      "frames": 3,
+      "contrast": 0.21103676408529282,
+      "independent_delta": 0.20966124534606934,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20958",
+      "key": "blink",
+      "start": 838.32,
+      "apex": 838.32,
+      "end": 838.4,
+      "frames": 3,
+      "contrast": 1.3916814178228378,
+      "independent_delta": 0.15662728143046684,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.20989",
+      "key": "blink",
+      "start": 839.52,
+      "apex": 839.56,
+      "end": 839.64,
+      "frames": 4,
+      "contrast": 0.9344915747642517,
+      "independent_delta": 0.22768271237321222,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21038",
+      "key": "blink",
+      "start": 841.48,
+      "apex": 841.52,
+      "end": 841.56,
+      "frames": 3,
+      "contrast": 0.25395341217517853,
+      "independent_delta": 0.2626445792350475,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21066",
+      "key": "blink",
+      "start": 842.6,
+      "apex": 842.64,
+      "end": 842.72,
+      "frames": 4,
+      "contrast": 0.9359560012817383,
+      "independent_delta": 0.24380664035802538,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21098",
+      "key": "blink",
+      "start": 843.88,
+      "apex": 843.92,
+      "end": 843.96,
+      "frames": 3,
+      "contrast": 0.33861204981803894,
+      "independent_delta": 0.17776801700354328,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21144",
+      "key": "blink",
+      "start": 845.76,
+      "apex": 845.76,
+      "end": 845.84,
+      "frames": 3,
+      "contrast": 0.41491615772247314,
+      "independent_delta": 0.21845745471404882,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.21151",
+      "key": "jaw",
+      "start": 846.04,
+      "apex": 846.04,
+      "end": 846.08,
+      "frames": 2,
+      "contrast": 0.15509769320487976,
+      "independent_delta": -0.22556138038635254,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.21177",
+      "key": "blink",
+      "start": 847.04,
+      "apex": 847.08,
+      "end": 847.16,
+      "frames": 4,
+      "contrast": 0.9358625411987305,
+      "independent_delta": 0.16925508573316733,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.smile.21215",
+      "key": "smile",
+      "start": 848.48,
+      "apex": 848.6,
+      "end": 848.76,
+      "frames": 8,
+      "contrast": 0.557422861456871,
+      "independent_delta": -0.1598135530948639,
+      "confounds": [],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.21234",
+      "key": "blink",
+      "start": 849.36,
+      "apex": 849.36,
+      "end": 849.44,
+      "frames": 3,
+      "contrast": 0.8023487329483032,
+      "independent_delta": 0.16237261556162685,
+      "confounds": [
+        "head_motion"
+      ],
+      "convergent": false
+    },
+    {
+      "id": "target_focus.blink.21261",
+      "key": "blink",
+      "start": 850.44,
+      "apex": 850.44,
+      "end": 850.56,
+      "frames": 4,
+      "contrast": 1.1347538232803345,
+      "independent_delta": 0.10835331616043742,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21292",
+      "key": "blink",
+      "start": 851.6,
+      "apex": 851.68,
+      "end": 851.72,
+      "frames": 4,
+      "contrast": 1.264393836259842,
+      "independent_delta": 0.17332223359464127,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21321",
+      "key": "blink",
+      "start": 852.8,
+      "apex": 852.84,
+      "end": 852.92,
+      "frames": 4,
+      "contrast": 0.9403690099716187,
+      "independent_delta": 0.229223576009452,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21375",
+      "key": "blink",
+      "start": 854.96,
+      "apex": 855.0,
+      "end": 855.08,
+      "frames": 4,
+      "contrast": 1.078671932220459,
+      "independent_delta": 0.20638007115880191,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21395",
+      "key": "blink",
+      "start": 855.8,
+      "apex": 855.8,
+      "end": 855.88,
+      "frames": 3,
+      "contrast": 0.367898628115654,
+      "independent_delta": 0.17381496338713567,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.jaw.21410",
+      "key": "jaw",
+      "start": 856.36,
+      "apex": 856.4,
+      "end": 856.48,
+      "frames": 4,
+      "contrast": 0.13186746090650558,
+      "independent_delta": 0.00718080997467041,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21430",
+      "key": "blink",
+      "start": 857.16,
+      "apex": 857.2,
+      "end": 857.28,
+      "frames": 4,
+      "contrast": 0.9902639985084534,
+      "independent_delta": 0.27614663919017146,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21460",
+      "key": "blink",
+      "start": 858.4,
+      "apex": 858.4,
+      "end": 858.44,
+      "frames": 2,
+      "contrast": 0.7723047435283661,
+      "independent_delta": 0.1472345443981827,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21506",
+      "key": "blink",
+      "start": 860.24,
+      "apex": 860.24,
+      "end": 860.28,
+      "frames": 2,
+      "contrast": 0.9248019456863403,
+      "independent_delta": 0.18593956953913351,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21552",
+      "key": "blink",
+      "start": 862.08,
+      "apex": 862.08,
+      "end": 862.16,
+      "frames": 3,
+      "contrast": 1.168143630027771,
+      "independent_delta": 0.1487664318641861,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21612",
+      "key": "blink",
+      "start": 864.44,
+      "apex": 864.48,
+      "end": 864.52,
+      "frames": 3,
+      "contrast": 0.3575984537601471,
+      "independent_delta": 0.12647041168544448,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21637",
+      "key": "blink",
+      "start": 865.44,
+      "apex": 865.48,
+      "end": 865.56,
+      "frames": 4,
+      "contrast": 0.8492032587528229,
+      "independent_delta": 0.19170271561712265,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21711",
+      "key": "blink",
+      "start": 868.32,
+      "apex": 868.44,
+      "end": 868.52,
+      "frames": 6,
+      "contrast": 0.3519172668457031,
+      "independent_delta": 0.18441209202093373,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21760",
+      "key": "blink",
+      "start": 870.36,
+      "apex": 870.4,
+      "end": 870.44,
+      "frames": 3,
+      "contrast": 0.9309861660003662,
+      "independent_delta": 0.21201016110173343,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21792",
+      "key": "blink",
+      "start": 871.64,
+      "apex": 871.68,
+      "end": 871.72,
+      "frames": 3,
+      "contrast": 1.3281121850013733,
+      "independent_delta": 0.16142509473883793,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21818",
+      "key": "blink",
+      "start": 872.72,
+      "apex": 872.72,
+      "end": 872.76,
+      "frames": 2,
+      "contrast": 1.086250364780426,
+      "independent_delta": 0.20326550203534574,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21852",
+      "key": "blink",
+      "start": 874.08,
+      "apex": 874.08,
+      "end": 874.12,
+      "frames": 2,
+      "contrast": 0.3891483545303345,
+      "independent_delta": 0.15199409994664134,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21879",
+      "key": "blink",
+      "start": 875.16,
+      "apex": 875.16,
+      "end": 875.24,
+      "frames": 3,
+      "contrast": 1.1381361484527588,
+      "independent_delta": 0.15876860474218124,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21915",
+      "key": "blink",
+      "start": 876.6,
+      "apex": 876.6,
+      "end": 876.68,
+      "frames": 3,
+      "contrast": 0.3679179251194,
+      "independent_delta": 0.17324712414021226,
+      "confounds": [],
+      "convergent": true
+    },
+    {
+      "id": "target_focus.blink.21950",
+      "key": "blink",
+      "start": 877.96,
+      "apex": 878.0,
+      "end": 878.04,
+      "frames": 3,
+      "contrast": 0.8833119869232178,
+      "independent_delta": 0.23826423611314676,
+      "confounds": [],
+      "convergent": true
+    }
+  ]
+}
