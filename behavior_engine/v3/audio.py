@@ -28,7 +28,7 @@ def speech_frames(store,wav,vad,transcript):
             sample=x[round(t*16000):round((i+1)/store.fps*16000)]
             rms=round(float(10*np.log10(max(1e-10,np.mean(sample**2)))),3) if sample.size else None
             yield dict(frame=i,pts=t,window=win,global_voice=active if sample.size else None,
-                       rms_db=rms,segment=segment,speaker="unknown",person_id=PID,
+                       rms_db=rms,segment=segment,speaker="unknown",person_id=getattr(store,"source",{}).get("person_id",PID),
                        person_speech="unknown" if active or not sample.size else "no_global_voice")
 
 

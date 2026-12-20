@@ -5,10 +5,12 @@ from itertools import groupby
 import sys
 from tracks import inputs,frames,cv,np,save,read,sha
 
-def track(imgs,face):
+def track(imgs,face,upper=None):
     x,y,h,w=[face[k] for k in ("x","y","height","width")]
     mask=np.zeros_like(imgs[0])
-    dy,rx,ry=(.50,.47,.53) if "--upper" in sys.argv else (.22,.42,.52)
+    if upper is None:
+        upper="--upper" in sys.argv
+    dy,rx,ry=(.50,.47,.53) if upper else (.22,.42,.52)
     cv.ellipse(mask,(round(x),round(y-dy*h)),(round(rx*w),round(ry*h)),0,0,360,255,-1)
     pts=cv.goodFeaturesToTrack(imgs[0],100,.015,5,mask=mask)
     if pts is None or len(pts)<8:
