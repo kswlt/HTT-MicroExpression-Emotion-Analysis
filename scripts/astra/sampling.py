@@ -11,6 +11,10 @@ STRATA={"still_lips":[778,821.92,866],"lid":[770.76,774.32,842.36],
 def main():
     video,root,out,rows,lm=inputs()
     name=sys.argv[4]
+    if name=="s2d":
+        sys.path.insert(0,str(out/"s2d_deps"))
+        import timm
+        assert timm.__version__=="0.6.13"
     method,pattern,ck={"s2d":(d.load_model,"S2D-*","s2d.pth"),
                        "dfer":(d.load_dferclip,"DFER-*","dfer-clip/fold1.pth")}[name]
     torch,model,aux=method(next(out.glob(pattern)).resolve(),out/"weights"/ck,4)

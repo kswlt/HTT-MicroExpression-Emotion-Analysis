@@ -40,7 +40,7 @@ def server(out,label,weights=WEIGHTS):
         port=s.getsockname()[1]
     cmd=[lib/"ld-linux-x86-64.so.2","--library-path",f"{lib}:{ll}:{cuda}",ll/"llama-server",
          "--offline","--host","127.0.0.1","--port",str(port),"-m",paths[0],
-         "-ngl","99","-c","4096","-np","1","--no-webui","--threads","4"]
+         "-ngl","99","-c","6144" if label.startswith("joint") else "4096","-np","1","--no-webui","--threads","4"]
     if len(paths)==2:
         cmd.extend(["--mmproj",paths[1]])
         if label!="blind":
@@ -50,7 +50,7 @@ def server(out,label,weights=WEIGHTS):
     http=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def ask(prompt,images=()):
         content=[encode(i) for i in images]+[dict(type="text",text=prompt)]
-        body=json.dumps(dict(messages=[dict(role="user",content=content)],temperature=0,seed=17,max_tokens=220,
+        body=json.dumps(dict(messages=[dict(role="user",content=content)],temperature=0,seed=17,max_tokens=384 if label.startswith("joint") else 512,
                              chat_template_kwargs={"enable_thinking":False})).encode()
         req=urllib.request.Request(url+"/v1/chat/completions",body,{"Content-Type":"application/json"})
         with http.open(req,timeout=150) as resp:

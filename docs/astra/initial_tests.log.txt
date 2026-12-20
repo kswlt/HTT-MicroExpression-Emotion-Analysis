@@ -1,0 +1,12 @@
+.....F
+======================================================================
+FAIL: test_review_only (__main__.Evidence.test_review_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+    self.assertTrue(all(r["review"]=="unverified" and r["finish"]=="stop" for r in answers))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.264s
+
+FAILED (failures=1)

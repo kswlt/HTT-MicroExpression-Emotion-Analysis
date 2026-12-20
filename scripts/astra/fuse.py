@@ -58,8 +58,10 @@ def main():
             raise ValueError("vlm mismatch")
     asr=read(root/"audio/transcript.jsonl")
     packets=[packet(e,rows,au,peers,events,asr,texture,vision) for e,_ in TASKS]
-    save(out/"packets.json",packets)
-    with server(out,"fusion",WEIGHT) as ask,(out/"fusion.jsonl").open("x") as f:
+    dest=out/"complete"
+    dest.mkdir(exist_ok=False)
+    save(dest/"packets.json",packets)
+    with server(out,"fusion_full",WEIGHT) as ask,(dest/"fusion.jsonl").open("x") as f:
         for i,(data,(_,question)) in enumerate(zip(packets,TASKS)):
             for mode in (["asr","geometry","plus_vlm"] if data["vlm"] else ["asr","geometry"]):
                 payload={"asr":data["asr"]}
