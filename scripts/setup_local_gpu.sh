@@ -22,4 +22,8 @@ if [[ "${KAHUANG_INSTALL_ASR:-0}" == "1" ]]; then
   .venv-asr/bin/python -m pip install -r requirements-v3-asr.txt
 fi
 .venv/bin/python scripts/bootstrap_v3_models.py
-.venv/bin/python scripts/check_local_gpu.py
+if [[ "${KAHUANG_ENABLE_ORT_GPU:-0}" == "1" ]]; then
+  .venv/bin/python scripts/check_local_gpu.py --require-cuda
+else
+  .venv/bin/python scripts/check_local_gpu.py
+fi
