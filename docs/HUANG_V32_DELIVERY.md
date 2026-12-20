@@ -19,7 +19,7 @@ UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数�
 
 ## 本轮可验证的算法改动
 
-`behavior_engine/v3/body.py` 允许手掌在短暂漏采后，与同侧最近一次真实检测位置建立最多 0.6 秒速度区间；保留实际时间差并写入 `speed_interval`，不填补中间帧。`tests/behavior_engine`：52 passed（新增 ASR 词级字幕切换及单行宽度测试；系统 Python 有 NumPy/SciPy 版本建议警告）。V3.1→V3.2 复跑后，目标手速度有效观测 28→31；手部观测帧仍为 42。Stage2 原子事件 191→191，各触发器计数及候选/受干扰/背景分布相同，新增/移除事件 ID 均为 0。说明没有观察到事件回归，但无人工标注，不能推断准确率或召回率提升。31 个速度值不是31个动作事件。
+`behavior_engine/v3/body.py` 允许手掌在短暂漏采后，与同侧最近一次真实检测位置建立最多 0.6 秒速度区间；保留实际时间差并写入 `speed_interval`，不填补中间帧。`tests/behavior_engine`：53 passed（新增 ASR 词级字幕切换及单行宽度测试；系统 Python 有 NumPy/SciPy 版本建议警告）。V3.1→V3.2 复跑后，目标手速度有效观测 28→31；手部观测帧仍为 42。Stage2 原子事件 191→191，各触发器计数及候选/受干扰/背景分布相同，新增/移除事件 ID 均为 0。说明没有观察到事件回归，但无人工标注，不能推断准确率或召回率提升。31 个速度值不是31个动作事件。
 
 新增三个 0.4 秒实际观察关联（13:20.80右、13:29.60左、13:33.20右）经全景抽帧复核，画面含多人的手、牌/线道具；无法独立确定目标手归属或接触。不得据此形成触碰/心理解释。
 
@@ -27,7 +27,7 @@ UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数�
 
 直接从 `outputs/huang_v32/stage1/features.jsonl`、`audio/transcript.jsonl` 和各阶段 manifest 复算：2717 帧全部标为 `person_id=target_focus`；脸检测 2704 帧，13 帧状态为 invalid；主观测门控有效 2702 帧，另 2 帧因手部投影重叠被屏蔽。姿态/手部每 5 Hz 采样 544 帧，42 帧有手观测，31 个速度值。宏表情原模型 539 帧有输出，但未经校准，UI 不呈现该分类。没有任何 FACS AU 实测值。
 
-音频帧级全局 VAD 为有声 2534、无声 183；转录 39 段，字幕落在 2539 帧。说话人 2717 帧均为 unknown；个人说话状态为 unknown 2482、`possible_av_sync` 52、`no_global_voice` 183。故没有把混合音轨转录强行指派给黄婷婷；52 个 A/V 同步标记只是候选线索，未人工验真，不能称目标人物讲话判定正确。
+音频帧级全局 VAD 为有声 2534、无声 183；转录 39 段，字幕落在 2539 帧。说话人 2717 帧均为 unknown；个人说话状态为 unknown 2482、`possible_av_sync` 52、`no_global_voice` 183。V2/V3 两套 VAD 在 2717 帧上共同有声 1849、共同无声 134、V2-only 49、V3-only 685；这些是模型间分歧，不是准确率。指定冲突点中，V2 `speech_pause` 为 801.88–803.60 秒（13:21.88–13:23.60），含端点共 44 帧，V2 43 帧无声、1 帧有声，而 V3.2 Silero 44 帧全有声。V3 ASR 在同段给出“体验豪华生活的那种”等词级文本，覆盖停顿区间，词概率约 0.916–0.999；仍须人工听核。故这里有证据指向 V2 能量 VAD 漏掉较弱语音，但不把自动 ASR 或 V3 VAD 当人工真值。没有把混合音轨转录强行指派给黄婷婷；52 个 A/V 同步标记只是候选线索，未人工验真。可用 `scripts/compare_vad_runs.py` 复现，完整分歧和停顿交叠写入 [`huang_vad_compare.json`](huang_vad_compare.json)。
 
 Stage manifest 实际计时：face 76.418s、macro 39.985s、motion 33.745s、body 39.336s、peers 10.851s、audio 10.131s、Stage1 合并 0.617s、Stage2 0.135s、Stage3 7.270s、Stage4 46.020s。部分运行阶段复用了同哈希缓存；这些数值是各产物 manifest 记录，不应相加冒称一次全量流水线墙钟时间或 GPU 峰值。
 
@@ -44,6 +44,7 @@ Stage manifest 实际计时：face 76.418s、macro 39.985s、motion 33.745s、bo
 ```bash
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/behavior_engine
 python3 scripts/compare_v3_runs.py outputs/huang_v31 outputs/huang_v32 --output docs/v31_v32_benchmark.json
+python3 scripts/compare_vad_runs.py outputs/*/v2/stage1/audio_features.jsonl outputs/*/v2/stage2/atomic_events.jsonl outputs/huang_v32/audio/frames.jsonl outputs/huang_v32/stage2/atomic_events.jsonl outputs/huang_v32/audio/transcript.jsonl --output docs/huang_vad_compare.json
 ```
 
 V3.2 代码与指标变更保存在提交 `79a2cb8`，回归对比记录 `ed64e89`，ASR/资源记录 `2352ff5`，benchmark 脚本 `798f59e`。没有远程推送。

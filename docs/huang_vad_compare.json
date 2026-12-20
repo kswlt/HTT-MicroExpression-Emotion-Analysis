@@ -1,0 +1,457 @@
+{
+  "interpretation": "Model-output disagreement only; no human audio labels, precision, or recall inferred.",
+  "common_frames": 2717,
+  "v2_voice_frames": 1898,
+  "v3_voice_frames": 2534,
+  "agreement": {
+    "both_voice": 1849,
+    "v2_only_voice": 49,
+    "v3_only_voice": 685,
+    "both_silence": 134
+  },
+  "v2_pause_audits": [
+    {
+      "v2_start_sec": 794.76,
+      "v2_end_sec": 795.48,
+      "v2_event_id": "at_speech_pause_unknown_019869",
+      "shared_frames": 19,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 19,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 794.74,
+          "end": 795.02,
+          "text": "生活",
+          "prob": 0.99365234375
+        },
+        {
+          "start": 795.02,
+          "end": 795.16,
+          "text": "的",
+          "prob": 0.9775390625
+        },
+        {
+          "start": 795.16,
+          "end": 795.3,
+          "text": "吗",
+          "prob": 0.97119140625
+        },
+        {
+          "start": 795.3,
+          "end": 795.58,
+          "text": "对",
+          "prob": 0.93310546875
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 801.88,
+      "v2_end_sec": 803.6,
+      "v2_event_id": "at_speech_pause_unknown_020047",
+      "shared_frames": 44,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 44,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 801.86,
+          "end": 802.1,
+          "text": "体",
+          "prob": 0.91552734375
+        },
+        {
+          "start": 802.1,
+          "end": 802.28,
+          "text": "验",
+          "prob": 0.998046875
+        },
+        {
+          "start": 802.28,
+          "end": 802.48,
+          "text": "豪",
+          "prob": 0.99169921875
+        },
+        {
+          "start": 802.48,
+          "end": 802.62,
+          "text": "华",
+          "prob": 0.998291015625
+        },
+        {
+          "start": 802.62,
+          "end": 802.94,
+          "text": "生活",
+          "prob": 0.99072265625
+        },
+        {
+          "start": 802.94,
+          "end": 803.1,
+          "text": "的",
+          "prob": 0.96337890625
+        },
+        {
+          "start": 803.1,
+          "end": 803.22,
+          "text": "那",
+          "prob": 0.9921875
+        },
+        {
+          "start": 803.22,
+          "end": 803.4,
+          "text": "种,",
+          "prob": 0.9990234375
+        },
+        {
+          "start": 803.56,
+          "end": 803.96,
+          "text": "就",
+          "prob": 0.96630859375
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 822.64,
+      "v2_end_sec": 823.48,
+      "v2_event_id": "at_speech_pause_unknown_020566",
+      "shared_frames": 22,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 22,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 822.56,
+          "end": 822.84,
+          "text": "一下。",
+          "prob": 0.99951171875
+        },
+        {
+          "start": 822.84,
+          "end": 823.54,
+          "text": "例",
+          "prob": 0.06622314453125
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 827.8,
+      "v2_end_sec": 828.68,
+      "v2_event_id": "at_speech_pause_unknown_020695",
+      "shared_frames": 23,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 23,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 827.8,
+          "end": 827.92,
+          "text": "做",
+          "prob": 0.958984375
+        },
+        {
+          "start": 827.92,
+          "end": 828.08,
+          "text": "一个",
+          "prob": 0.9814453125
+        },
+        {
+          "start": 828.08,
+          "end": 828.24,
+          "text": "女",
+          "prob": 0.99609375
+        },
+        {
+          "start": 828.24,
+          "end": 828.44,
+          "text": "企",
+          "prob": 0.998046875
+        },
+        {
+          "start": 828.44,
+          "end": 828.56,
+          "text": "业",
+          "prob": 0.999755859375
+        },
+        {
+          "start": 828.56,
+          "end": 828.86,
+          "text": "家",
+          "prob": 0.9921875
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 834.44,
+      "v2_end_sec": 835.28,
+      "v2_event_id": "at_speech_pause_unknown_020861",
+      "shared_frames": 22,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 7,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 834.44,
+          "end": 834.88,
+          "text": "那",
+          "prob": 0.763671875
+        },
+        {
+          "start": 834.88,
+          "end": 835.32,
+          "text": "就是",
+          "prob": 0.86181640625
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 838.64,
+      "v2_end_sec": 839.44,
+      "v2_event_id": "at_speech_pause_unknown_020966",
+      "shared_frames": 21,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 21,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 838.58,
+          "end": 838.84,
+          "text": "一个",
+          "prob": 0.81884765625
+        },
+        {
+          "start": 838.84,
+          "end": 839.12,
+          "text": "目",
+          "prob": 0.99951171875
+        },
+        {
+          "start": 839.12,
+          "end": 839.28,
+          "text": "标",
+          "prob": 0.999755859375
+        },
+        {
+          "start": 839.28,
+          "end": 839.52,
+          "text": "之",
+          "prob": 0.99169921875
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 841.84,
+      "v2_end_sec": 842.92,
+      "v2_event_id": "at_speech_pause_unknown_021046",
+      "shared_frames": 28,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 28,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 841.84,
+          "end": 842.14,
+          "text": "戏",
+          "prob": 0.9951171875
+        },
+        {
+          "start": 842.14,
+          "end": 842.28,
+          "text": "剧",
+          "prob": 0.99853515625
+        },
+        {
+          "start": 842.28,
+          "end": 842.62,
+          "text": "上面,",
+          "prob": 0.94482421875
+        },
+        {
+          "start": 842.8,
+          "end": 842.88,
+          "text": "演",
+          "prob": 0.98388671875
+        },
+        {
+          "start": 842.88,
+          "end": 843.04,
+          "text": "技",
+          "prob": 0.61279296875
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 843.68,
+      "v2_end_sec": 846.28,
+      "v2_event_id": "at_speech_pause_unknown_021092",
+      "shared_frames": 66,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 58,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 843.62,
+          "end": 843.78,
+          "text": "有一",
+          "prob": 0.9580078125
+        },
+        {
+          "start": 843.78,
+          "end": 843.98,
+          "text": "些",
+          "prob": 0.99951171875
+        },
+        {
+          "start": 843.98,
+          "end": 844.14,
+          "text": "就是",
+          "prob": 0.497314453125
+        },
+        {
+          "start": 844.14,
+          "end": 844.38,
+          "text": "新",
+          "prob": 0.99609375
+        },
+        {
+          "start": 844.38,
+          "end": 844.56,
+          "text": "的",
+          "prob": 0.99365234375
+        },
+        {
+          "start": 844.56,
+          "end": 844.68,
+          "text": "一些",
+          "prob": 0.982421875
+        },
+        {
+          "start": 844.68,
+          "end": 844.84,
+          "text": "动",
+          "prob": 0.9990234375
+        },
+        {
+          "start": 844.84,
+          "end": 845.06,
+          "text": "向",
+          "prob": 0.9912109375
+        },
+        {
+          "start": 845.06,
+          "end": 845.52,
+          "text": "给",
+          "prob": 0.97607421875
+        },
+        {
+          "start": 845.52,
+          "end": 845.9,
+          "text": "大家",
+          "prob": 0.94384765625
+        },
+        {
+          "start": 845.9,
+          "end": 846.36,
+          "text": "哦,",
+          "prob": 0.169921875
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 853.68,
+      "v2_end_sec": 854.64,
+      "v2_event_id": "at_speech_pause_unknown_021342",
+      "shared_frames": 25,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 5,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 853.54,
+          "end": 853.86,
+          "text": "子",
+          "prob": 0.9970703125
+        },
+        {
+          "start": 854.34,
+          "end": 854.78,
+          "text": "所以",
+          "prob": 0.480712890625
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 864.52,
+      "v2_end_sec": 865.32,
+      "v2_event_id": "at_speech_pause_unknown_021613",
+      "shared_frames": 21,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 2,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 863.62,
+          "end": 865.52,
+          "text": "毕",
+          "prob": 0.987548828125
+        }
+      ]
+    },
+    {
+      "v2_start_sec": 876.64,
+      "v2_end_sec": 877.48,
+      "v2_event_id": "at_speech_pause_unknown_021916",
+      "shared_frames": 22,
+      "v2_voice_frames": 1,
+      "v3_voice_frames": 22,
+      "v3_speaker_values": [
+        "unknown"
+      ],
+      "overlapping_asr_words": [
+        {
+          "start": 876.46,
+          "end": 876.66,
+          "text": "好好",
+          "prob": 0.96533203125
+        },
+        {
+          "start": 876.66,
+          "end": 876.8,
+          "text": "把",
+          "prob": 0.99951171875
+        },
+        {
+          "start": 876.8,
+          "end": 876.94,
+          "text": "握",
+          "prob": 0.999755859375
+        },
+        {
+          "start": 876.94,
+          "end": 877.58,
+          "text": "好",
+          "prob": 0.2298583984375
+        }
+      ]
+    }
+  ]
+}
