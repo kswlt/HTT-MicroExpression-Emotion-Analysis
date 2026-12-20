@@ -1,5 +1,5 @@
 """Warm-white review prints. One source frame per tick, one source audio cut."""
-import sys,subprocess,os
+import sys,subprocess,os,json,wave
 from pathlib import Path
 from functools import lru_cache
 import cv2 as cv
@@ -36,7 +36,7 @@ def glyph(text,size,color,style,width):
 def tc(t):
     return f"{int(t)//60:02d}:{t%60:05.2f}"
 
-def render(video,out,aspect):
+def render(video,out,aspect,start=795,end=810):
     s=reason(video,out)
     g=verify_review(s)
     vertical=aspect=="portrait"
@@ -44,19 +44,30 @@ def render(video,out,aspect):
     series=[{r["frame"]:r for r in lines(s.root/"joined"/(p+".jsonl"))} for p in ("huang","li")]
     supported=[{i for n in g["nodes"] if n["person"]==p and n["kind"]=="corner_support"
                 for i in range(round(n["start"]*25),round(n["end"]*25)+1)} for p in ("huang","li")]
+    dfer=[{r["frame"]:r for r in lines(Path(out)/(p+"/deep/dynamic.jsonl"))} for p in ("huang","li")]
+    pcm_path=s.root/"global_audio/audio/mix.wav"
+    try:
+        with wave.open(str(pcm_path),"rb") as wav:
+            pcm=np.frombuffer(wav.readframes(wav.getnframes()),"<i2").astype(float)/32768
+            rate=wav.getframerate()
+    except Exception:
+        pcm=np.zeros(0);rate=16000
+    palette={"happy":"#C69A42","neutral":"#8493A0","surprise":"#9B83B8","sad":"#668DB2","angry":"#CF776A","fear":"#829B81","disgust":"#9C8A72"}
+    labels={"happy":"微笑外观","neutral":"中性外观","surprise":"惊讶外观","sad":"悲伤外观","angry":"愤怒外观","fear":"恐惧外观","disgust":"厌恶外观"}
     def run(d,version):
         cv.setNumThreads(1)
+        d.mkdir(parents=True,exist_ok=True)
         cap=cv.VideoCapture(str(video))
-        cap.set(1,START*25)
+        cap.set(1,start*25)
         target=d/("KH_"+aspect+".mp4")
         temp=target.with_suffix(".tmp.mp4")
         cmd=["ffmpeg","-nostdin","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","25","-i","pipe:0",
-             "-ss",str(START),"-t",str(END-START),"-i",str(video),"-map","0:v:0","-map","1:a:0","-t",str(END-START),
+             "-ss",str(start),"-t",str(end-start),"-i",str(video),"-map","0:v:0","-map","1:a:0","-t",str(end-start),
              "-c:v","libx264","-threads","6","-preset","veryfast","-crf","18","-maxrate","4200k","-bufsize","6000k",
              "-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(temp)]
         proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         try:
-            for i in range(START*25,END*25):
+            for i in range(start*25,end*25):
                 ok,im=cap.read()
                 if not ok or round(cap.get(1))!=i+1:raise IOError(i)
                 im=cv.cvtColor(im,cv.COLOR_BGR2RGB)
@@ -113,34 +124,68 @@ def render(video,out,aspect):
                     corroborated=i in supported[k] and series[k][i]["au"] is not None
                     cx=[300,684][k]
                     if vertical:
-                        pic(im[68:351,cx-200:cx+200],x,y,width,round(width*283/400))
-                        say(x,y+325,name,40,INK,"serif")
-                        if corroborated:say(x+152,y+336,"多模型支持笑容",23,PURPLE,"bold")
-                        say(x,y+391,desc,30,TEAL,"bold",width)
-                        start=y+475
+                        pic(im[68:260,cx-200:cx+200],x,y,150,72)
+                        say(x+164,y+2,name,31,INK,"serif")
+                        say(x+164,y+43,desc,22,TEAL,"bold",width-165)
+                        start=y+82
                     else:
                         pic(im[64:352,cx-178:cx+178],x,y,210,170)
                         say(x+237,y+16,name,41,INK,"serif")
                         say(x+237,y+89,desc,26,TEAL,"bold",width-238)
                         if corroborated:say(x+237,y+136,"多模型支持笑容",22,PURPLE,"bold")
                         start=y+212
-                    gap=80 if vertical else 68
-                    curve(k,x,start,width-26,"嘴角上提",PURPLE,"face")
-                    curve(k,x,start+gap,width-26,"头部转向",TEAL,"yaw")
-                    curve(k,x,start+2*gap,width-26,"左腕高度",TEAL,"arm")
+                    slot=(i//10)*10
+                    dynamic=dfer[k].get(slot)
+                    scores=None if not dynamic or dynamic.get("missing") else dynamic.get("dfer")
+                    scores_s2d=None if not dynamic or dynamic.get("missing") else dynamic.get("s2d")
+                    if vertical:
+                        sy=start
+                        for model_name,model_scores in (("DFER",scores),("S2D",scores_s2d)):
+                            say(x,sy,model_name,16,MUTE,"bold");sy+=22
+                            top=sorted(((a,b) for a,b in (model_scores or {}).items() if b>=.05),key=lambda z:z[1],reverse=True)[:3]
+                            for rank,(key,val) in enumerate(top):
+                                yy=sy+rank*23
+                                say(x,yy,labels.get(key,key),16,palette.get(key,MUTE),"bold",100)
+                                bx=x+108;bw=width-160
+                                draw.rectangle((bx,yy+4,bx+bw,yy+15),fill="#E5E5E0")
+                                draw.rectangle((bx,yy+4,bx+round(bw*val),yy+15),fill=palette.get(key,MUTE))
+                                say(bx+bw+7,yy,f"{val*100:.0f}%",14,INK)
+                            sy+=max(1,len(top))*23+3
+                        curve(k,x,sy,width-20,"AU12",PURPLE,"face")
+                        curve(k,x,sy+39,width-20,"头姿偏航",TEAL,"yaw")
+                        curve(k,x,sy+78,width-20,"左腕高度",TEAL,"arm")
+                    else:
+                        sy=start
+                        for model_name,model_scores in (("DFER",scores),("S2D",scores_s2d)):
+                            say(x,sy,model_name,15,MUTE,"bold");sy+=20
+                            top=sorted(((a,b) for a,b in (model_scores or {}).items() if b>=.05),key=lambda z:z[1],reverse=True)[:3]
+                            for rank,(key,val) in enumerate(top):
+                                yy=sy+rank*22
+                                say(x,yy,labels.get(key,key),15,palette.get(key,MUTE),"bold",86)
+                                bx=x+92;bw=width-143
+                                draw.rectangle((bx,yy+4,bx+bw,yy+15),fill="#E5E5E0")
+                                draw.rectangle((bx,yy+4,bx+round(bw*val),yy+15),fill=palette.get(key,MUTE))
+                                say(bx+bw+4,yy,f"{val*100:.0f}%",13,INK)
+                            sy+=max(1,len(top))*22+2
+                        curve(k,x,sy,width-20,"AU12",PURPLE,"face")
+                        curve(k,x,sy+45,width-20,"头姿偏航",TEAL,"yaw")
+                        curve(k,x,sy+90,width-20,"左腕高度",TEAL,"arm")
                 if vertical:
                     pic(im,0,0,1080,608)
                     say(46,646,tc(t),31,TEAL,"bold")
                     say(264,648,"原片复核   /   双人观察",27,MUTE)
                     line(46,709,948,709)
-                    seat(0,46,748,421)
-                    seat(1,525,748,421)
-                    line(496,748,496,1425)
-                    say(46,1456,"近 5 秒   ·   转向上为右   ·   腕点按肩线比较   ·   缺测留白",24,MUTE)
-                    line(46,1511,948,1511)
-                    say(46,1553,headline,54,INK,"serif",897)
-                    say(46,1643,summary,35,INK,"normal",895)
-                    say(46,1730,context_text,29,AMBER,"bold",890)
+                    seat(0,46,735,421)
+                    seat(1,525,735,421)
+                    line(496,735,496,1165)
+                    say(46,1180,"近 5 秒   ·   方向、AU 与腕点按采样显示   ·   缺测留白",22,MUTE)
+                    line(46,1225,948,1225)
+                    say(46,1260,headline,44,INK,"serif",897)
+                    say(46,1320,summary,28,INK,"normal",895)
+                    say(46,1385,context_text,24,AMBER,"bold",890)
+                    say(46,1450,"动作顺序",24,TEAL,"bold")
+                    for q,evt in enumerate([n for n in g["nodes"] if n["window"]==1 and n["person"] in ("huang","li") and 795<=n["peak"]<=810 and n["kind"] in ("wrist_left","look_R","corner_support")][:5]):
+                        say(46,1490+q*48,f'{tc(evt["peak"])}  {g["roles"][evt["person"]]}  {evt["kind"]}',20,INK)
                 else:
                     pic(im,0,0,1344,756)
                     line(1344,0,1344,1080)
@@ -149,13 +194,22 @@ def render(video,out,aspect):
                     say(46,862,headline,55,INK,"serif",1240)
                     say(46,952,summary,34,INK,"normal",1240)
                     say(46,1026,context_text,25,AMBER,"bold")
-                    seat(0,1380,40,502)
-                    line(1380,450,1883,450)
-                    seat(1,1380,487,502)
-                    line(1380,895,1883,895)
-                    say(1380,926,"近 5 秒   /   缺测留白",24,MUTE,"bold")
-                    say(1380,979,"紫线为 AU12，转向曲线上方代表画面右侧",22,MUTE,"normal",505)
-                    say(1380,1020,"腕点每秒采样 5 次，横线代表同侧肩高",22,MUTE,"normal",505)
+                    # Live mixed-audio RMS waveform and event markers.
+                    wx,wy,ww=1380,1060,500
+                    line(wx,wy+5,wx+ww,wy+5,RULE,1)
+                    if len(pcm):
+                        t0=max(0,int(t*rate));t1=min(len(pcm),int((t+5)*rate))
+                        n=100
+                        for q in range(n):
+                            a=t0+(t1-t0)*q//n;b=t0+(t1-t0)*(q+1)//n
+                            if b>a:
+                                v=float(np.sqrt(np.mean(pcm[a:b]**2)))
+                                hh=min(30,round(v*210))
+                                line(wx+q*ww//n,wy+5-hh,wx+q*ww//n,wy+5+hh,"#B47C48",2)
+                    seat(0,1380,22,502)
+                    line(1380,520,1883,520)
+                    seat(1,1380,540,502)
+                    line(1380,1030,1883,1030)
                 proc.stdin.write(canvas.tobytes())
                 if i%125==0:print(aspect,i,flush=True)
         finally:
@@ -164,8 +218,11 @@ def render(video,out,aspect):
             rc=proc.wait()
         if rc:raise RuntimeError("encode failed")
         os.replace(temp,target)
-        write(d/"clock.json",dict(version=version,start=START,end=END,fps=25,source=g["source"],cuts=[[*c[:5],c[-1]] for c in CUTS],review="Codex"))
-    s.stage("sample_"+aspect,["graph","joined","reason"],dict(aspect=aspect,start=START,end=END),["behavior_engine/duo/film.py","behavior_engine/duo/editorial.py"],run)
+        write(d/"clock.json",dict(version=version,start=start,end=end,fps=25,source=g["source"],cuts=[[*c[:5],c[-1]] for c in CUTS],review="Codex"))
+    if os.getenv("DUO_PREVIEW")=="1":
+        run(s.root/"sample_preview", "preview")
+    else:
+        s.stage("sample_"+aspect,["graph","joined","reason"],dict(aspect=aspect,start=start,end=end),["behavior_engine/duo/film.py","behavior_engine/duo/editorial.py"],run)
     return s
 if __name__=="__main__":
     render(*sys.argv[1:])
