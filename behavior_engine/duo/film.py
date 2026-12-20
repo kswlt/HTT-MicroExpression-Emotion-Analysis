@@ -6,7 +6,7 @@ import cv2 as cv
 import numpy as np
 from PIL import ImageFont,Image,ImageDraw
 from .reason import reason
-from .editorial import CUTS,START,END,verify_review
+from .editorial import CUTS,START,END,verify_review,caption
 from ..v3.store import lines,write
 PAPER="#F7F7F4"
 INK="#24242B"
@@ -62,7 +62,9 @@ def render(video,out,aspect):
                 im=cv.cvtColor(im,cv.COLOR_BGR2RGB)
                 t=i/25
                 j=max(n for n,x in enumerate(CUTS) if x[0]<=t)
-                _,headline,summary,h,l,topic,task=CUTS[j]
+                _,headline,summary,h,l,_,task=CUTS[j]
+                topic=caption(g,t)
+                context_text="对话摘意   /   "+topic if topic else "此处暂无转录"
                 canvas=Image.new("RGB",(W,H),PAPER)
                 draw=ImageDraw.Draw(canvas)
                 def say(x,y,text,size,col=INK,style="normal",width=None):
@@ -138,7 +140,7 @@ def render(video,out,aspect):
                     line(46,1511,948,1511)
                     say(46,1553,headline,54,INK,"serif",897)
                     say(46,1643,summary,35,INK,"normal",895)
-                    say(46,1730,"对话摘意   /   "+topic,29,AMBER,"bold",890)
+                    say(46,1730,context_text,29,AMBER,"bold",890)
                 else:
                     pic(im,0,0,1344,756)
                     line(1344,0,1344,1080)
@@ -146,7 +148,7 @@ def render(video,out,aspect):
                     say(246,798,"原片复核   /   双人观察",26,MUTE)
                     say(46,862,headline,55,INK,"serif",1240)
                     say(46,952,summary,34,INK,"normal",1240)
-                    say(46,1026,"对话摘意   /   "+topic,25,AMBER,"bold")
+                    say(46,1026,context_text,25,AMBER,"bold")
                     seat(0,1380,40,502)
                     line(1380,450,1883,450)
                     seat(1,1380,487,502)
@@ -162,8 +164,8 @@ def render(video,out,aspect):
             rc=proc.wait()
         if rc:raise RuntimeError("encode failed")
         os.replace(temp,target)
-        write(d/"clock.json",dict(version=version,start=START,end=END,fps=25,source=g["source"],cuts=CUTS,review="Codex"))
-    s.stage(aspect,["graph","joined","reason"],dict(start=START,end=END),["behavior_engine/duo/film.py","behavior_engine/duo/editorial.py"],run)
+        write(d/"clock.json",dict(version=version,start=START,end=END,fps=25,source=g["source"],cuts=[[*c[:5],c[-1]] for c in CUTS],review="Codex"))
+    s.stage("sample_"+aspect,["graph","joined","reason"],dict(aspect=aspect,start=START,end=END),["behavior_engine/duo/film.py","behavior_engine/duo/editorial.py"],run)
     return s
 if __name__=="__main__":
     render(*sys.argv[1:])

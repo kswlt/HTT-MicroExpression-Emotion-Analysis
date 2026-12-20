@@ -2,6 +2,18 @@
 from ..v3.store import read,lines
 SOURCE="82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e"
 START,END=795,825
+# Paraphrases for reviewed ASR text only. Silence and uncovered frames remain uncaptioned.
+PARAPHRASES=[
+    ("住豪宅","体验富人生活的节目"),("对 然后","接着聊节目设想"),
+    ("我一直想去","想参加这样的节目"),("我早就希望","让普通女孩体验豪华生活"),
+    ("如果你想体验","设想一段恋爱体验"),("玩我们的游戏","提到一款恋爱游戏"),
+    ("对,就是","想尝试其他类型的综艺"),("例如豪华","举例说到豪华游轮"),("好,OK","回应这个设想")]
+
+def caption(g,t):
+    for a in g["asr"]:
+        if a["start"]<=t<a["end"]:
+            return next((s for prefix,s in PARAPHRASES if a["text"].startswith(prefix)),None)
+    return None
 # Each observation describes its interval, not every frame in it.
 CUTS=[
  (795,"黄婷婷在笑，李艺彤转过身","李艺彤先朝向持牌人，随后转回正面。","露齿，嘴角上提","从侧身转回正面","体验富人生活的综艺",1),
