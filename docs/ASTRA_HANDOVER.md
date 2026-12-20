@@ -78,3 +78,16 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$M" -m pytest --import-mode=importlib -q tests
 ```
 
 当前可直接运行 `outputs/astra/env/bin/python scripts/astra/test_real.py outputs/astra/complete`。命令为单项实测整理，未在新目录整体从零重放。下一步把分数与 AU、眼口变化以共同时间窗和明确缺测标记接入图谱，增加语义证据引用校验，盲评主动说话与倾听，继续做跨视频短峰对照。禁止在主线直接启用分类。
+
+## 双人完整竖版 · feature/kh-duo
+
+从工作树根目录复用 outputs/duo/interaction.json 和 global_audio/audio/mono.wav。原片 SHA 固定。仅渲染 12:50 至 14:38.68。已有成片拒绝覆盖。
+
+```bash
+../ort-cuda-20261220/.venv/bin/python -m behavior_engine.duo.portrait ~/Downloads/*御三家*mp4 outputs/duo
+../ort-cuda-20261220/.venv/bin/python -m behavior_engine.duo.check_portrait ~/Downloads/*御三家*mp4 outputs/duo
+```
+
+输出 outputs/duo/portrait_full/KH_1250_portrait.mp4 和 checks.json。1080×1920，2717 帧，25 fps，108.68 秒。全片解码通过，八帧原片对照平均绝对像素差均低于 2.12，四处音频互相关偏移均为零。未核听或逐字校对。
+
+显示取两个模型的等权均值，按 16 帧窗口中心就近选择，隐藏低于 9% 的项，最多四项，不重归一化。文字为窗口值，条长在相邻有效窗口内做视觉过渡。缺测保留。AU 为 LibreFace 强度。虹膜是相对偏移，无法定位注视对象。转录段无法证实说话人切换。NOTES 为本片 Codex 复核文案，包含原帧观察和 ASR 语境，无心理真值。该入口不启动本地语言模型。
