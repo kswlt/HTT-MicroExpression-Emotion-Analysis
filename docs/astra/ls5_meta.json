@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "eligible": 2644,
+    "ls5": 2641,
+    "profile": 60,
+    "probe_ls5": 54,
+    "invalid": 13
+  },
+  "model": "6b50fa3421de494fa6c4325477716b652878a27242ab37976d492e4c9fa0d8f5",
+  "labels": [
+    "AU01",
+    "AU02",
+    "AU04",
+    "AU05",
+    "AU06",
+    "AU09",
+    "AU12",
+    "AU15",
+    "AU17",
+    "AU20",
+    "AU25",
+    "AU26"
+  ],
+  "source": "82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e",
+  "features": "c46a862d2d82fa18954a7912480ca84778d5edc2979dfd4d33a2e1250826f715",
+  "data": "7e8f8c472a23f96abd98a33eaca3da160e7c7ecc9a9452b0edb5d81fd81db7af"
+}

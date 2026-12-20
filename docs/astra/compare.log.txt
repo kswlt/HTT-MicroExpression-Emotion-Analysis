@@ -1,0 +1,23 @@
+{'legacy': {'valid': 2634, 'gaps': 10, 'longest': [[813.04, 814.24, 31], [806.92, 807.64, 19], [794.24, 794.88, 17], [801.32, 801.44, 4]]}, 'rigid': {'valid': 2488, 'gaps': 14, 'longest': [[830.16, 833.4, 82], [812.68, 814.32, 42], [806.92, 807.64, 19], [804.96, 805.64, 18]]}, 'ls5': {'valid': 2641, 'gaps': 7, 'longest': [[813.04, 814.24, 31], [806.92, 807.64, 19], [794.24, 794.88, 17], [801.32, 801.44, 4]]}, 'legacy+rigid+ls5': {'pairs': 2473, 'legacy': {'bridge_px_p50_p95_p99': [0.6208, 2.9297, 4.9959], 'mean_abs_AU_delta_p50_p95_p99': [0.0133, 0.1053, 0.2222], 'AU12_smile_r': 0.7224, 'AU25_jaw_r': 0.4723, 'AU12_p99': 0.48069330453872716, 'AU25_p99': 3.1344298362731937}, 'rigid': {'bridge_px_p50_p95_p99': [0.5157, 2.2557, 3.7354], 'mean_abs_AU_delta_p50_p95_p99': [0.0136, 0.093, 0.1951], 'AU12_smile_r': 0.8617, 'AU25_jaw_r': 0.5044, 'AU12_p99': 0.7214296722412122, 'AU25_p99': 3.0957220745086684}, 'ls5': {'bridge_px_p50_p95_p99': [0.6041, 2.5087, 4.1749], 'mean_abs_AU_delta_p50_p95_p99': [0.013, 0.1046, 0.2243], 'AU12_smile_r': 0.7187, 'AU25_jaw_r': 0.4726, 'AU12_p99': 0.4807167148590092, 'AU25_p99': 3.134418926239014}}, 'legacy+ls5': {'pairs': 2623, 'legacy': {'bridge_px_p50_p95_p99': [0.6166, 2.9018, 4.9446], 'mean_abs_AU_delta_p50_p95_p99': [0.0141, 0.1042, 0.221], 'AU12_smile_r': 0.7521, 'AU25_jaw_r': 0.5357, 'AU12_p99': 2.2294303226471035, 'AU25_p99': 3.1437665128707906}, 'ls5': {'bridge_px_p50_p95_p99': [0.5983, 2.5001, 4.159], 'mean_abs_AU_delta_p50_p95_p99': [0.0138, 0.103, 0.2213], 'AU12_smile_r': 0.7508, 'AU25_jaw_r': 0.5362, 'AU12_p99': 2.2294225311279385, 'AU25_p99': 3.143754129409792}}}
+	User time (seconds): 1.98
+	System time (seconds): 1.41
+	Percent of CPU this job got: 211%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 119180
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 14
+	Minor (reclaiming a frame) page faults: 19547
+	Voluntary context switches: 91
+	Involuntary context switches: 152123
+	Swaps: 0
+	File system inputs: 12352
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

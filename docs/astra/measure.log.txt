@@ -1,0 +1,34 @@
+0 Counter({'eligible': 1, 'legacy': 1, 'rigid': 1})
+250 Counter({'eligible': 251, 'legacy': 251, 'rigid': 251})
+500 Counter({'eligible': 501, 'legacy': 501, 'rigid': 483})
+750 Counter({'eligible': 734, 'legacy': 734, 'rigid': 705, 'profile': 17, 'probe_rigid': 16, 'probe_legacy': 14})
+1000 Counter({'eligible': 961, 'legacy': 957, 'rigid': 911, 'profile': 36, 'probe_legacy': 26, 'probe_rigid': 24, 'invalid': 4})
+1250 Counter({'eligible': 1178, 'legacy': 1171, 'rigid': 1119, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+1500 Counter({'eligible': 1428, 'legacy': 1421, 'rigid': 1369, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+1750 Counter({'eligible': 1678, 'legacy': 1668, 'rigid': 1536, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+2000 Counter({'eligible': 1928, 'legacy': 1918, 'rigid': 1773, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+2250 Counter({'eligible': 2178, 'legacy': 2168, 'rigid': 2022, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+2500 Counter({'eligible': 2428, 'legacy': 2418, 'rigid': 2272, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+Counter({'eligible': 2644, 'legacy': 2634, 'rigid': 2488, 'profile': 60, 'probe_legacy': 39, 'probe_rigid': 24, 'invalid': 13})
+	User time (seconds): 523.75
+	System time (seconds): 64.52
+	Percent of CPU this job got: 488%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:00.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 706416
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 152
+	Minor (reclaiming a frame) page faults: 19953042
+	Voluntary context switches: 13189
+	Involuntary context switches: 5786
+	Swaps: 0
+	File system inputs: 441776
+	File system outputs: 25248
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

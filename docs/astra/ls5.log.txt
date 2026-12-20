@@ -1,0 +1,34 @@
+0 Counter({'eligible': 1, 'ls5': 1})
+250 Counter({'eligible': 251, 'ls5': 251})
+500 Counter({'eligible': 501, 'ls5': 501})
+750 Counter({'eligible': 734, 'ls5': 734, 'profile': 17, 'probe_ls5': 17})
+1000 Counter({'eligible': 961, 'ls5': 961, 'profile': 36, 'probe_ls5': 36, 'invalid': 4})
+1250 Counter({'eligible': 1178, 'ls5': 1178, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+1500 Counter({'eligible': 1428, 'ls5': 1428, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+1750 Counter({'eligible': 1678, 'ls5': 1675, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+2000 Counter({'eligible': 1928, 'ls5': 1925, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+2250 Counter({'eligible': 2178, 'ls5': 2175, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+2500 Counter({'eligible': 2428, 'ls5': 2425, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+Counter({'eligible': 2644, 'ls5': 2641, 'profile': 60, 'probe_ls5': 54, 'invalid': 13})
+	User time (seconds): 535.69
+	System time (seconds): 45.92
+	Percent of CPU this job got: 486%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:59.47
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 720912
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 27
+	Minor (reclaiming a frame) page faults: 11695013
+	Voluntary context switches: 18312
+	Involuntary context switches: 63715
+	Swaps: 0
+	File system inputs: 120320
+	File system outputs: 5440
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
