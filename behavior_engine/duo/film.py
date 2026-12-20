@@ -138,6 +138,11 @@ def render(video,out,aspect,start=795,end=810):
                     dynamic=dfer[k].get(slot)
                     scores=None if not dynamic or dynamic.get("missing") else dynamic.get("dfer")
                     scores_s2d=None if not dynamic or dynamic.get("missing") else dynamic.get("s2d")
+                    prev=dfer[k].get(slot-10)
+                    alpha=(i-slot)/10
+                    def bar_value(model,key,val):
+                        old=None if not prev or prev.get("missing") else prev.get(model,{}).get(key)
+                        return old+(val-old)*alpha if old is not None else val
                     if vertical:
                         sy=start
                         for model_name,model_scores in (("DFER",scores),("S2D",scores_s2d)):
@@ -148,7 +153,7 @@ def render(video,out,aspect,start=795,end=810):
                                 say(x,yy,labels.get(key,key),16,palette.get(key,MUTE),"bold",100)
                                 bx=x+108;bw=width-160
                                 draw.rectangle((bx,yy+4,bx+bw,yy+15),fill="#E5E5E0")
-                                draw.rectangle((bx,yy+4,bx+round(bw*val),yy+15),fill=palette.get(key,MUTE))
+                                draw.rectangle((bx,yy+4,bx+round(bw*bar_value(model_name.lower(),key,val)),yy+15),fill=palette.get(key,MUTE))
                                 say(bx+bw+7,yy,f"{val*100:.0f}%",14,INK)
                             sy+=max(1,len(top))*23+3
                         curve(k,x,sy,width-20,"AU12",PURPLE,"face")
@@ -164,7 +169,7 @@ def render(video,out,aspect,start=795,end=810):
                                 say(x,yy,labels.get(key,key),15,palette.get(key,MUTE),"bold",86)
                                 bx=x+92;bw=width-143
                                 draw.rectangle((bx,yy+4,bx+bw,yy+15),fill="#E5E5E0")
-                                draw.rectangle((bx,yy+4,bx+round(bw*val),yy+15),fill=palette.get(key,MUTE))
+                                draw.rectangle((bx,yy+4,bx+round(bw*bar_value(model_name.lower(),key,val)),yy+15),fill=palette.get(key,MUTE))
                                 say(bx+bw+4,yy,f"{val*100:.0f}%",13,INK)
                             sy+=max(1,len(top))*22+2
                         curve(k,x,sy,width-20,"AU12",PURPLE,"face")
