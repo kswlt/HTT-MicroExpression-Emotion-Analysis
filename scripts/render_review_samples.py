@@ -20,6 +20,20 @@ def fit(s,size,width):
     while s and f.getlength(s+ell)>width:s=s[:-1]
     return s+ell
 
+def sample_age(row,sample):
+    if sample is None or not sample.get('valid'):
+        return None
+    age=row['pts']-sample['pts']
+    return age if 0<=age<=.24 else None
+
+def sample_status(row,sample):
+    age=sample_age(row,sample)
+    if age is None:return '不可用'
+    when=clock(sample['pts'])
+    if row['frame']==sample['frame'] and row['body_sample']:
+        return '本帧实测 '+when
+    return f'最近实测 {when} · {round(age*1000)}ms'
+
 def render(src,root,dest,orient,lo,hi):
     screen=Screen(SimpleNamespace(root=Path(root),fps=25))
     cap=cv.VideoCapture(str(src));cap.set(cv.CAP_PROP_POS_FRAMES,lo)
@@ -47,9 +61,11 @@ def render(src,root,dest,orient,lo,hi):
             d.rounded_rectangle((205,y+5,447,y+18),6,fill='#E9E7E1')
             if val is not None:d.rounded_rectangle((205,y+5,205+int(242*max(0,min(1,val))),y+18),6,fill=color)
             label(page,'缺测' if val is None else f'{val:.2f}',(460,y),22,'#24242B',True)
-          pose=sample['pose'] if sample and sample['valid'] else {}
+          fresh=sample_age(row,sample) is not None
+          pose=sample['pose'] if fresh else {}
           label(page,'身体与手部',(44,568),26,'#257E88',True)
-          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
+          label(page,sample_status(row,sample),(245,574),17,'#77747C')
+          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if fresh else None)]
           for j,(name,val) in enumerate(body):label(page,name+'   '+('不可用' if val is None else f'{val:.2f}'),(45,620+j*46),22,'#257E88')
           d.line((40,790,510,790),fill='#DAD8D1',width=2)
           label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88',True)
@@ -73,9 +89,11 @@ def render(src,root,dest,orient,lo,hi):
             label(page,name,(42,y),27,'#42414A');d.rounded_rectangle((310,y+7,822,y+23),8,fill='#E9E7E1')
             if val is not None:d.rounded_rectangle((310,y+7,310+int(512*max(0,min(1,val))),y+23),8,fill='#6957A5')
             label(page,'缺测' if val is None else f'{val:.2f}',(846,y),26,'#24242B',True)
-          pose=sample['pose'] if sample and sample['valid'] else {}
+          fresh=sample_age(row,sample) is not None
+          pose=sample['pose'] if fresh else {}
           label(page,'身体与手部',(42,1285),30,'#257E88',True)
-          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
+          label(page,sample_status(row,sample),(350,1290),21,'#77747C')
+          body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if fresh else None)]
           for j,(name,val) in enumerate(body):label(page,name+'    '+('不可用' if val is None else f'{val:.2f}'),(42,1345+j*58),26,'#257E88')
           label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88',True)
           seg=screen.text[row['segment']] if row.get('segment') is not None else None

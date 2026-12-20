@@ -24,3 +24,15 @@ def test_fit_keeps_single_line_inside_panel_width():
     font = ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 24)
     assert result.endswith("…")
     assert font.getlength(result) <= 180
+
+
+def test_body_sample_is_timestamped_and_expires_after_gap():
+    from scripts.render_review_samples import sample_age, sample_status
+
+    sample = {"frame": 100, "pts": 4.0, "valid": True, "body_sample": True}
+    between = {"frame": 102, "pts": 4.08, "body_sample": False}
+    assert abs(sample_age(between, sample) - .08) < 1e-9
+    assert "最近实测" in sample_status(between, sample)
+    stale = {"frame": 108, "pts": 4.32, "body_sample": False}
+    assert sample_age(stale, sample) is None
+    assert sample_status(stale, sample) == "不可用"
