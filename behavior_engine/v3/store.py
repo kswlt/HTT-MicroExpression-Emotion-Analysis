@@ -73,7 +73,7 @@ def check_links(rows, events):
 
 
 class FeatureStore:
-    def __init__(self, root, video, windows=None):
+    def __init__(self, root, video, windows=None, *, person_id=PID):
         self.video = Path(video).resolve()
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -96,7 +96,7 @@ class FeatureStore:
                 raise ValueError("overlap or invalid bounds")
             end = hi
         self.source = dict(schema=3,sha256=sha(video),fps=self.fps,frames=len(self.pts),
-                           windows=self.windows,width=self.w,height=self.h,person_id=PID)
+                           windows=self.windows,width=self.w,height=self.h,person_id=person_id)
         f = self.root/"source.json"
         if f.exists() and read(f)!=self.source:
             raise ValueError("immutable run, select a new output directory")

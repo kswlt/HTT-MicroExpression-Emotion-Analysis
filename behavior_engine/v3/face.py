@@ -7,7 +7,7 @@ from ..stage1.face.mediapipe_backend import _quality
 from .store import ROOT, PID, dump, sha
 
 
-def extract(store, roi):
+def extract(store, roi, *, seat=None):
     import mediapipe as mp
     from mediapipe.tasks.python import vision
     model=ROOT/"models/face_landmarker.task"
@@ -28,7 +28,7 @@ def extract(store, roi):
                 if prev!=window:
                     last=None
                     prev=window
-                row=dict(frame=i,pts=store.pts[i],person_id=PID,window=window,version=version,
+                row=dict(frame=i,pts=store.pts[i],person_id=store.source["person_id"],window=window,version=version,
                          state="missing",quality_ok=False,quality=None,actions={},box=None,
                          attempts=0,landmark_index=idx,reason=["no_face"])
                 crops=[box]
@@ -52,6 +52,9 @@ def extract(store, roi):
                     width=right-left
                     size=max(width,bottom-top)
                     center=(left+right)/2
+                    if seat and not seat[0]*store.w<center<seat[1]*store.w:
+                        row.update(state="invalid",reason=["outside_seat"])
+                        continue
                     if not box[0]<center<box[2] or (last and abs(center-(last[0]+last[2])/2)>size*.75):
                         row.update(state="invalid",reason=["identity_uncertain"])
                         continue
@@ -79,6 +82,6 @@ def extract(store, roi):
         with vision.FaceLandmarker.create_from_options(settings) as det:
             dump(d/"observations.jsonl",generate(det))
         points.flush()
-    return store.stage("face",[],dict(model=sha(model),roi=roi,mp=mp.__version__,cv=cv.__version__,**opts),
+    return store.stage("face",[],dict(model=sha(model),roi=roi,seat=seat,mp=mp.__version__,cv=cv.__version__,**opts),
                        ["behavior_engine/v3/face.py","behavior_engine/stage1/face/target_tracker.py",
                         "behavior_engine/stage1/face/mediapipe_backend.py"],run)
