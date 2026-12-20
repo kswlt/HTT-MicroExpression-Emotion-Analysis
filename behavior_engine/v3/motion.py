@@ -6,6 +6,20 @@ from .store import measured, lines, dump
 ANCHORS=[10,151,168,6,197,195,5,4,127,356,33,263,133,362,234,454,93,323]
 REGIONS={"eye_l":[33,133,159,145],"eye_r":[263,362,386,374],
          "mouth":[61,291,13,14],"brow_l":[70,107,105],"brow_r":[300,336,334]}
+ROTATION_RECOVERY_PAIRS=2
+
+
+def rotation_recovery(record, remaining):
+    """Discard short post-turn residual flow until the registered face settles."""
+    if record.get("reason")=="fast_rotation":
+        return record,ROTATION_RECOVERY_PAIRS
+    if record.get("reason")=="no_valid_pair":
+        return record,0
+    if remaining>0:
+        if record.get("usable"):
+            record={**record,"usable":False,"reason":"rotation_recovery"}
+        return record,remaining-1
+    return record,0
 
 
 def registration(prev,cur):
@@ -75,6 +89,7 @@ def motion(store):
         dis=cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
         def generate():
             prev=None
+            recovery=0
             for f,(w,i,im) in zip(lines(store.root/"face/observations.jsonl"),store.frames(),strict=True):
                 assert f["frame"]==i
                 rec=dict(usable=False,reason="no_valid_pair")
@@ -82,9 +97,11 @@ def motion(store):
                     current=(*tile(im,f["box"],points[f["landmark_index"]]),f)
                     if prev and prev[2]["window"]==w:
                         rec=analyze(dis,prev,current,f["pts"]-prev[2]["pts"])
+                        rec,recovery=rotation_recovery(rec,recovery)
                     prev=current
                 else:
                     prev=None
+                    recovery=0
                 yield dict(frame=i,pts=f["pts"],person_id=f["person_id"],version=version,**rec)
         dump(d/"flow.jsonl",generate())
     return store.stage("motion",["face"],dict(cv=cv.__version__),["behavior_engine/v3/motion.py"],run)

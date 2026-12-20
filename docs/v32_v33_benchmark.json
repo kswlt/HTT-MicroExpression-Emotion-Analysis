@@ -1,0 +1,70 @@
+{
+  "before": "outputs/huang_v32",
+  "after": "outputs/huang_v33",
+  "shared_frames": 2717,
+  "before_valid": 2702,
+  "after_valid": 2702,
+  "before_speed_frames": 31,
+  "after_speed_frames": 31,
+  "added_speed_observations": [],
+  "before_atoms": 191,
+  "after_atoms": 184,
+  "added_event_ids": [
+    "target_focus.flow.19782"
+  ],
+  "removed_event_ids": [
+    "target_focus.flow.19781",
+    "target_focus.flow.19853",
+    "target_focus.flow.20044",
+    "target_focus.flow.20173",
+    "target_focus.flow.20196",
+    "target_focus.flow.20244",
+    "target_focus.flow.20359",
+    "target_focus.flow.20361"
+  ],
+  "before_metric_counts": {
+    "blink": 79,
+    "jaw": 15,
+    "speech_pause": 12,
+    "pitch": 12,
+    "yaw": 14,
+    "flow": 25,
+    "press": 3,
+    "smile": 7,
+    "roll": 6,
+    "browUp": 7,
+    "left_proximity": 3,
+    "arm_span_ratio": 2,
+    "torso_lean_deg": 1,
+    "hand_speed": 1,
+    "browDown": 4
+  },
+  "after_metric_counts": {
+    "blink": 79,
+    "jaw": 15,
+    "speech_pause": 12,
+    "pitch": 12,
+    "yaw": 14,
+    "flow": 18,
+    "press": 3,
+    "smile": 7,
+    "roll": 6,
+    "browUp": 7,
+    "left_proximity": 3,
+    "arm_span_ratio": 2,
+    "torso_lean_deg": 1,
+    "hand_speed": 1,
+    "browDown": 4
+  },
+  "before_roles": {
+    "context": 108,
+    "candidate": 50,
+    "confounded": 33
+  },
+  "after_roles": {
+    "context": 108,
+    "candidate": 50,
+    "confounded": 26
+  },
+  "note": "Automated pipeline comparison only. No human labels, precision or recall inferred."
+}
