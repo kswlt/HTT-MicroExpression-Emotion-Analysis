@@ -1,0 +1,36 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797756296.288920   49634 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797756296.295995   49695 gl_context.cc:369] GL version: 3.2 (OpenGL ES 3.2 Mesa 23.2.1-1ubuntu3.1~22.04.4), renderer: Mesa Intel(R) Graphics (RPL-S)
+W0000 00:00:1797756296.301670   49634 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1797756296.316352   49703 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797756296.353863   49699 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+sampled 265 265
+agreement 0.9831650546491808 p95 0.024394504028422526
+gap 76 76
+agreement 0.9840549562201556 p95 0.036073338910807426
+long 31 31
+agreement 0.9246680101518466 p95 0.03536186930408966
+aperture be799d88aa9574401a4c2a99221d61fb3cf35b063a5403f50689e95ed3c64b5e
+	User time (seconds): 27.33
+	System time (seconds): 2.34
+	Percent of CPU this job got: 195%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.16
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 401436
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 662
+	Minor (reclaiming a frame) page faults: 69588
+	Voluntary context switches: 48774
+	Involuntary context switches: 1973
+	Swaps: 0
+	File system inputs: 243544
+	File system outputs: 144
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

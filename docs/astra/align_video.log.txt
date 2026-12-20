@@ -1,0 +1,24 @@
+program {'n': 2318, 'pairs': 2250, 'p50_p95_p99': [[0.5925471720619726, 0.7749045978778859], [2.3896464687877885, 3.227015909362748], [3.968239667053211, 5.794458578126946]]}
+intel {'n': 1102, 'pairs': 1063, 'p50_p95_p99': [[0.42594219274438894, 0.6558253391820089], [2.128502347405465, 2.817164648733268], [4.8885460116890105, 4.963483412329127]]}
+	User time (seconds): 68.20
+	System time (seconds): 1.54
+	Percent of CPU this job got: 129%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:53.81
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 205248
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 33
+	Minor (reclaiming a frame) page faults: 66230
+	Voluntary context switches: 12659
+	Involuntary context switches: 167679
+	Swaps: 0
+	File system inputs: 19080
+	File system outputs: 648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
