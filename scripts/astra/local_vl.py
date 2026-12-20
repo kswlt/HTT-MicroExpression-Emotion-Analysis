@@ -22,13 +22,14 @@ def encode(im):
     return {"type":"image_url","image_url":{"url":"data:image/jpeg;base64,"+base64.b64encode(buf).decode()}}
 
 @contextlib.contextmanager
-def server(out,label,weights=WEIGHTS):
-    paths=[out/"weights"/n for n in weights]
+def server(out,label,weights=WEIGHTS,*,assets=None):
+    base=assets or out
+    paths=[base/"weights"/n for n in weights]
     for p in paths:
         if sha(p)!=weights[p.name]:
             raise ValueError(p.name)
-    lib=out/"sysroot/usr/lib/x86_64-linux-gnu"
-    ll=out/"llama-b13529"
+    lib=base/"sysroot/usr/lib/x86_64-linux-gnu"
+    ll=base/"llama-b13529"
     cuda=Path(os.environ.get("ASTRA_CUDA","../ort-cuda-20261220/.venv/lib/python3.11/site-packages/nvidia/cu13/lib"))
     # llama.cpp discovers backends relative to /proc/self/exe (the private loader).
     for file in ll.glob("libggml-cpu-*.so"):
