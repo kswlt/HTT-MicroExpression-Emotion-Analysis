@@ -1,0 +1,49 @@
+0 neutral 0
+60 None 2
+120 None 16
+180 neutral 0
+240 None 16
+300 neutral 0
+360 neutral 0
+420 neutral 0
+480 neutral 0
+540 None 11
+600 neutral 0
+660 None 13
+720 None 14
+780 neutral 0
+840 happy 0
+900 happy 0
+960 neutral 0
+1020 sad 0
+1080 None 14
+1140 neutral 0
+1200 neutral 0
+1260 neutral 0
+1320 neutral 0
+1380 None 16
+1440 happy 0
+1500 None 16
+1560 neutral 0
+	User time (seconds): 19.12
+	System time (seconds): 4.51
+	Percent of CPU this job got: 157%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1366988
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 35
+	Minor (reclaiming a frame) page faults: 339187
+	Voluntary context switches: 5384
+	Involuntary context switches: 1214
+	Swaps: 0
+	File system inputs: 41024
+	File system outputs: 472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
