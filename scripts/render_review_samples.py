@@ -30,8 +30,7 @@ def render(src,root,dest,orient,lo,hi):
         ok,raw=cap.read()
         if not ok: raise IOError(i)
         # Original source video is full frame. The face/action panel comes from the
-        # corresponding V3 observations. Transcript lane explicitly says global.
-        ui=screen.draw(i,raw)
+        # corresponding V3 observations. Avoid drawing the unused main-player UI.
         rgb=cv.cvtColor(raw,cv.COLOR_BGR2RGB)
         if orient=='landscape':
           page=Image.new('RGB',(1920,1080),'#F7F7F4')
