@@ -17,3 +17,64 @@
 - e9a2ed9、c6883f4。Qwen3-VL 4B/8B 各 15 次，原分辨率三图、结构化、混合与视觉倒序，整卡采样峰值 4322/6838 MiB。4B 混淆秒和毫秒；8B 把 808 秒腕高 −1.15 解释为正。两者都能指出自评演技不足与从配角磨练的相容性，但不能任其推断说话者身份或笑的动机。
 - 580167d。跨 24 个正脸校准帧建立个人模板，不平滑 AU。源视频鼻梁位移 P95 2.48→2.54，独立片 1.99→2.55，否决。424e4d。改用四个内侧平面锚点后，31 帧都取得 LibreFace 原始诊断值。AU25 与唇缝相关 0.362，与绝对偏航 −0.772，不能解除原门控。独立视频侧脸可取的 20 帧中唇缝相关 0.059。OpenFace 3.0 MLT 也取到 31 帧 8 通道原值，但增加 10% 裁剪边距可使逐帧最大通道差的 P95 达 0.491，未核实训练列序，不作 AU 强度替代。
 - S2D 本机严格载入 split01 与 MobileFaceNet。CPU 第一批完成 20 个采样窗口后进程 143 退出，保留分片。导出固定 16×224×224×3 RGB uint8 到 opset 17，包含预处理。默认 CUDA 首窗最大差 0.000167 超过预设 1e−4，禁用 TF32 后 20 窗七维最大绝对差 2.98e−7。第一张计算图 3369 个节点有 CUDA 执行记录。完整 57 个采样条件中 51 个可用、6 个缺测，另做 34 次倒放和冻结。入口 22.73 秒，整卡采样峰值 1160 MiB。
+
+## 第二轮进度快照
+
+- e35eb01。Intel 每 5 秒取连续 16 帧，27 窗中 18 窗通过几何检查。840 帧起露齿笑，两模型都给 happy；900 帧起笑容消退仍给 happy；1020 帧起明显皱眉，两者都给 sad，不能从皱眉推出悲伤。1440 帧起 S2D 和 DFER-CLIP 分歧。后者首批运行中断，24 号窗口起续跑。无外部人工 FACS 或情绪真值。
+- c54f644。固定参考 ECC 让鼻梁位移 P95 在原片和外片都增加，拒绝。独立镜像裁剪重检全部 76 个缺 AU 帧，按鼻尖到下巴高归一，最长 31 帧中两路唇缝比值相关 0.925。813.32/813.40/813.52 原视图 0.162/0.015/0.176，镜像 0.174/0.017/0.174。只支持合唇再张开，仍然缺有效 AU，同一模型重检不是独立人工真值。
+- 8B 分席裁剪三联图共 9 次，另 2 次只做语义。两段均选中第二张抬腕，时刻 805.40、808.80，模型把手侧报错，第一组还把中间人的俯身误归给右侧。810.40 右侧俯靠在两组都选中。上部纹理追踪相对 809.04 到 810.44 估计左移 160、下移 59 像素，双向差约 0.06 个脸高，811.64 升至约 0.21。该方法在完整观测控制上的 P95 误差 0.091，保留为补充轨迹。不能声称接触或动机。原片 811.60 中间人物又朝右转，抵触“此后停止互动”。自动转录提示提到游戏后回到综艺设想，语义可相容，未确认说话人，未亲耳核听。
+
+## 本机复现实验入口
+
+在当前分支根目录使用 Bash。源路径用下方单一文件 glob，inputs 会核对视频、各阶段清单及逐帧身份。已有 outputs/astra 不可直接重跑。新实验建空目录链接已有运行时，所有数据在新目录独立写入。不要切换原 worktree。示例命令按顺序执行。环境见 scripts/astra 中固定摘要和 docs/astra 计时，CPU Python 3.11、torch 2.6.0+cpu、torchvision 0.21.0+cpu、timm 1.0.15、onnx 1.17.0、numpy 1.26.4、opencv-python-headless 4.11.0.86；旧环境 mediapipe 0.10.21、ORT 1.32.0。S2D 单独 timm 0.6.13。
+
+```bash
+set -eu
+P=outputs/astra/env/bin/python
+M=../ort-cuda-20261220/.venv/bin/python
+W=../../../Kahuang-source/models/face_landmarker.task
+D=$(mktemp -d outputs/astra-run-XXXXXX)
+for p in outputs/astra/{weights,DFER-*,S2D-*,s2d_deps,sysroot,llama-b13529,holdout.mp4,of_*.py,of_*.pth}
+do
+  ln -s "$(realpath "$p")" "$D/"
+done
+A=(/home/kswlt/Downloads/SNH48总决选御三家专访完整版*.mp4 ../../../Kahuang-source/outputs/huang_v37 "$D")
+"$P" scripts/astra/measure.py "${A[@]}"
+"$P" scripts/astra/measure.py "${A[@]}" --ls5
+for s in compare dynamic ablation temporal
+do
+  "$P" scripts/astra/$s.py "${A[@]}"
+done
+for s in peers external lips
+do
+  "$M" scripts/astra/$s.py "${A[@]}" "$W"
+done
+"$P" scripts/astra/texture.py "${A[@]}"
+"$P" scripts/astra/texture.py "${A[@]}" --upper
+for s in viewpoint check_registration align_video inner openface_probe side
+do
+  "$P" scripts/astra/$s.py "${A[@]}"
+done
+"$P" scripts/astra/sampling.py "${A[@]}" dfer
+"$P" scripts/astra/sampling.py "${A[@]}" s2d 0 20
+"$P" scripts/astra/sampling.py "${A[@]}" s2d 20 13
+"$P" scripts/astra/export_s2d.py "${A[@]}"
+"$M" scripts/astra/s2d_gpu.py "${A[@]}"
+"$M" scripts/astra/independent.py "${A[@]}" s2d
+"$P" scripts/astra/independent.py "${A[@]}" dfer
+for s in blind individual fuse
+do
+  "$P" scripts/astra/$s.py "${A[@]}"
+done
+"$P" scripts/astra/joint.py "${A[@]}" 4
+"$P" scripts/astra/joint.py "${A[@]}" 8
+"$P" scripts/astra/focused.py "${A[@]}"
+for n in ls5.jsonl paired.json dynamic.jsonl temporal.json peers.jsonl texture.json
+do
+  ln -s "../$n" "$D/complete/"
+done
+"$P" scripts/astra/test_real.py "$D/complete"
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$M" -m pytest --import-mode=importlib -q tests/behavior_engine tests/v6
+```
+
+当前可直接运行 `outputs/astra/env/bin/python scripts/astra/test_real.py outputs/astra/complete`。命令为单项实测整理，未在新目录整体从零重放。下一步把分数与 AU、眼口变化以共同时间窗和明确缺测标记接入图谱，增加语义证据引用校验，盲评主动说话与倾听，继续做跨视频短峰对照。禁止在主线直接启用分类。

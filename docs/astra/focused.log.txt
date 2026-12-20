@@ -1,0 +1,52 @@
+[0, 0] stop B
+
+视觉证据：在照片B中，人物右手抬起至耳侧，手腕位置明显高于肩膀，且手部动作清晰可见。
+[0, 1] stop A、B
+
+视觉证据：在A和B两张照片中，画面中央的女性佩戴皇冠，头部明显向下倾斜，视线聚焦于自己双手正在操作的
+[0, 2] stop A
+
+视觉证据：在照片A中，左侧女子身体明显前倾，头部靠近右侧女子的肩膀，且其视线向下，动作幅度较大，符合“弯
+[1, 0] stop B
+
+视觉证据：中间照片B中，人物右手抬起至耳侧，手腕位置明显高于肩部，且手部动作清晰可见。
+[1, 1] stop C
+
+视觉证据：在照片C中，画面中央戴皇冠的女性（李艺彤）头部明显向下倾斜，视线朝向自己的手部，右手正放在胸前
+[1, 2] stop C
+
+视觉证据：在照片C中，右侧的女性明显弯下腰，头部靠近左侧女性的肩膀，同时她手中拿着的白色牌子也因身体前倾
+[2, 0] stop ABC
+
+视觉证据：三张照片中，该人物均佩戴白色蕾丝手套，右手抬至耳侧，手腕位置明显高于肩部，且红色绶带与白色
+[2, 1] stop A
+
+视觉证据：在照片A中，画面中央的女性佩戴皇冠，头部明显向下倾斜，视线朝向自己的手部，且右手正拿着一个物品
+[2, 2] stop A
+
+视觉证据：在照片A中，右侧的女性（佩戴“薪朵”绶带）明显弯下腰，头部靠近左侧女性（佩戴“李艺彤”绶带）的
+['semantics', 0] stop 原设想节目与“恋爱48天”游戏非同一方案，因前者强调“豪华游轮之旅”等其他类型综艺。谈话末尾未收回综艺想法，仅
+['semantics', 3] stop 自评与计划呈因果关系：因自认无演技，故计划从配角或客串起步磨练。  
+“撒谎”表述非自我否定，而是用脸红的生理
+	User time (seconds): 98.61
+	System time (seconds): 13.81
+	Percent of CPU this job got: 201%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:55.88
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5291052
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 11390
+	Minor (reclaiming a frame) page faults: 1577249
+	Voluntary context switches: 66688
+	Involuntary context switches: 3051
+	Swaps: 0
+	File system inputs: 20540488
+	File system outputs: 256
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
