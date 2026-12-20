@@ -1,0 +1,18 @@
+case_id,source_start_sec,source_end_sec,source_start_tc,source_end_tc,sampling_reason_model_only,visible_target_action_label,visible_other_person_action_label,target_speaking_label,other_speaker_label,face_or_head_observation,gesture_observation,occlusion_or_quality,notes,reviewer,review_status
+H01,770.00,774.00,12:50.00,12:54.00,opening speech context; no truth label,,,,,,,,,pending
+H02,780.00,784.00,13:00.00,13:04.00,face/head candidates in Stage2; inspect normal talk vs action,,,,,,,,,pending
+H03,792.00,796.00,13:12.00,13:16.00,smile/roll candidates; inspect visual agreement,,,,,,,,,pending
+H04,800.00,804.00,13:20.00,13:24.00,pre-gesture context; include negative/action-free frames,,,,,,,,,pending
+H05,804.00,806.50,13:24.00,13:26.50,left proximity and arm-span candidates; first hair/ear-side movement review,,,,,,,,,pending
+H06,807.50,810.00,13:27.50,13:30.00,left proximity and arm-span candidates; second movement review,,,,,,,,,pending
+H07,810.00,812.50,13:30.00,13:32.50,hand-speed and possible AV-sync cue; check speech/gesture independently,,,,,,,,,pending
+H08,812.00,814.50,13:32.00,13:34.50,possible AV-sync cue at 812s; target-speaker ambiguity check,,,,,,,,,pending
+H09,818.00,822.00,13:38.00,13:42.00,no selected cue; ordinary interaction control,,,,,,,,,pending
+H10,828.50,834.00,13:48.50,13:54.00,possible AV-sync cue and pending ASR segment; visually ambiguous multiple mouths,,,,,,,,,pending
+H11,834.00,838.00,13:54.00,13:58.00,post-cue speech pause and head/roll candidates; inspect sequence,,,,,,,,,pending
+H12,843.00,850.00,14:03.00,14:10.00,brow/yaw/smile candidates; appearance-only labels,,,,,,,,,pending
+H13,852.00,856.00,14:12.00,14:16.00,ordinary interaction control; verify no-action interval,,,,,,,,,pending
+H14,856.00,860.00,14:16.00,14:20.00,brow-up candidate; inspect short event vs normal speech,,,,,,,,,pending
+H15,863.00,867.00,14:23.00,14:27.00,pitch candidate and control context,,,,,,,,,pending
+H16,868.00,872.00,14:28.00,14:32.00,short pitch candidates; inspect head movement and framing,,,,,,,,,pending
+H17,874.00,878.68,14:34.00,14:38.68,end-of-clip edge; inspect truncation and dialogue context,,,,,,,,,pending
