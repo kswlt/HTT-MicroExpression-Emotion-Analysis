@@ -1,0 +1,22 @@
+Use MobileFaceNet as backbone
+s2d 88c970a773f7dcc76f0f3fdeaf5b4fd93394851dcda7bcefc043408293ef4fa9 95055571
+still_lips 778 1 neutral 0
+still_lips 778 2 neutral 0
+still_lips 778 3 neutral 0
+still_lips 821.92 1 neutral 0
+still_lips 821.92 2 neutral 0
+still_lips 821.92 3 neutral 0
+still_lips 866 1 neutral 0
+still_lips 866 2 neutral 0
+still_lips 866 3 neutral 0
+lid 770.76 1 neutral 0
+lid 770.76 2 neutral 0
+lid 770.76 3 neutral 0
+lid 774.32 1 neutral 0
+lid 774.32 2 neutral 0
+lid 774.32 3 neutral 0
+lid 842.36 1 neutral 0
+lid 842.36 2 neutral 0
+lid 842.36 3 neutral 0
+mouth_motion 788.52 1 neutral 0
+mouth_motion 788.52 2 neutral 0

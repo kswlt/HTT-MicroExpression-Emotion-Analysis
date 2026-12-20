@@ -30,8 +30,11 @@ def main():
         if i in need and au[i] and gate(row)=="eligible":
             crop=align(img,lm[row["landmark_index"]],"ls5")
             if crop is not None:faces[i]=crop[0]
-    with (out/(name+"_sampling.jsonl")).open("x") as fp:
-        for group,t,stride,ids in specs:
+    resume=int(sys.argv[5]) if len(sys.argv)>5 else 0
+    count=int(sys.argv[6]) if len(sys.argv)>6 else len(specs)
+    dest=out/(name+"_sampling"+("_"+str(resume) if resume else "")+".jsonl")
+    with dest.open("x") as fp:
+        for group,t,stride,ids in specs[resume:resume+count]:
             rec=dict(group=group,t=t,stride=stride,ids=ids,missing=[i for i in ids if i not in faces])
             if not rec["missing"]:
                 seq=np.stack([faces[i] for i in ids])

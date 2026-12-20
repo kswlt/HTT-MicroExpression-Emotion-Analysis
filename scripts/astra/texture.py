@@ -2,12 +2,14 @@
 Never counts as a detected face, AU or distance in 3D. Single fixed camera only.
 """
 from itertools import groupby
+import sys
 from tracks import inputs,frames,cv,np,save,read,sha
 
 def track(imgs,face):
     x,y,h,w=[face[k] for k in ("x","y","height","width")]
     mask=np.zeros_like(imgs[0])
-    cv.ellipse(mask,(round(x),round(y-.22*h)),(round(.42*w),round(.52*h)),0,0,360,255,-1)
+    dy,rx,ry=(.50,.47,.53) if "--upper" in sys.argv else (.22,.42,.52)
+    cv.ellipse(mask,(round(x),round(y-dy*h)),(round(rx*w),round(ry*h)),0,0,360,255,-1)
     pts=cv.goodFeaturesToTrack(imgs[0],100,.015,5,mask=mask)
     if pts is None or len(pts)<8:
         return [None]*len(imgs)
@@ -65,11 +67,11 @@ def main():
         all_data.append(dict(start=rows[a]["pts"],end=rows[b]["pts"],kind=kind,**runs))
     for x in all_data:
         if x["kind"]=="gap":
-            print(x["start"],x["end"],[(k, min((r["forward"]["dx"] for r in x[k] if r["forward"]),default=None),max((r.get("disagreement",0) for r in x[k]),default=None)) for k in ("mid","right")])
+            print(x["start"],x["end"],[(k, min((r["forward"]["dx"] for r in x[k] if r["forward"]),default=None),max((r["disagreement"] for r in x[k] if "disagreement" in r),default=None)) for k in ("mid","right")])
     valid=[r for x in all_data if x["kind"]=="control" for k in ("mid","right") for r in x[k] if "error" in r]
     if valid:
         print("control",len(valid),np.percentile([r["error"] for r in valid],[50,95]),np.percentile([r["disagreement"] for r in valid],[50,95]))
-    save(out/"texture.json",dict(peers=sha(out/"peers.jsonl"),runs=all_data))
+    save(out/("upper.json" if "--upper" in sys.argv else "texture.json"),dict(peers=sha(out/"peers.jsonl"),runs=all_data))
 
 if __name__=="__main__":
     main()
