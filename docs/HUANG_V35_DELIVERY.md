@@ -38,10 +38,13 @@ V2/V3.5 对照页在本机浏览器实际打开。点击 13:24.60 后 V3.5 定�
 
 对照 benchmark 验证 33 个左肘极端二维角置为缺测，右肘值不变；人脸有效帧、手速帧、身份字段和 184 条事件的边界/角色保持不变。没有人工逐帧标注，不能称作精度提升。当前没有 FACS AU 计算或权重；ASR 39 段、13 个 Silero VAD 全局语音区间仍待人工核听，说话人 unknown。52 个 `possible_av_sync` 只是唇动与音量相关性的复核线索，不是人物级说话判断。
 
+另运行 [目标人物音画同步审计](../outputs/huang_v35e/av_sync_audit.json)：有效脸帧 2,702，其中 2,519 帧（93.2%）全局 VAD 活跃，静音对照仅 183 帧。原有 52 个 `possible_av_sync` 帧集中在 4 个短时段；52 帧中有 50 帧的零时移秩相关高于 ±0.5/1 秒时移对照。帧相邻且高度相关，不能当作独立样本；该结果只支持时间同步线索具有一定特异性，不证明目标人物发声。线索出现在源片 812.00–812.04、830.76–832.08、833.16–833.88 秒。13:50.76–13:53.88 与 ASR “呃，女，一定要强调女子，OK，没问题”片段重叠，但该段仍 pending 且 speaker=unknown；这里只引用机器转录文本，未作听觉核验。审计脚本 `scripts/audit_huang_av_sync.py` 对齐两数据源并比较时移对照，新增两个单元测试。
+
 ## 检查和复现
 
 ```bash
 .venv/bin/python scripts/benchmark_huang_pose_gate.py outputs/huang_v34c outputs/huang_v35e outputs/huang_v35e/pose_gate_benchmark.json
+.venv/bin/python scripts/audit_huang_av_sync.py outputs/huang_v35e/stage1/features.jsonl outputs/huang_v35e/audio/frames.jsonl outputs/huang_v35e/av_sync_audit.json
 .venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_samples --output publish/Huang_V35_PoseGate/verification_samples.json
 .venv/bin/python scripts/verify_warmwhite_delivery.py '<source.mp4>' publish/Huang_V35_PoseGate --profile v35_full --output publish/Huang_V35_PoseGate/verification.json
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q tests/behavior_engine
