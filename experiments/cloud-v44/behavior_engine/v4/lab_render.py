@@ -793,7 +793,7 @@ def render(args):
         pdec=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","error","-nostdin","-threads","2","-filter_threads","1",
                                "-i",str(args.video),"-map","0:v:0","-vf",
                                f"setpts=PTS-STARTPTS,fps={rate}:start_time=0:round=near,trim=start_frame={first}:end_frame={stop},setpts=PTS-STARTPTS,scale={dw}:{dh}:flags=bicubic,setsar=1",
-                               "-an","-frames:v",str(stop-first),"-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","-threads","1","pipe:"],stdout=subprocess.PIPE)
+                               "-an","-frames:v",str(stop-first),"-vsync","0","-f","rawvideo","-pix_fmt","rgb24","-threads","1","pipe:"],stdout=subprocess.PIPE)
         for i in range(first,stop):
             raw=pdec.stdout.read(dw*dh*3)
             if not raw:
@@ -826,9 +826,21 @@ def render(args):
             silent.unlink()
     finally:
         for proc in [pdec,*enc.values()]:
-            if proc is not None and proc.poll() is None:
+            if proc is None:
+                continue
+            for stream in (proc.stdin,proc.stdout):
+                if stream is not None and not stream.closed:
+                    try:
+                        stream.close()
+                    except (OSError,ValueError):
+                        pass
+            if proc.poll() is None:
                 proc.terminate()
-                proc.wait()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
     record={"style":"V4.4 evidence documentary","source_sha256":digest,"source_alignment":alignment,
             "rate":str(rate),"start_source_s":st,"end_source_s":float(stop/rate),"frame_count":actual,
             "poster_source_s":float(poster/rate),

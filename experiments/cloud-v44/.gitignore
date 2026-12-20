@@ -1,0 +1,16 @@
+/.local44/
+/models/
+/runs/
+/outputs/
+/output/
+/publish/
+*.gguf
+*.safetensors
+*.onnx
+*.pth
+*.pt
+*.task
+*.mp4
+*.mov
+*.mkv
+*.wav

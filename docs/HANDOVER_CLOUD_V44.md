@@ -41,3 +41,7 @@ bash scripts/deploy44.sh run /绝对路径/短片.mp4 ./runs/huang-01 --profile 
 | KH-warm-archive-renderers-code.zip | `b72f9434e19cb5898ab38df2d7f23cbfaf12ccdc775a7a304ed8721307a8db34` | 暖白云端历史渲染原始代码 |
 
 分别通过交接消息的私有下载获取；不把私人入口写进 Git。原节目仍由本机持有，精确复现所需 SHA-256 为 `82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e`；样片不是精确复现时的输入替代。权重仅从发布者来源下载，不从此 Git 分支中取。
+
+## 本次归档复验
+
+本机 FFmpeg 4.4 不识别云端归档旧版的 `-fps_mode passthrough`。交接改为等价的 `-vsync 0`，解码失败时关闭管道并给子进程关闭时限，防止挂住。原云端归档 ZIP 保持不变。在快照目录中用本机 Python 3.11 运行 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest --import-mode=importlib -p no:cacheprovider -q tests/behavior_engine tests/v4`，129 项通过，含横竖版尺寸和 AAC 音频检查。这不代表真实模型已通过本机 GPU 验收。静态草图的参考画面不放 Git，可从私有「暖白科学纪录片-源码与诊断.zip」获取；原包 SHA-256 为 `70c88a2ebd36dedccd0448f8064c5d2e468b2e81211820de0e063726ca631888`。
