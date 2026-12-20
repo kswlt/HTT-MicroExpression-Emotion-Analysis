@@ -51,6 +51,7 @@ V2/V3.5 对照页在本机浏览器实际打开。点击 13:24.60 后 V3.5 定�
 ## 检查和复现
 
 ```bash
+.venv/bin/python -m behavior_engine v3 '<source.mp4>' outputs/huang_v36 --windows '<windows.json>' --macro-model '../Kahuang-V54/models/enet_b2_7.onnx' --asr-python '~/luyin/.venv/bin/python' --asr-model '~/luyin/models/large-v3-turbo' --encoder libx264
 .venv/bin/python scripts/benchmark_huang_pose_gate.py outputs/huang_v34c outputs/huang_v35e outputs/huang_v35e/pose_gate_benchmark.json
 .venv/bin/python scripts/audit_huang_av_sync.py outputs/huang_v35e/stage1/features.jsonl outputs/huang_v35e/audio/frames.jsonl outputs/huang_v35e/av_sync_audit.json
 .venv/bin/python scripts/audit_huang_peer_context.py outputs/huang_v35e/peers/context.jsonl 830 834 outputs/huang_v35e/peer_coverage_1350.json
@@ -59,5 +60,7 @@ V2/V3.5 对照页在本机浏览器实际打开。点击 13:24.60 后 V3.5 定�
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q tests/behavior_engine
 node --test tests/behavior_engine/compare_page.test.cjs
 ```
+
+V3 入口新增 `--macro-model`，也可用 `KAHUANG_MACRO_MODEL` 指定本地 HSEmotion ONNX 权重；相对路径从仓库根目录解析。此前模块硬编码读取相邻 `Kahuang-V54/models/enet_b2_7.onnx`，现由入口参数传入并纳入权重 SHA 清单。当前样例权重仍在相邻仓库，未复制进本项目；新检出环境需显式提供权重，缺失时会报出可操作错误。外部 faster-whisper Python 环境和 large-v3-turbo 模型路径也通过已有 CLI 参数传入。本项只改善可配置性，没有更换权重或声称提升表情/AU准确率。
 
 经核验的全片/短片音频偏移、视频解码、编码和运行性能须以对应 JSON/计时日志为准。无 AU 真值、无 ASR 人工听审、无全片人工行为真值，因此 AU 质量、词错率、人物级说话准确率、行为准确率与召回率都未验证。离线视频理解工具会上传本机视频到远端，本轮未使用；没有声音人工核听。

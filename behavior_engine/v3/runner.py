@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 import cv2 as cv
 from .store import FeatureStore,read
@@ -14,6 +15,8 @@ def main(argv):
     p.add_argument("--until",default="stage4",choices="face body macro motion peers audio stage1 stage2 stage3 stage4".split())
     p.add_argument("--asr-python",default="~/luyin/.venv/bin/python")
     p.add_argument("--asr-model",default="~/luyin/models/large-v3-turbo")
+    p.add_argument("--macro-model",default=os.getenv("KAHUANG_MACRO_MODEL","../Kahuang-V54/models/enet_b2_7.onnx"),
+                   help="Local HSEmotion ONNX checkpoint; relative paths resolve from the repository root")
     p.add_argument("--encoder",choices=["h264_nvenc","libx264"],default="h264_nvenc")
     args=p.parse_args(argv)
     import fcntl
@@ -28,7 +31,7 @@ def main(argv):
     body(store)
     if args.until=="body": return 0
     from .macro import macro
-    macro(store)
+    macro(store,args.macro_model)
     if args.until=="macro": return 0
     from .motion import motion
     motion(store)

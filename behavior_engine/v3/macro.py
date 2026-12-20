@@ -1,12 +1,23 @@
 """Sparse, unmodified HSE-B2 predictions. No gap filling or UI calibration."""
+from pathlib import Path
 import cv2 as cv
 import numpy as np
 from ..stage1.macro.hsemotion_b2 import MacroExpressionPerceiver, _crop
 from .store import ROOT, sha, lines, dump, measured
 
 
-def macro(store):
-    path=(ROOT/"../Kahuang-V54/models/enet_b2_7.onnx").resolve()
+def resolve_model_path(model_path):
+    if not model_path:
+        raise ValueError("HSEmotion model path is required; pass --macro-model or set KAHUANG_MACRO_MODEL")
+    raw=Path(model_path).expanduser()
+    path=raw.resolve() if raw.is_absolute() else (ROOT/raw).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"HSEmotion ONNX model not found: {path}; pass --macro-model or set KAHUANG_MACRO_MODEL")
+    return path
+
+
+def macro(store, model_path):
+    path=resolve_model_path(model_path)
     stride=max(1,round(store.fps/5))
     def run(d,version):
         model=MacroExpressionPerceiver({"macro_expression":{"model_path":str(path),"intra_op_threads":3}})
