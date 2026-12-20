@@ -8,12 +8,17 @@ from types import SimpleNamespace
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from behavior_engine.v3.render import Screen, put, clock, MUTED, VIOLET, WHITE, INK
+from behavior_engine.v3.render import Screen, put, clock, caption, MUTED, VIOLET, WHITE, INK
 
 FREG='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 FBOLD='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 def font(n,b=False): return ImageFont.truetype(FBOLD if b else FREG,n)
 def label(im,s,xy,size,fill=INK,b=False): ImageDraw.Draw(im).text(xy,s,font=font(size,b),fill=fill)
+def fit(s,size,width):
+    f=font(size); ell='…'
+    if f.getlength(s)<=width:return s
+    while s and f.getlength(s+ell)>width:s=s[:-1]
+    return s+ell
 
 def render(src,root,dest,orient,lo,hi):
     screen=Screen(SimpleNamespace(root=Path(root),fps=25))
@@ -48,9 +53,16 @@ def render(src,root,dest,orient,lo,hi):
           body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
           for j,(name,val) in enumerate(body):label(page,name+'   '+('不可用' if val is None else f'{val:.2f}'),(45,620+j*46),22,'#257E88')
           d.line((40,790,510,790),fill='#DAD8D1',width=2)
-          label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88')
-          label(page,'不作为黄婷婷个人发言归属',(42,856),21,'#5D5B62')
-          label(page,'可见动作记录；不推断心理动机',(42,908),22,'#42414A')
+          label(page,'全局语音转录｜说话人未确认',(42,820),23,'#257E88',True)
+          seg=screen.text[row['segment']] if row.get('segment') is not None else None
+          if seg:
+            text,uncertain=caption(seg,i/25)
+            label(page,fit(text,21,462),(42,852),21,'#24242B')
+            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,884),18,'#8A6574')
+          else:
+            label(page,'当前时刻没有转录片段',(42,852),20,'#5D5B62')
+          label(page,'说话人未知；不归属黄婷婷',(42,914),20,'#5D5B62')
+          label(page,'可见动作记录；不推断心理动机',(42,952),20,'#42414A')
         else:
           page=Image.new('RGB',(1080,1920),'#F7F7F4')
           page.paste(Image.fromarray(rgb).resize((1080,608)),(0,0))
@@ -66,9 +78,16 @@ def render(src,root,dest,orient,lo,hi):
           label(page,'身体与手部',(42,1285),30,'#257E88',True)
           body=[('躯干侧倾',pose.get('torso_lean_deg')),('双腕间距',pose.get('arm_span_ratio')),('手部速度',sample.get('hand_speed') if sample else None)]
           for j,(name,val) in enumerate(body):label(page,name+'    '+('不可用' if val is None else f'{val:.2f}'),(42,1345+j*58),26,'#257E88')
-          label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88')
-          label(page,'不归属为黄婷婷个人发言',(42,1620),24,'#5D5B62')
-          label(page,'动作仅作画面观察，不推断心理动机',(42,1690),24,'#42414A')
+          label(page,'全局转录｜说话人未确认',(42,1575),26,'#257E88',True)
+          seg=screen.text[row['segment']] if row.get('segment') is not None else None
+          if seg:
+            text,uncertain=caption(seg,i/25)
+            label(page,fit(text,25,990),(42,1620),25,'#24242B')
+            label(page,'自动识别 · 待人工核字'+(' · 含低置信词' if uncertain else ''),(42,1662),21,'#8A6574')
+          else:
+            label(page,'当前时刻没有转录片段',(42,1620),22,'#5D5B62')
+          label(page,'说话人未知；不归属黄婷婷',(42,1700),22,'#5D5B62')
+          label(page,'动作仅作画面观察，不推断心理动机',(42,1750),22,'#42414A')
         arr=np.asarray(page)
         p.stdin.write(arr.tobytes())
     cap.release()
