@@ -23,6 +23,14 @@ UI 上的六个脸部读数是 MediaPipe blendshape 派生的可见动作系数�
 
 新增三个 0.4 秒实际观察关联（13:20.80右、13:29.60左、13:33.20右）经全景抽帧复核，画面含多人的手、牌/线道具；无法独立确定目标手归属或接触。不得据此形成触碰/心理解释。
 
+## V3.2 真实数据分布抽查
+
+直接从 `outputs/huang_v32/stage1/features.jsonl`、`audio/transcript.jsonl` 和各阶段 manifest 复算：2717 帧全部标为 `person_id=target_focus`；脸检测 2704 帧，13 帧状态为 invalid；主观测门控有效 2702 帧，另 2 帧因手部投影重叠被屏蔽。姿态/手部每 5 Hz 采样 544 帧，42 帧有手观测，31 个速度值。宏表情原模型 539 帧有输出，但未经校准，UI 不呈现该分类。没有任何 FACS AU 实测值。
+
+音频帧级全局 VAD 为有声 2534、无声 183；转录 39 段，字幕落在 2539 帧。说话人 2717 帧均为 unknown；个人说话状态为 unknown 2482、`possible_av_sync` 52、`no_global_voice` 183。故没有把混合音轨转录强行指派给黄婷婷；52 个 A/V 同步标记只是候选线索，未人工验真，不能称目标人物讲话判定正确。
+
+Stage manifest 实际计时：face 76.418s、macro 39.985s、motion 33.745s、body 39.336s、peers 10.851s、audio 10.131s、Stage1 合并 0.617s、Stage2 0.135s、Stage3 7.270s、Stage4 46.020s。部分运行阶段复用了同哈希缓存；这些数值是各产物 manifest 记录，不应相加冒称一次全量流水线墙钟时间或 GPU 峰值。
+
 ## 模型和阻塞
 
 目标窗口本地中文 ASR + Silero VAD 运行成功，时间戳有输出，但每段说话人都是 unknown，人工审听及词准确率未验证。独立 18 秒 CUDA ASR 探针在配置本地 CUDA library path 后成功，`nvidia-smi` 抽样峰值约 2287 MiB（只测 ASR 子进程，不是全流水线峰值）。系统 `FeatureExtraction` / OpenFace 权重不可用；没有逐帧 FACS AU。HSEmotion 输出未校准并保留原始数据，但本 UI 不展示其情绪概率。完整 8GB GPU/全流水线资源验收未做。
