@@ -239,12 +239,14 @@ def render(store,lo,hi,dest,encoder="h264_nvenc"):
 
 
 def stage4(store,encoder):
-    if len(store.windows)!=1:
-        raise ValueError("render requires a single continuous window")
-    lo,hi=store.windows[0]
     def run(d,version):
-        render(store,lo,hi,d/"V3.mp4",encoder)
-        write(d/"timeline.json",dict(first=lo,exclusive_end=hi,source_start=lo/store.fps,
-              version=version,parents=dict(store.ids),encoder=encoder))
+        outputs=[]
+        for index,(lo,hi) in enumerate(store.windows):
+            name="V3.mp4" if len(store.windows)==1 else f"V3_window_{index:02d}.mp4"
+            render(store,lo,hi,d/name,encoder)
+            outputs.append(dict(file=name,first=lo,exclusive_end=hi,
+                                source_start=lo/store.fps,duration=(hi-lo)/store.fps))
+        write(d/"timeline.json",dict(windows=outputs,version=version,
+              parents=dict(store.ids),encoder=encoder,audio_source=str(store.video)))
     return store.stage("stage4",["stage1","stage2","stage3"],dict(encoder=encoder),
                        ["behavior_engine/v3/render.py"],run)

@@ -1,0 +1,348 @@
+{
+  "source_sha256": "82fc46e274fef2cf590fbe34210bbe1571601ca872212d6d7bac43c8c572da8e",
+  "fps": 25.0,
+  "frames_total": 600,
+  "window_nonoverlap_focus": [
+    770,
+    878.68
+  ],
+  "windows": [
+    {
+      "index": 0,
+      "first_frame": 1625,
+      "exclusive_end": 1725,
+      "source_start_sec": 65.0,
+      "source_end_sec": 69.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 5,
+      "event_roles": {
+        "candidate": 1,
+        "context": 4
+      },
+      "event_metrics": {
+        "browUp": 1,
+        "jaw": 1,
+        "blink": 3
+      },
+      "hand_speed_frames": 0,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "unknown": 100
+      }
+    },
+    {
+      "index": 1,
+      "first_frame": 4625,
+      "exclusive_end": 4725,
+      "source_start_sec": 185.0,
+      "source_end_sec": 189.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 6,
+      "event_roles": {
+        "candidate": 3,
+        "context": 3
+      },
+      "event_metrics": {
+        "pitch": 1,
+        "smile": 2,
+        "blink": 3
+      },
+      "hand_speed_frames": 0,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "unknown": 100
+      }
+    },
+    {
+      "index": 2,
+      "first_frame": 8800,
+      "exclusive_end": 8900,
+      "source_start_sec": 352.0,
+      "source_end_sec": 356.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 3,
+      "event_roles": {
+        "context": 3
+      },
+      "event_metrics": {
+        "blink": 2,
+        "speech_pause": 1
+      },
+      "hand_speed_frames": 17,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "no_global_voice": 26,
+        "unknown": 74
+      }
+    },
+    {
+      "index": 3,
+      "first_frame": 11550,
+      "exclusive_end": 11650,
+      "source_start_sec": 462.0,
+      "source_end_sec": 466.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 2,
+      "event_roles": {
+        "context": 2
+      },
+      "event_metrics": {
+        "blink": 2
+      },
+      "hand_speed_frames": 0,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "unknown": 100
+      }
+    },
+    {
+      "index": 4,
+      "first_frame": 14375,
+      "exclusive_end": 14475,
+      "source_start_sec": 575.0,
+      "source_end_sec": 579.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 2,
+      "event_roles": {
+        "context": 2
+      },
+      "event_metrics": {
+        "blink": 2
+      },
+      "hand_speed_frames": 0,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "unknown": 100
+      }
+    },
+    {
+      "index": 5,
+      "first_frame": 17950,
+      "exclusive_end": 18050,
+      "source_start_sec": 718.0,
+      "source_end_sec": 722.0,
+      "frames": 100,
+      "face_valid_model_count": 100,
+      "face_states": {
+        "detected": 100
+      },
+      "events": 13,
+      "event_roles": {
+        "context": 8,
+        "confounded": 1,
+        "candidate": 4
+      },
+      "event_metrics": {
+        "speech_pause": 2,
+        "blink": 5,
+        "jaw": 1,
+        "flow": 1,
+        "roll": 1,
+        "pitch": 1,
+        "smile": 2
+      },
+      "hand_speed_frames": 19,
+      "macro_samples": 20,
+      "speakers": {
+        "unknown": 100
+      },
+      "person_speech": {
+        "no_global_voice": 26,
+        "unknown": 74
+      }
+    }
+  ],
+  "total_events": 31,
+  "event_roles": {
+    "candidate": 8,
+    "context": 22,
+    "confounded": 1
+  },
+  "event_metrics": {
+    "browUp": 1,
+    "jaw": 2,
+    "blink": 17,
+    "pitch": 2,
+    "smile": 4,
+    "speech_pause": 3,
+    "flow": 1,
+    "roll": 1
+  },
+  "transcript_segments": 12,
+  "audio_all_speakers_unknown": true,
+  "clips": [
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_00.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1450963,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    },
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_01.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1817260,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    },
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_02.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1435870,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    },
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_03.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1600099,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    },
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_04.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1839258,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    },
+    {
+      "file": "outputs/huang_v33_holdout/stage4/V3_window_05.mp4",
+      "duration_sec": 4.0,
+      "bytes": 1522193,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "sample_rate": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000"
+        }
+      ],
+      "full_decode_returncode": 0
+    }
+  ],
+  "audio_sync_first_clip": {
+    "best_lag_seconds": 0.0,
+    "normalized_correlation": 0.9999835492310044,
+    "sample_rate_hz": 8000,
+    "source_start_sec": 65.0
+  }
+}
