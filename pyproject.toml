@@ -19,3 +19,6 @@ local-llm = ["llama-cpp-python>=0.2"]
 
 [tool.setuptools.packages.find]
 include = ["behavior_engine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
