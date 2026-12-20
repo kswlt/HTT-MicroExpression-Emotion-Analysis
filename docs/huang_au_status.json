@@ -1,0 +1,28 @@
+{
+  "source_frames": 2717,
+  "raw_blendshape_observations": 2717,
+  "raw_blendshape_channel_count": 52,
+  "stage1_facs_au_fields": [],
+  "facs_au_observations": 0,
+  "face_backend": "MediaPipe FaceLandmarker",
+  "mediapipe_version": "0.10.21",
+  "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "openface_config": {
+    "enabled": false,
+    "enabled_value": false,
+    "binary_configured": false,
+    "csv_configured": false
+  },
+  "feature_extraction_binary": null,
+  "repository_models": [
+    {
+      "name": "face_landmarker.task",
+      "bytes": 3758596
+    },
+    {
+      "name": "fer_v3.onnx",
+      "bytes": 4791892
+    }
+  ],
+  "conclusion": "The V3.3 run contains MediaPipe Blendshape-derived actions only. It has no FACS AU output and no configured OpenFace binary/CSV. This is an absence of FACS computation, not a sparse AU series with missing frames. Do not interpret Blendshape channels as AU values."
+}

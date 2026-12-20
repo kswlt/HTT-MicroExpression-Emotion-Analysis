@@ -21,6 +21,7 @@
 ## 内容与数据可信度
 
 - 面部面板展示嘴角上扬、眼睑闭合、下颌张开、双唇压紧、眉部上移、眉部下移六项 MediaPipe Blendshape 映射值，并明确标成映射系数、不是 FACS AU 或情绪概率。宏表情分类未作为心理情绪结论展示。
+- **AU 专项核查：当前 V3.3 没有计算 FACS AU。** 2,717 帧都有 MediaPipe Blendshape 原始观测，但 Stage1 没有 AU 字段；OpenFace 在配置中关闭，环境也没有 `FeatureExtraction` 可执行文件，仓库未找到 AU 权重。因此这不是“AU 检测后出现断档”，而是该版本没有 AU 通道。Blendshape 不可替代 FACS AU；逐帧 AU 断档/侧脸质量仍未验证。证据清单见 [huang_au_status.json](huang_au_status.json)。
 - 躯干侧倾用度数、双腕间距用肩宽倍数、手速用肩宽/秒；观测缺失时显示“不可用”，未填零。身体样本展示来源时码和观测年龄。
 - 语音仅作全局转录并标记说话人未确认；39 段转录全部仍为待人工核听。原始文件：[转录 JSONL](../outputs/huang_v33/audio/transcript.jsonl)、[字幕 SRT](../outputs/huang_v33/audio/zh.srt)。没有把自动转录写成已听审，也没有将语音归属到黄婷婷。
 - V3.3 人脸质量门控在 2,717 帧中输出 2,702 帧有效；其余 15 帧保持不可用。身体数据仅在有效采样时展示，手速有效记录 31 帧。无人工逐帧标注，不能把这些数字表述为检测准确率或动作召回率。
