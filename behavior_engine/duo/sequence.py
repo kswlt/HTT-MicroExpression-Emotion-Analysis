@@ -75,3 +75,134 @@ def scan():
   while len(tiles)%4:tiles.append(np.zeros_like(tiles[0]))
   cv.imwrite(str(O/'mask.jpg'),np.vstack([np.hstack(tiles[j:j+4]) for j in range(0,len(tiles),4)]))
 if sys.argv[2]=='hair':scan()
+
+def probe():
+ import mediapipe as mp,onnxruntime as ort
+ from .models import align
+ from v4.au import AU_INTENSITY
+ from mediapipe.tasks.python import vision
+ opt=vision.FaceLandmarkerOptions(base_options=mp.tasks.BaseOptions(model_asset_path='models/face_landmarker.task'),num_faces=1)
+ cfg=ort.SessionOptions();cfg.intra_op_num_threads=3
+ net=ort.InferenceSession(str(D/'models/au.onnx'),cfg,providers=['CPUExecutionProvider'])
+ data=[]
+ with vision.FaceLandmarker.create_from_options(opt) as det:
+  for p in P:
+   lm=np.load(D/p/'face/points.npy')
+   origin=None
+   for idx,(i,img) in enumerate(frames(19250,21967),500):
+    r=tracks[p][i];h=r['head']
+    if h:origin=h
+    if r['au'] and i%12 and not 20000<=i<20450:continue
+    if not origin:continue
+    size=max(115,origin['height'])
+    cx=origin['x']+size*np.sin(np.radians(origin['yaw']))*.15
+    x,y=round(cx-size),max(0,round(origin['y']-size))
+    tile=img[y:y+int(2*size),x:x+int(2*size)]
+    z=det.detect(mp.Image(image_format=mp.ImageFormat.SRGB,data=cv.cvtColor(cv.resize(tile,(384,384)),cv.COLOR_BGR2RGB)))
+    item=dict(i=i,p=p,base=r['au_reason'],geometry={},au_probe={},redetect=False)
+    data.append(item)
+    if not z.face_landmarks:continue
+    q=np.array([(x+u.x*tile.shape[1],y+u.y*tile.shape[0]) for u in z.face_landmarks[0]])
+    if abs(q[:,0].mean()-origin['x'])>.42*size:continue
+    item['redetect']=True
+    if h is None or not np.isfinite(lm[idx]).all():continue
+    a=lm[idx,:,:2].astype(float)
+    for k,(j,l,m,n) in dict(eye1=(159,145,33,133),eye2=(386,374,362,263),mouth=(13,14,61,291)).items():
+     def ratio(b):
+      w=np.linalg.norm(b[m]-b[n])
+      if w>14 and np.linalg.norm(b[j]-b[l])<w:return round(float(np.linalg.norm(b[j]-b[l])/w),4)
+     v,u=ratio(a),ratio(q)
+     if v is not None and u is not None and abs(v-u)<.04:item['geometry'][k]=[v,u]
+    patches=[align(img,l,'ls5') for l in (a,q)]
+    if any(z is None for z in patches):continue
+    aa,bb=net.run(None,{net.get_inputs()[0].name:np.stack([z[0] for z in patches])})[0]*5
+    for key,v,u in zip(AU_INTENSITY,aa,bb,strict=True):
+     k=f'AU{key:02d}'
+     area=['eye1','eye2'] if key in [1,2,4,5,6] else ['mouth'] if key!=9 else ['mouth','eye1','eye2']
+     item['au_probe'][k]=[round(float(v),4),round(float(u),4),bool(abs(v-u)<.15 and all(l in item['geometry'] for l in area))]
+ save('repeatability',data)
+ for p in P:
+  for base in ('ok','pose','large_profile','no_face'):
+   z=[r for r in data if r['base']==base and r['p']==p]
+   print(p,base,len(z),sum(r['redetect'] for r in z),Counter(k for r in z for k in r['geometry']),sum(bool(r['au_probe']) for r in z),Counter(k for r in z for k,v in r['au_probe'].items() if v[2]))
+if sys.argv[2]=='probe':probe()
+
+def avg(xs):
+ xs=[v for v in xs if v is not None]
+ return round(float(np.mean(xs)),4) if xs else None
+
+def fusion():
+ results={}
+ for w,win in g['windows'].items():
+  for p,track in win['tracks'].items():
+   rows=[]
+   for slot in track['dynamic']:
+    f=slot['frame'];a,b=slot['dfer'],slot['s2d']
+    if slot['missing']:
+     assert a is None and b is None
+     continue
+    assert set(a)==set(b)==set('happy sad neutral angry surprise disgust fear'.split())
+    assert max(abs(sum(x.values())-1) for x in [a,b])<1e-5
+    seq=[tracks[p][j] for j in range(f,f+16)]
+    peak=max(abs(x['head']['yaw']) for x in seq)
+    sync=any(x['av_candidate'] for x in seq)
+    mouth=avg([x['au']['AU25'] for x in seq])
+    quality=min(x['quality'] for x in seq)
+    x,y=[max(m,key=m.get) for m in [a,b]]
+    mean=max(a,key=lambda k:a[k]+b[k])
+    # Abstain on conflict, weak geometry, and unsupported smile under mouth activity.
+    veto=[]
+    if x!=y:veto.append('conflict')
+    if peak>20 or quality<.7:veto.append('geometry')
+    if mean=='happy' and not slot['raised_corners']:veto.append('no_corner_support')
+    if (sync or mouth>1) and mean in ('surprise','fear','happy') and avg([r['au']['AU06'] for r in seq])<=track['baseline']['AU06']['p10_p50_p90'][1]:veto.append('mouth_confound')
+    rows.append(dict(t=f/25,pose=peak>=15,sync=sync,mouth=mouth>1,df=x,s2=y,dfmax=max(a.values()),s2max=max(b.values()),tv=sum(abs(a[k]-b[k]) for k in a)/2,old=mean,filtered=None if veto else mean,veto=veto))
+   results[w+p]=rows
+   for test in ('all','pose','mouth','sync'):
+    s=[r for r in rows if test=='all' or r[test]]
+    print(w,p,test,len(s),sum(r['df']!=r['s2'] for r in s),avg([r['tv'] for r in s]),sum(bool(r['filtered']) for r in s),avg([r['dfmax'] for r in s]),avg([r['s2max'] for r in s]))
+ save('fusion',results)
+
+def metrics(a,b):
+ d={}
+ for p in P:
+  rows=[r for r in tracks[p].values() if a<=r['pts']<b and r['window']]
+  h=[r['head'] for r in rows if r['head']]
+  d[p]=dict(n=len(rows),heads=len(h),yaw=avg([r['yaw'] for r in h]),y=avg([r['y'] for r in h]),iris=avg([r['iris'] for r in rows]),shoulder=avg([r['body']['depth_proxy'] for r in rows if r['body']]),au=sum(bool(r['au']) for r in rows),au12=avg([r['au']['AU12'] for r in rows if r['au']]),wrist=avg([r['body']['arms']['left']['above'] for r in rows if r['body'] and 'left' in r['body']['arms']]))
+ return d
+
+def analysis():
+ hair=json.loads((O/'hair.json').read_text())
+ candidates=[x for x in hair if x.get('0',[999])[0]<=3]
+ anchors=[]
+ for _,group in groupby(enumerate(candidates),lambda z:z[1]['frame']-z[0]):
+  group=list(group);anchors.append(group[0][1]['t'])
+ interaction=[]
+ for f in range(20000,20450):
+  hs=[tracks[p][f]['head'] for p in P+['right']]
+  def obj(i):
+   if not hs[i]:return None
+   yaw=hs[i]['yaw']
+   if abs(yaw)<20:return 'unresolved'
+   return 'right_seat_sector' if i==1 and yaw>0 else 'left_seat_sector' if i==1 else 'middle_or_right' if yaw>0 else 'outside_left'
+  interaction.append(dict(t=f/25,sector=[obj(i) for i in range(2)],dx=round(hs[1]['x']-hs[0]['x'],2) if all(hs[:2]) else None,heads=hs))
+ save('relative',interaction)
+ events=[e for e in g['nodes'] if e['window'] and e['kind'] in ['wrist_left','wrist_right','leftward_texture','corner_support','look_R','look_L'] and e['end']-e['start']>=.36]
+ clusters=[]
+ for e in events:
+  if not clusters or e['start']>clusters[-1]['end']+1:clusters.append(dict(start=e['start'],end=e['end'],ids=[]))
+  c=clusters[-1];c['end']=max(c['end'],e['end']);c['ids'].append(e['id'])
+ scenes=[]
+ for t in anchors+[e['peak'] for e in events if e['kind'].startswith('wrist')]:
+  scene=dict(t=t,comparisons=[],scales=[])
+  for n in [.5,1,3,5]:
+   pre,post=metrics(t-n,t),metrics(t,t+n)
+   scene['comparisons'].append(dict(duration=n,pre=pre,post=post))
+   print(t,n,*[(r['li']['yaw'],r['li']['y'],r['li']['shoulder'],r['li']['au'],r['li']['au12']) for r in (pre,post)])
+  for n in (5,15,30,None):
+   a,b=(max(770,t-n/2),min(878.68,t+n/2)) if n else (770,878.68)
+   scene['scales'].append(dict(bounds=[a,b],metrics=metrics(a,b),events=[e['id'] for e in events if a<=e['end'] and b>e['start']],dialogue=[[r['start'],r['text']] for r in g['asr'] if a<r['end'] and b>r['start']]))
+  scenes.append(scene)
+ save('episodes',dict(projection_candidates=anchors,clusters=clusters,scenes=scenes))
+if sys.argv[2]=='analyse':
+ fusion();analysis()
