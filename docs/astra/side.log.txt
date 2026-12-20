@@ -1,0 +1,27 @@
+program control {'n': 253, 'AU25_gap_r': 0.96, 'AU25_abs_yaw_r': -0.017, 'AU12_corner_r': 0.377, 'AU25_mirror_p95': 0.2943651899695394, 'AU25_resize_p95': 0.06639808416366577, 'of_n': 261, 'of_all_zero': 27, 'of_pad_max_p95': 0.6373617947101593}
+program profile {'n': 73, 'AU25_gap_r': 0.628, 'AU25_abs_yaw_r': -0.433, 'AU12_corner_r': 0.437, 'AU25_mirror_p95': 0.4624274969100951, 'AU25_resize_p95': 0.07593011856079102, 'of_n': 73, 'of_all_zero': 1, 'of_pad_max_p95': 0.4740425631403915}
+program maximum_gap {'n': 31, 'AU25_gap_r': 0.362, 'AU25_abs_yaw_r': -0.772, 'AU12_corner_r': 0.073, 'AU25_mirror_p95': 0.4537172056734562, 'AU25_resize_p95': 0.0870390236377716, 'of_n': 31, 'of_all_zero': 0, 'of_pad_max_p95': 0.49136327020823956}
+intel control {'n': 141, 'AU25_gap_r': 0.984, 'AU25_abs_yaw_r': 0.007, 'AU12_corner_r': 0.331, 'AU25_mirror_p95': 0.16198396682739258, 'AU25_resize_p95': 0.010964274406433105, 'of_n': 141, 'of_all_zero': 7, 'of_pad_max_p95': 0.610366128385067}
+intel profile {'n': 20, 'AU25_gap_r': 0.059, 'AU25_abs_yaw_r': 0.289, 'AU12_corner_r': -0.63, 'AU25_mirror_p95': 0.06501312181353569, 'AU25_resize_p95': 0.008808234706521036, 'of_n': 100, 'of_all_zero': 0, 'of_pad_max_p95': 0.8628927319310605}
+	User time (seconds): 1.19
+	System time (seconds): 1.41
+	Percent of CPU this job got: 283%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.91
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 71184
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 12
+	Minor (reclaiming a frame) page faults: 11554
+	Voluntary context switches: 435
+	Involuntary context switches: 174373
+	Swaps: 0
+	File system inputs: 345296
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
