@@ -51,3 +51,7 @@ RTX 4060 Laptop 8 GB。总用时 92.176 秒。脸 28.706、姿态及手 15.200�
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/behavior_engine
 ../Kahuang-V54/.venv/bin/python -m behavior_engine v3 ~/Downloads/*御三家*mp4 outputs/SNH48_v3_1305 --windows scripts/v3/focus.json
 ```
+
+## V3.7 后续复核
+
+后续在独立的 `outputs/huang_v37` 中重跑 12:50–片尾，修复了把手/脸二维投影重叠误当面部遮挡的问题。V36/V37 的上游检测轨道相同；有效面部观测由 2702 增至 2704/2717，两个连续头部动作候选合并。该变化是可复核的数据完整性改善，不代表经人工真值验证的准确率提升。V3.7 新数据、测试、短样片/全段横竖视频、同步与资源日志以及未验证项记录见[专项交付报告](HUANG_V37_DELIVERY.md)。

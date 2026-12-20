@@ -21,8 +21,11 @@ ROUTINE={"blink","jaw","flow","speech_pause"}
 PROXIMITY={"left_proximity","right_proximity"}
 
 
-def event_role(metric):
+def event_role(metric,segment=None):
     """Face proximity is contextual geometry, not a person-to-person action label."""
+    if segment and metric in {"blink","jaw","smile","press","browUp","browDown","flow"} and any(
+            "hand_face_2d_projection" in z.get("reasons",[]) for z in segment):
+        return "confounded"
     return "context" if metric in ROUTINE or metric in PROXIMITY else "candidate"
 
 
@@ -107,7 +110,7 @@ def detect(rows,fps):
                 if b==len(x)-1 or not np.isfinite(x[b+1]):
                     cuts.append("right")
                 peaks=find_peaks(signal[a:b+1],height=high,prominence=high*.3)[0]
-                label=event_role(k)
+                label=event_role(k,segment)
                 if k=="blink" and duration>.5 and abs(r["pitch"])<22 and r["actions"]["smile"]<.3:
                     label="candidate"
                 if k=="flow" and any((z["rotation"] or 0)>60 for z in segment):

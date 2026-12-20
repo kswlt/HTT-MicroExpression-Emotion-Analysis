@@ -158,7 +158,9 @@ class Screen:
         cv.rectangle(out,(530,38),(745,86),(63,46,43),-1)
         cv.putText(out,clock(t),(549,72),cv.FONT_HERSHEY_DUPLEX,.91,(255,255,255),2,cv.LINE_AA)
         good=f["valid"]
-        status="有效观测" if good else "投影遮挡待核" if "hand_projection" in f["reasons"] else "侧脸不可用" if "large_profile" in f["reasons"] else "观测不可用"
+        status=("有效观测·手部投影待核" if good and "hand_face_2d_projection" in f["reasons"]
+                else "有效观测" if good else "侧脸不可用" if "large_profile" in f["reasons"]
+                else "观测不可用")
         put(out,status,457,217,22,TEAL if good else PINK,True,right=True)
         count=round(self.store.fps*3)
         hist=[self.rows.get(j) for j in range(i-count+1,i+1)]

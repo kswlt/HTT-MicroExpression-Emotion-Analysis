@@ -30,6 +30,15 @@ def speaker_cues(rows,fps):
                 r["person_speech"]="possible_av_sync"
 
 
+def face_quality_gate(face_observation,hand_projection):
+    """Keep face validity tied to its own detector; record hand projection separately."""
+    valid=measured(face_observation)
+    reasons=list(face_observation.get("reason") or [])
+    if hand_projection:
+        reasons.append("hand_face_2d_projection")
+    return valid,reasons
+
+
 def eye_ratio(lm):
     def distance(a,b):
         return float(np.linalg.norm(lm[a,:2]-lm[b,:2]))
@@ -52,13 +61,13 @@ def features(store):
                 raise ValueError("invalid identity or clock")
             h=hands.get(i,{}).get("hands",{})
             overlap=any(v["proximity"]=="overlap" for v in h.values())
-            valid=measured(f) and not overlap
+            valid,reasons=face_quality_gate(f,overlap)
             speed=[v["speed"] for v in h.values() if v["speed"] is not None]
             movement=m["normalized_per_sec"] if valid and m["usable"] else None
             p=pose.get(i,{}).get("pose",{})
             frame=dict(frame=i,pts=f["pts"],person_id=PID,version=version,window=f["window"],
-                       landmark_index=f["landmark_index"],state=f["state"],valid=valid,
-                       reasons=["hand_projection"] if overlap else f["reason"],quality=f["quality"],box=f["box"],
+                       landmark_index=f["landmark_index"],state=f["state"],valid=valid,face_valid=valid,
+                       reasons=reasons,quality=f["quality"],box=f["box"],
                        actions=f["actions"] if valid else {},yaw=f.get("yaw") if valid else None,
                        pitch=f.get("pitch") if valid else None,roll=f.get("roll") if valid else None,
                        flow=movement,flow_reason=m["reason"],rotation=m.get("angular_speed"),

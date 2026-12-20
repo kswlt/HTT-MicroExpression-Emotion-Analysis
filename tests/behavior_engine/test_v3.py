@@ -171,3 +171,22 @@ def test_hand_speed_uses_real_observation_interval_after_single_miss():
     assert again["speed"]==.5
     assert again["speed_interval"]=={"start":0,"end":.4,"seconds":.4,"samples":2}
     assert again["pts"]==.4
+
+
+def test_hand_projection_does_not_invalidate_face_observation():
+    from behavior_engine.v3.features import face_quality_gate
+    valid,reasons=face_quality_gate({"state":"detected","quality_ok":True,"reason":[]},True)
+    assert valid
+    assert reasons==["hand_face_2d_projection"]
+
+
+def test_hand_projection_preserves_face_invalidity_reason():
+    from behavior_engine.v3.features import face_quality_gate
+    valid,reasons=face_quality_gate({"state":"detected","quality_ok":False,"reason":["blur"]},True)
+    assert not valid
+    assert reasons==["blur","hand_face_2d_projection"]
+
+
+def test_face_events_are_confounded_during_hand_projection():
+    from behavior_engine.v3.events import event_role
+    assert event_role("browDown", [{"reasons":["hand_face_2d_projection"]}])=="confounded"
