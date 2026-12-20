@@ -206,3 +206,46 @@ def analysis():
  save('episodes',dict(projection_candidates=anchors,clusters=clusters,scenes=scenes))
 if sys.argv[2]=='analyse':
  fusion();analysis()
+
+def controls():
+ # Same wide shot. Light glove near either side of the left face, retrieval only.
+ thumbs={};scores=[]
+ for i,img in frames(0,21967):
+  if i%5:continue
+  def light(x):
+   z=img[210:317,x:x+94]
+   return round(float((z.min(axis=2)>182).mean()),4)
+  scores.append([i/25,light(130),light(365)])
+  thumbs[i/25]=cv.resize(img[82:488,84:524],(143,132))
+ save('glove',scores)
+ top=[]
+ for t,l,r in sorted(scores,key=lambda x:-max(x[1:])):
+  if all(abs(t-b)>2.5 for b in top):top.append(t)
+  if len(top)==80:break
+ a=[cv.putText(thumbs[t],str(t),(1,128),0,.48,(0,255,255)) for t in top]
+ cv.imwrite(str(O/'glove.jpg'),np.vstack([np.hstack(a[i:i+10]) for i in range(0,80,10)]))
+if sys.argv[2]=='controls':controls()
+
+def verify():
+ def read(k):return json.loads((O/(k+'.json')).read_text())
+ hair=read('hair');f=read('fusion');ep=read('episodes');test=read('repeatability')
+ assert [r['frame'] for r in hair]==list(range(20000,20450))
+ assert len(read('glove'))==4394
+ assert len(read('relative'))==450
+ for p in P:
+  for w,win in g['windows'].items():
+   d=win['tracks'][p]['dynamic']
+   valid=[x for x in d if not x['missing']]
+   for x,r in zip(valid,f[w+p],strict=True):
+    assert x['person_id']==p and x['frame']==round(25*r['t'])
+    assert r['filtered'] is None or r['df']==r['s2']==r['filtered']
+ for row in test:
+  orig=tracks[row['p']][row['i']]
+  assert orig['au_reason']==row['base']
+  if row['base']!='ok':assert orig['au'] is None
+  if row['base']=='no_face':assert not row['au_probe']
+ assert all(len(z['scales'])==len(z['comparisons'])==4 for z in ep['scenes'])
+ assert all(abs(r['t']-806)<.12 for r in hair if r.get('0',[999])[0]<=3)
+ assert len(ep['projection_candidates'])==1
+ print('verified',len(test),len(ep['clusters']),len(ep['scenes']))
+if sys.argv[2]=='verify':verify()
